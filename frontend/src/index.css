@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+/* Tokens de diseño. Ver docs/UX_UI.md. Cambiar aquí, no en cada componente. */
+@theme {
+  --color-fondo: #f7f7f5;
+  --color-superficie: #ffffff;
+  --color-tinta: #1c1c1c;
+  --color-tinta-suave: #5f6368;
+  --color-borde: #e3e3e0;
+  --color-marca: #111111;
+  --color-acento: #2f6fed;
+  --color-exito: #1e8e3e;
+  --color-alerta: #b26a00;
+  --color-peligro: #c5221f;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  font-size: 16px;
+}

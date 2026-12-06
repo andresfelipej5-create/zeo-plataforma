@@ -1,0 +1,21 @@
+# PostgreSQL para DESARROLLO LOCAL. No es configuración de producción.
+# Requiere Docker Desktop. Alternativa: instalar PostgreSQL 16 directamente (ver README).
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-zeo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-zeo_dev}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - zeo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zeo} -d ${POSTGRES_DB:-zeo_dev}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  zeo_pgdata:

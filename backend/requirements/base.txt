@@ -1,0 +1,10 @@
+# Dependencias de producción del backend ZËO.
+# Rangos acotados a versiones mayores probadas. Ver docs/ARCHITECTURE.md.
+Django>=5.2,<5.3                 # LTS, soporte de seguridad hasta abril 2028
+djangorestframework>=3.16,<4
+psycopg[binary]>=3.2,<4          # Driver PostgreSQL
+django-environ>=0.12,<1          # Variables de entorno (.env)
+django-cors-headers>=4.6,<5      # Solo necesario si el frontend se sirve en otro dominio
+django-filter>=25,<27            # Filtros en la API (cliente, mes, empresa...)
+drf-spectacular>=0.28,<1         # Documentación OpenAPI de la API
+openpyxl>=3.1,<4                 # Lectura de los Excel para la migración de datos
