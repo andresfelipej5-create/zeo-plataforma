@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
-import { AuthProvider } from './AuthContext'
+import { AuthProvider } from './AuthProvider'
 import { LoginPage } from './LoginPage'
 
 function respuesta(status: number, cuerpo: unknown) {

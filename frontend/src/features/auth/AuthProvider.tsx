@@ -1,24 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { api, ApiError } from '../../api/client'
-
-export interface Usuario {
-  id: number
-  username: string
-  first_name: string
-  last_name: string
-  email: string
-  roles: string[]
-  is_superuser: boolean
-}
-
-interface EstadoAuth {
-  usuario: Usuario | null
-  cargando: boolean
-  iniciarSesion: (username: string, password: string) => Promise<void>
-  cerrarSesion: () => Promise<void>
-}
-
-const AuthContext = createContext<EstadoAuth | null>(null)
+import { AuthContext, type Usuario } from './AuthContext'
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(null)
@@ -47,10 +29,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return (
     <AuthContext.Provider value={{ usuario, cargando, iniciarSesion, cerrarSesion }}>{children}</AuthContext.Provider>
   )
-}
-
-export function useAuth(): EstadoAuth {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth debe usarse dentro de <AuthProvider>')
-  return ctx
 }
