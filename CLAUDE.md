@@ -28,11 +28,11 @@ Contexto completo: `docs/BUSINESS_CONTEXT.md` y `docs/BUSINESS_PROCESSES.md`.
 ```text
 backend/config/settings/{base,dev,test,prod}.py   configuración por entorno
 backend/apps/<modulo>/                            core, catalogos, terceros, cotizaciones, proyectos,
-                                                  costos, facturacion, recaudos (y luego reportes, migracion)
+                                                  costos, facturacion, recaudos, egresos, reportes, migracion
    models.py · services.py · selectors.py · serializers.py · views.py · urls.py · admin.py · tests/
 frontend/src/{api,app,components,features/<modulo>,lib,pages}
 docs/            documentación (actualizar siempre)
-scripts/         setup.sh/.ps1, check.sh/.ps1
+scripts/         setup.sh/.ps1, check.sh/.ps1, crear_base_local.ps1 (PostgreSQL instalado en Windows)
 tools/           generar_diccionario.py, importador_v1/ (solo referencia)
 data/            Excel reales y respaldos — ignorado por Git
 ```
@@ -135,5 +135,51 @@ npm test · npm run typecheck · npm run lint · npm run build
 
 ## 12. Estado actual
 
-Etapa 0 terminada (base técnica). **Siguiente: etapa 1** (`docs/DEVELOPMENT_ROADMAP.md`), una vez Andrés valide el
-análisis. Ver `docs/PROGRESS.md` para el último avance.
+Etapas 0 y 1 terminadas (✅). Etapa 2 (cotizaciones) construida y revisada con Andrés; 🔶 esperando P-08 y P-09
+(solo tocan `retenciones_sumadas` y `prefijo_numero` en `apps/cotizaciones/services.py`). Día de viaje al 50 %
+(D-31) y versiones de una aprobada con «Ajustar» (D-32, E2-6) hechos. Etapa 3 (proyectos y calendario) ✅:
+E3-1..E3-6, con estados programado / en curso / realizado / cancelado (E3-4, D-20). Etapa 4 (costos y cuentas por
+pagar): E4-1..E4-3 ✅, con reglas provisionales aisladas en `apps/costos/selectors.py` (🔶 P-34 vencimiento sin días
+de crédito). Etapa 5 (facturación) y etapa 6 (recaudos): E5-1, E5-2, E6-1..E6-3 ✅ (🔶 P-07 aislada en
+`apps/facturacion/services.py`). Un documento puede cubrir varios trabajos del mismo cliente (D-26): lo facturado de
+un proyecto sale de `DocumentoCobroProyecto` (reparto), nunca del subtotal del documento. **Cartera** (E6-5, T-40) es
+el centro de control: app `reportes` (sin tablas, solo lee costos/facturación/recaudos), `/cartera` con Resumen, Por
+cobrar, Por pagar e historial; «Costos y pagos» quedó dentro (`/costos` redirige). Reglas de vencimiento comunes en
+`apps/core/vencimientos.py` (D-19). Gráficos propios en `frontend/src/components/graficos/`.
+E5-3 ✅ (T-53): «Cargar el .zip de la DIAN» lee el XML (`apps/facturacion/dian.py`) y llena el registro de la
+factura; lo que no cuadra bloquea. El PDF/XML no se guardan (pendiente decisión de Andrés).
+**Rediseño visual** (T-54, `docs/UI_AUDITORIA.md`): tokens nuevos, iconos Lucide solo vía `Icono.tsx`, botón
+principal índigo, notificaciones con `notificar()`, `Pestanas`, esqueletos y menú agrupado con cajón en el celular.
+Patrones y componentes en `docs/UX_UI.md` §3–§6. Falta revisarlo en el navegador.
+(`check.ps1` pasa: 478 backend, 115 frontend).
+**Etapa 10** (egresos, D-21): E10-1 ✅ app `egresos` (`CategoriaEgreso`, `Egreso`, `/egresos`, T-51; depende de core,
+catalogos y terceros, no de costos: los pagos de costos de trabajos siguen en costos). E10-2 ✅ gastos fijos
+(`GastoFijo`, `GastoFijoMes`, `Egreso.gasto_fijo`; lo pagado se calcula, T-52). Faltan E10-3 (tesorería) y E10-4
+(egresos en Cartera). 🔶 P-48 solo afecta la categoría «Retiros personales».
+**ETL de migración** (diseño en `docs/etl/`, aprobado D-36/D-37): etapa 2 = E8-0 ✅ (brechas B-1…B-9: marca
+"por revisar" genérica `core.MarcaRevision` + `apps/core/revision.py`, cobro sin documento y medio del recaudo,
+retenciones a proveedores, empresa que paga, unicidad solo de facturas, `reemplazado_por`, por pagar "por
+confirmar"; reglas T-48, T-49). Sus pantallas están pendientes. Etapa 3 del ETL ✅: app `migracion` (capas cruda →
+staging → operativa, comandos `etl_*`, ensayo por defecto, carga definitiva con compuertas y `pg_dump`, reversión;
+T-50). `migracion` depende de todas las apps y **ninguna depende de ella**. Sus pruebas usan solo libros Excel
+sintéticos (`apps/migracion/tests/libros.py`); nunca los Excel reales. Lo que falta del diseño:
+`docs/etl/ETL_ARCHITECTURE.md` §10, `ETL_TRANSFORMATION_RULES.md` §10, `DATA_VALIDATION.md` §7.
+Impuestos en la migración (D-38, D-39): manda la factura de la DIAN y el formulario 350; tarifas de 2025 y de
+retención a proveedores (`RF_SERV_D` 4 %, `RF_SERV_ND` 6 %) en `ParametroTributario`, nunca en el código; control
+C-16 (`DeclaracionRetencion`, `etl_declaracion`). Faltan respuestas de la contadora (P-80, P-81, P-82).
+**Siguiente**: E10-3 (tesorería) y E10-4, luego el piloto del ETL (etapa 4, base
+`zeo_migracion_ensayo`); la etapa 7 después.
+**Respuestas del cliente (7-dic-2026)**: D-11..D-30 en `docs/DECISIONS.md`; decisiones de Andrés D-31..D-35.
+**Egresos y gastos fijos entran en la primera versión** (D-21, etapa 10, antes de migrar).
+Análisis de datos para la migración: `../02_Analisis_datos_cliente/` (fuera del repo).
+Al aprobar, cotizaciones avisa a proyectos con `registrar_al_aprobar` (no importa proyectos: T-28). Igual,
+proyectos ofrece `registrar_al_cambiar_valor` y `registrar_al_cancelar` y facturación registra sus validaciones (T-46).
+El cliente tiene pendientes respuestas P-xx (`docs/DECISIONS.md`). Ver `docs/PROGRESS.md` para el último avance.
+
+Patrones ya establecidos (copiarlos en módulos nuevos): API → `apps/terceros/{serializers,views,urls}.py`
+(`AuditoriaMixin`, `SinBorrarMixin`, `PermisosDeModelo`, `FiltroEmpresaMixin` si el modelo tiene empresa);
+frontend → `features/clientes/` (types, api con TanStack Query, Page, FichaPage, Form) y `components/`.
+Cada app nueva registra sus rutas en `config/urls.py` (`API_V1`) con `SimpleRouter`.
+
+Entorno Windows: en PowerShell 5.1 `Set-Content -Encoding utf8` agrega BOM (rompe `.env` y Python): escribir
+archivos con las herramientas de edición o con `[IO.File]::WriteAllText` sin BOM.

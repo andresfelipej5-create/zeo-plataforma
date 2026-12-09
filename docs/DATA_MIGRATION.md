@@ -1,10 +1,14 @@
 # Migración de datos desde Excel
 
+> **07-dic-2026: el diseño vigente del ETL está en [`docs/etl/`](etl/)** (arquitectura, revisión del modelo, mapeo,
+> reglas, validación, plan y guía). Este documento queda como antecedente; su §4 (supuestos del importador v1) y §5
+> (estrategia) los reemplazan `etl/ETL_TRANSFORMATION_RULES.md` y `etl/MIGRATION_PLAN.md`.
+
 ## 1. Fuentes
 
 | Archivo | Hojas que se migran | Hojas que NO se migran (y por qué) |
 |---|---|---|
-| CONTROL GENERAL ZËO (persona juridica) 2026.xlsx | 2026 GENERAL (proyectos + facturas + pagos), PROV (costos + pagos a proveedores) | CARTERA (es una copia de 2026 GENERAL), INGRESOS MES y CONTROL IVA (se recalculan), BALANCE (de la contadora), EGRESOS MES y GASTOS FIJOS MES (módulo posterior, P-21), SERVICIOS y VALORESB.DATOS (referencia), INVENTARIO ZÊO (módulo posterior) |
+| CONTROL GENERAL ZËO (persona juridica) 2026.xlsx | 2026 GENERAL (proyectos + facturas + pagos), PROV (costos + pagos a proveedores) | CARTERA (es una copia de 2026 GENERAL), INGRESOS MES y CONTROL IVA (se recalculan), BALANCE (de la contadora), EGRESOS MES y GASTOS FIJOS MES (**se migran**: primera versión, D-21; etapa 10), SERVICIOS y VALORESB.DATOS (referencia), INVENTARIO ZÊO (módulo posterior) |
 | CONTROL GENERAL JB (persona natural) 2026.xlsx | 2026 GENERAL | CARTERA (copia) |
 | Proveedores.xlsx | **Ninguna por ahora** (P-22). Solo nombres y documento si se aprueba | Datos personales y bancarios |
 | Ejemplo Cotizacion.xlsx | Ninguna (es el modelo del formato) | — |

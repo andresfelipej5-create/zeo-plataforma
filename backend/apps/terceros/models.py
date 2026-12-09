@@ -29,6 +29,7 @@ class Cliente(ModeloBase):
     telefono = models.CharField(max_length=30, blank=True)
     notas = models.TextField(blank=True)
     activo = models.BooleanField(default=True)
+    origen_importacion = models.CharField(max_length=120, blank=True, help_text="archivo|hoja|fila (A-01, B-1).")
 
     class Meta:
         ordering = ["nombre"]
@@ -53,9 +54,12 @@ class ContactoCliente(ModeloBase):
     cargo = models.CharField(max_length=100, blank=True)
     email = models.EmailField(blank=True)
     telefono = models.CharField(max_length=30, blank=True)
+    activo = models.BooleanField(default=True)
 
     class Meta:
         ordering = ["nombre"]
+        verbose_name = "contacto de cliente"
+        verbose_name_plural = "contactos de clientes"
 
     def __str__(self):
         return f"{self.nombre} ({self.cliente})"
@@ -85,6 +89,7 @@ class Proveedor(ModeloBase):
     )
     notas = models.TextField(blank=True)
     activo = models.BooleanField(default=True)
+    origen_importacion = models.CharField(max_length=120, blank=True, help_text="archivo|hoja|fila (A-01, B-1).")
 
     class Meta:
         ordering = ["nombre"]

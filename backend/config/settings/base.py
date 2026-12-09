@@ -39,6 +39,9 @@ INSTALLED_APPS = [
     "apps.costos",
     "apps.facturacion",
     "apps.recaudos",
+    "apps.egresos",
+    "apps.reportes",
+    "apps.migracion",
 ]
 
 MIDDLEWARE = [
@@ -137,3 +140,9 @@ LOGGING = {
     "handlers": {"console": {"class": "logging.StreamHandler"}},
     "root": {"handlers": ["console"], "level": env("DJANGO_LOG_LEVEL", default="INFO")},
 }
+
+# --- ETL de los Excel (apps/migracion, docs/etl/) ---
+# Copias de los originales, reportes y respaldos: fuera de Git (contienen datos reales).
+ETL_DATA_DIR = Path(env("ETL_DATA_DIR", default="") or REPO_DIR / "data")
+# Ruta de pg_dump para el respaldo antes de una carga definitiva (vacío = buscarlo en el PATH).
+ETL_PG_DUMP = env("ETL_PG_DUMP", default="")

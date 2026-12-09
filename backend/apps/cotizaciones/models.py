@@ -18,6 +18,7 @@ class Cotizacion(ModeloBase):
         APROBADA = "APROBADA", "Aprobada"
         RECHAZADA = "RECHAZADA", "Rechazada"
         ANULADA = "ANULADA", "Anulada"
+        REEMPLAZADA = "REEMPLAZADA", "Reemplazada por otra versión"
 
     empresa = models.ForeignKey("core.Empresa", on_delete=models.PROTECT, related_name="cotizaciones")
     numero = models.CharField(max_length=30, help_text="Consecutivo. Formato por confirmar (ver DECISIONS.md).")
@@ -32,8 +33,16 @@ class Cotizacion(ModeloBase):
     tiempo = models.CharField(max_length=80, blank=True)
     medios = models.CharField(max_length=80, blank=True)
     concepto_general = models.CharField(max_length=200, blank=True)
-    estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.BORRADOR)
+    estado = models.CharField(max_length=12, choices=Estado.choices, default=Estado.BORRADOR)
     version = models.PositiveSmallIntegerField(default=1)
+    version_anterior = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="versiones_siguientes",
+        help_text="Cotización aprobada que esta versión ajusta (D-32). Al aprobar esta, aquella queda reemplazada.",
+    )
     validez_dias = models.PositiveSmallIntegerField(default=30)
     plazo_pago_dias = models.PositiveSmallIntegerField(default=30)
     sumar_retenciones = models.BooleanField(
@@ -86,9 +95,14 @@ class CotizacionItem(ModeloBase):
     categoria = models.ForeignKey("catalogos.CategoriaConcepto", on_delete=models.PROTECT, related_name="+")
     descripcion = models.CharField(max_length=200)
     cantidad = models.DecimalField(max_digits=8, decimal_places=2, default=1)
-    dias = models.DecimalField(max_digits=6, decimal_places=2, default=1)
+    dias = models.DecimalField(
+        max_digits=6, decimal_places=2, default=1, help_text="Duración en días. Informativo: no multiplica el valor."
+    )
     dias_viaje = models.DecimalField(
-        max_digits=6, decimal_places=2, default=0, help_text="Días de viaje, cobrados al 50 % de la tarifa."
+        max_digits=6,
+        decimal_places=2,
+        default=0,
+        help_text="Días de viaje: cada uno se cobra al 50 % de la tarifa (D-31).",
     )
     valor_unitario = models.DecimalField(**DINERO)
     valor_total = models.DecimalField(**DINERO, default=0)

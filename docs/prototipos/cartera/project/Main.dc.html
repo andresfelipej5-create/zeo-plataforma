@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cartera · centro de control financiero</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f7f7f5}
+a{color:#2f6fed}a:hover{color:#1d4fb8}
+button{font-family:inherit}
+table{border-collapse:collapse;width:100%}
+th{font-weight:500;color:#5f6368;font-size:13px;text-align:left;padding:10px 12px;border-bottom:1px solid #e3e3e0;white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid #efefec;font-size:14px;vertical-align:middle}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+</helmet>
+<div style="min-height:100vh;background:#f7f7f5;color:#1c1c1c;font-family:Inter,system-ui,sans-serif">
+<div style="max-width:1280px;margin:0 auto;padding:32px 24px 48px;display:flex;flex-direction:column;gap:20px">
+
+<header style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+<div>
+<h1 style="margin:0;font-size:30px;font-weight:600;letter-spacing:-0.02em">Cartera</h1>
+<p style="margin:6px 0 0;color:#5f6368;font-size:16px">Quién le debe a la empresa, a quién le debe la empresa y qué requiere atención hoy.</p>
+</div>
+<span style="font-size:13px;color:#5f6368;background:#fff;border:1px solid #e3e3e0;border-radius:999px;padding:6px 12px">Prototipo · datos de ejemplo inventados · hoy 7 dic 2026</span>
+</header>
+
+<section aria-label="Filtros" style="background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:16px;display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;color:#5f6368">Empresa</span>
+<div role="group" aria-label="Empresa" style="display:inline-flex;background:#f7f7f5;border:1px solid #e3e3e0;border-radius:10px;padding:3px">
+<sc-for list="{{empresas}}" as="e" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{e.activa}}" onClick="{{e.pick}}" style="{{e.estilo}}">{{e.etiqueta}}</button>
+</sc-for>
+</div>
+</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#5f6368">Periodo (fecha del documento)
+<select value="{{periodo}}" onChange="{{onPeriodo}}" style="min-height:44px;border:1px solid #e3e3e0;border-radius:10px;padding:0 12px;font-size:15px;color:#1c1c1c;background:#fff">
+<option value="todo">Todo</option>
+<option value="90">Últimos 90 días</option>
+<option value="30">Últimos 30 días</option>
+</select>
+</label>
+<div style="display:flex;flex-direction:column;gap:6px">
+<span style="font-size:13px;color:#5f6368">Estado</span>
+<div role="group" aria-label="Estado" style="display:flex;flex-wrap:wrap;gap:6px">
+<sc-for list="{{estados}}" as="s" hint-placeholder-count="4">
+<button type="button" aria-pressed="{{s.activa}}" onClick="{{s.pick}}" style="{{s.estilo}}">{{s.etiqueta}}</button>
+</sc-for>
+</div>
+</div>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#5f6368;flex:1 1 220px">Cliente, proveedor o proyecto
+<input type="search" placeholder="Ej.: río, luces, catálogo" value="{{q}}" onChange="{{onBuscar}}" style="min-height:44px;border:1px solid #e3e3e0;border-radius:10px;padding:0 12px;font-size:15px">
+</label>
+<button type="button" onClick="{{limpiar}}" style="min-height:44px;border:none;background:none;color:#2f6fed;font-size:15px;cursor:pointer;padding:0 6px">Limpiar filtros</button>
+</section>
+
+<nav aria-label="Vistas" style="display:flex;flex-wrap:wrap;gap:8px">
+<sc-for list="{{vistas}}" as="v" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{v.activa}}" onClick="{{v.pick}}" style="{{v.estilo}}">{{v.etiqueta}}<span style="{{v.estiloConteo}}">{{v.conteo}}</span></button>
+</sc-for>
+</nav>
+
+<sc-if value="{{esResumen}}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<p style="margin:0;font-size:20px;line-height:1.45">{{fraseResumen}}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
+<sc-for list="{{tilesResumen}}" as="t" hint-placeholder-count="4">
+<section style="background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:18px 20px">
+<div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#5f6368"><span style="{{t.punto}}"></span>{{t.titulo}}</div>
+<p style="margin:10px 0 0;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums">{{t.valor}}</p>
+<p style="margin:6px 0 0;font-size:14px;color:#5f6368">{{t.detalle}}</p>
+</section>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:16px">
+<section aria-label="Entradas y salidas por mes" style="background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:20px">
+<h2 style="margin:0;font-size:17px;font-weight:600">Plata que entró y que salió, por mes</h2>
+<p style="margin:4px 0 12px;font-size:14px;color:#5f6368">Recaudado de clientes vs. pagado a proveedores (pagos efectivos, no facturación). En millones.</p>
+<div style="display:flex;gap:18px;font-size:13px;color:#5f6368;margin-bottom:6px"><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#257de0"></span>Recaudado</span><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#f47230"></span>Pagado a proveedores</span></div>
+<svg viewBox="0 0 600 236" role="img" aria-label="{{flujoAria}}" style="width:100%;height:auto;display:block">
+<sc-for list="{{flujoEje}}" as="g" hint-placeholder-count="4">
+<line x1="44" x2="592" y1="{{g.y}}" y2="{{g.y}}" stroke="#ececea" stroke-width="1"></line>
+<text x="36" y="{{g.yt}}" text-anchor="end" font-size="12" fill="#5f6368">{{g.etiqueta}}</text>
+</sc-for>
+<sc-for list="{{flujo}}" as="m" hint-placeholder-count="6">
+<g>
+<rect x="{{m.xr}}" y="{{m.yr}}" width="30" height="{{m.hr}}" rx="4" fill="#257de0"><title>{{m.tipR}}</title></rect>
+<rect x="{{m.xp}}" y="{{m.yp}}" width="30" height="{{m.hp}}" rx="4" fill="#f47230"><title>{{m.tipP}}</title></rect>
+<text x="{{m.xc}}" y="226" text-anchor="middle" font-size="12" fill="#5f6368">{{m.mes}}</text>
+</g>
+</sc-for>
+</svg>
+</section>
+<section aria-label="Antigüedad" style="background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:20px">
+<h2 style="margin:0;font-size:17px;font-weight:600">¿Qué tan atrasado está?</h2>
+<p style="margin:4px 0 14px;font-size:14px;color:#5f6368">Saldos por días de mora. Toque una franja para ver esos documentos.</p>
+<div style="display:flex;flex-direction:column;gap:12px">
+<sc-for list="{{agingComparado}}" as="a" hint-placeholder-count="5">
+<button type="button" onClick="{{a.pick}}" style="display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;background:none;border:none;padding:4px 0;cursor:pointer;text-align:left;min-height:44px">
+<span style="font-size:14px;color:#1c1c1c">{{a.etiqueta}}</span>
+<span style="display:flex;flex-direction:column;gap:4px">
+<span style="display:flex;align-items:center;gap:8px"><span style="{{a.barraC}}"></span><span style="font-size:13px;color:#5f6368;font-variant-numeric:tabular-nums">{{a.textoC}}</span></span>
+<span style="display:flex;align-items:center;gap:8px"><span style="{{a.barraP}}"></span><span style="font-size:13px;color:#5f6368;font-variant-numeric:tabular-nums">{{a.textoP}}</span></span>
+</span>
+</button>
+</sc-for>
+</div>
+<div style="display:flex;gap:18px;font-size:13px;color:#5f6368;margin-top:10px"><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#257de0"></span>Le deben</span><span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;border-radius:3px;background:#f47230"></span>Usted debe</span></div>
+</section>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:16px">
+<section aria-label="Requiere atención" style="background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:20px">
+<h2 style="margin:0 0 12px;font-size:17px;font-weight:600">Requiere atención</h2>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{alertas}}" as="x" hint-placeholder-count="5">
+<li style="display:flex;align-items:center;gap:12px;border:1px solid #efefec;border-radius:12px;padding:10px 12px">
+<span style="{{x.chip}}">{{x.estadoTexto}}</span>
+<span style="flex:1;min-width:0;font-size:14px"><strong style="font-weight:600">{{x.tercero}}</strong> · {{x.doc}}<span style="display:block;color:#5f6368;font-size:13px">{{x.lado}} · saldo {{x.saldoTxt}}</span></span>
+<button type="button" onClick="{{x.ver}}" style="min-height:44px;border:1px solid #e3e3e0;background:#fff;border-radius:10px;padding:0 14px;font-size:14px;cursor:pointer">Ver</button>
+</li>
+</sc-for>
+</ul>
+</section>
+<section aria-label="Mayores saldos" style="background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px">
+<div>
+<h2 style="margin:0 0 12px;font-size:17px;font-weight:600">Quién le debe más</h2>
+<sc-for list="{{topClientes}}" as="c" hint-placeholder-count="3">
+<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>{{c.nombre}}</span><span class="num">{{c.valorTxt}}</span></div><div style="{{c.barra}}"></div></div>
+</sc-for>
+</div>
+<div>
+<h2 style="margin:0 0 12px;font-size:17px;font-weight:600">A quién le debe más</h2>
+<sc-for list="{{topProveedores}}" as="c" hint-placeholder-count="3">
+<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>{{c.nombre}}</span><span class="num">{{c.valorTxt}}</span></div><div style="{{c.barra}}"></div></div>
+</sc-for>
+</div>
+</section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{esLado}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:20px">
+<p style="margin:0;font-size:20px;line-height:1.45">{{lado.frase}}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px">
+<sc-for list="{{lado.tiles}}" as="t" hint-placeholder-count="4">
+<section style="background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:18px 20px">
+<div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#5f6368"><span style="{{t.punto}}"></span>{{t.titulo}}</div>
+<p style="margin:10px 0 0;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums">{{t.valor}}</p>
+<p style="margin:6px 0 0;font-size:14px;color:#5f6368">{{t.detalle}}</p>
+</section>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px">
+<section aria-label="Por estado" style="background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:20px">
+<h2 style="margin:0 0 12px;font-size:17px;font-weight:600">Saldo por estado</h2>
+<div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+<svg viewBox="0 0 160 160" width="150" height="150" role="img" aria-label="{{lado.donaAria}}">
+<circle cx="80" cy="80" r="60" fill="none" stroke="#f1f1ee" stroke-width="22"></circle>
+<sc-for list="{{lado.dona}}" as="d" hint-placeholder-count="4">
+<circle cx="80" cy="80" r="60" fill="none" stroke="{{d.color}}" stroke-width="22" stroke-dasharray="{{d.dash}}" stroke-dashoffset="{{d.offset}}" transform="rotate(-90 80 80)"><title>{{d.tip}}</title></circle>
+</sc-for>
+<text x="80" y="76" text-anchor="middle" font-size="12" fill="#5f6368">Saldo</text>
+<text x="80" y="96" text-anchor="middle" font-size="16" font-weight="600" fill="#1c1c1c">{{lado.totalCorto}}</text>
+</svg>
+<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px;flex:1;min-width:150px">
+<sc-for list="{{lado.dona}}" as="d" hint-placeholder-count="4">
+<li style="display:flex;align-items:center;gap:8px"><span style="{{d.punto}}"></span><span style="flex:1">{{d.etiqueta}}</span><span class="num">{{d.valorTxt}}</span></li>
+</sc-for>
+</ul>
+</div>
+</section>
+<section aria-label="{{lado.tituloTop}}" style="background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:20px">
+<h2 style="margin:0 0 12px;font-size:17px;font-weight:600">{{lado.tituloTop}}</h2>
+<sc-for list="{{lado.top}}" as="c" hint-placeholder-count="5">
+<button type="button" onClick="{{c.pick}}" style="display:block;width:100%;background:none;border:none;padding:4px 0 8px;text-align:left;cursor:pointer"><span style="display:flex;justify-content:space-between;gap:8px;font-size:14px;color:#1c1c1c"><span>{{c.nombre}}</span><span class="num">{{c.valorTxt}}</span></span><span style="{{c.barra}}"></span><span style="display:block;font-size:12px;color:#5f6368;margin-top:3px">{{c.detalle}}</span></button>
+</sc-for>
+</section>
+<section aria-label="Antigüedad" style="background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:20px">
+<h2 style="margin:0 0 12px;font-size:17px;font-weight:600">Días de mora</h2>
+<sc-for list="{{lado.aging}}" as="a" hint-placeholder-count="5">
+<button type="button" onClick="{{a.pick}}" aria-pressed="{{a.activa}}" style="{{a.estilo}}"><span style="width:90px;font-size:14px">{{a.etiqueta}}</span><span style="flex:1;display:flex;align-items:center;gap:8px"><span style="{{a.barra}}"></span><span style="font-size:13px;color:#5f6368;font-variant-numeric:tabular-nums">{{a.texto}}</span></span></button>
+</sc-for>
+</section>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<section aria-label="{{lado.tituloTabla}}" style="flex:999 1 620px;min-width:0;background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:20px">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">
+<h2 style="margin:0;font-size:17px;font-weight:600">{{lado.tituloTabla}} <span style="color:#5f6368;font-weight:400">({{lado.cantidad}})</span></h2>
+<div role="group" aria-label="Ordenar" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:#5f6368">Ordenar por
+<sc-for list="{{ordenes}}" as="o" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{o.activa}}" onClick="{{o.pick}}" style="{{o.estilo}}">{{o.etiqueta}}</button>
+</sc-for>
+</div>
+</div>
+<sc-if value="{{hayBucket}}" hint-placeholder-val="{{ false }}">
+<button type="button" onClick="{{quitarBucket}}" style="margin-bottom:10px;min-height:36px;border:1px solid #2f6fed;color:#2f6fed;background:#eef3fe;border-radius:999px;padding:0 14px;font-size:13px;cursor:pointer">Solo {{bucketTexto}} ✕</button>
+</sc-if>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>{{lado.colDoc}}</th><th>{{lado.colTercero}}</th><th>Proyecto</th><th>Vence</th><th class="num">Valor</th><th class="num">{{lado.colAbonado}}</th><th class="num">Saldo</th><th>Estado</th></tr></thead>
+<tbody>
+<sc-for list="{{lado.filas}}" as="f" hint-placeholder-count="6">
+<tr style="{{f.fondo}}">
+<td><button type="button" onClick="{{f.ver}}" style="min-height:40px;border:none;background:none;color:#2f6fed;font-size:14px;font-weight:600;cursor:pointer;padding:0;text-align:left">{{f.doc}}</button><span style="display:block;font-size:12px;color:#5f6368">{{f.empresaTxt}} · {{f.fechaTxt}}</span></td>
+<td>{{f.tercero}}</td>
+<td style="color:#5f6368">{{f.proyecto}}</td>
+<td style="white-space:nowrap">{{f.venceTxt}}</td>
+<td class="num">{{f.totalTxt}}</td>
+<td class="num">{{f.abonadoTxt}}</td>
+<td class="num" style="font-weight:600">{{f.saldoTxt}}</td>
+<td><span style="{{f.chip}}">{{f.estadoTexto}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<sc-if value="{{lado.vacio}}" hint-placeholder-val="{{ false }}"><p style="color:#5f6368;margin:16px 0 0">No hay saldos con esos filtros.</p></sc-if>
+</section>
+
+<sc-if value="{{haySel}}" hint-placeholder-val="{{ false }}">
+<aside aria-label="Movimientos" style="flex:1 1 320px;background:#fff;border:1px solid #e3e3e0;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+<div><h2 style="margin:0;font-size:17px;font-weight:600">{{sel.doc}}</h2><p style="margin:4px 0 0;color:#5f6368;font-size:14px">{{sel.tercero}} · {{sel.proyecto}}</p></div>
+<button type="button" aria-label="Cerrar movimientos" onClick="{{cerrarSel}}" style="width:40px;height:40px;border:none;background:#f7f7f5;border-radius:10px;cursor:pointer;font-size:16px">✕</button>
+</div>
+<span style="{{sel.chip}}">{{sel.estadoTexto}}</span>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<div style="background:#f7f7f5;border-radius:12px;padding:12px"><div style="font-size:12px;color:#5f6368">Valor</div><div style="font-weight:600" class="num">{{sel.totalTxt}}</div></div>
+<div style="background:#f7f7f5;border-radius:12px;padding:12px"><div style="font-size:12px;color:#5f6368">Saldo</div><div style="font-weight:600" class="num">{{sel.saldoTxt}}</div></div>
+</div>
+<h3 style="margin:4px 0 0;font-size:15px;font-weight:600">Movimientos</h3>
+<ol style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0">
+<sc-for list="{{sel.movs}}" as="m" hint-placeholder-count="3">
+<li style="display:grid;grid-template-columns:14px 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid #efefec;align-items:start"><span style="{{m.punto}}"></span><span style="font-size:14px">{{m.texto}}<span style="display:block;font-size:12px;color:#5f6368">{{m.fechaTxt}}{{m.detalle}}</span></span><span class="num" style="font-size:14px">{{m.valorTxt}}</span></li>
+</sc-for>
+</ol>
+<button type="button" style="min-height:44px;border:none;background:#111;color:#fff;border-radius:10px;font-size:15px;font-weight:500;cursor:pointer">{{sel.accion}}</button>
+</aside>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<section aria-label="Cómo leer las cifras" style="border:1px dashed #d6d6d2;border-radius:16px;padding:16px 20px;color:#5f6368;font-size:14px;line-height:1.55">
+<strong style="color:#1c1c1c;font-weight:600">Cómo leer las cifras.</strong> <strong style="font-weight:600;color:#1c1c1c">Facturado</strong> = documentos de cobro emitidos (con IVA en ZËO). <strong style="font-weight:600;color:#1c1c1c">Recaudado</strong> = dinero que entró al banco; las retenciones que descuenta el cliente también bajan el saldo, pero no son dinero recibido. <strong style="font-weight:600;color:#1c1c1c">Por cobrar</strong> = facturado − recaudado − retenciones. <strong style="font-weight:600;color:#1c1c1c">Por pagar</strong> = costos de proveedores − pagos hechos. <strong style="font-weight:600;color:#1c1c1c">Pagado</strong> = pagos efectivos a proveedores. Los gastos fijos y generales no están incluidos (se definen aparte, P-21).
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1900}}'>
+const HOY = '2026-12-07';
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sept','oct','nov','dic'];
+const AZUL = '#257de0', NARANJA = '#f47230', ROJO = '#c5221f', AMBAR = '#b26a00', GRIS = '#8a8f98', GRIS2 = '#c9ccd1';
+const COBRAR = [
+  { id: 'c1', doc: 'ZEO124', emp: 'ZEO', tercero: 'Agencia Río', proyecto: 'Campaña verano', fecha: '2026-09-10', vence: '2026-11-09', total: 11900000, abonos: [] },
+  { id: 'c2', doc: 'ZEO127', emp: 'ZEO', tercero: 'Fusión Creativa', proyecto: 'Catálogo moda', fecha: '2026-10-02', vence: '2026-12-01', total: 8330000, abonos: [{ fecha: '2026-11-15', valor: 3720000, ret: 280000 }] },
+  { id: 'c3', doc: 'CC031', emp: 'JB', tercero: 'Estudio Bruma', proyecto: 'Retratos equipo', fecha: '2026-11-05', vence: '2026-12-05', total: 2400000, abonos: [] },
+  { id: 'c4', doc: 'ZEO130', emp: 'ZEO', tercero: 'Marca Nativa', proyecto: 'Bodegón producto', fecha: '2026-11-12', vence: '2026-12-12', total: 6545000, abonos: [] },
+  { id: 'c5', doc: 'ZEO131', emp: 'ZEO', tercero: 'Lumen Publicidad', proyecto: 'Set de estudio', fecha: '2026-11-28', vence: '2027-01-27', total: 14280000, abonos: [] },
+  { id: 'c6', doc: 'ZEO118', emp: 'ZEO', tercero: 'Agencia Río', proyecto: 'Lanzamiento', fecha: '2026-07-15', vence: '2026-09-13', total: 5950000, abonos: [{ fecha: '2026-09-20', valor: 2000000, ret: 0 }] },
+  { id: 'c7', doc: 'CC029', emp: 'JB', tercero: 'Fusión Creativa', proyecto: 'Video corto', fecha: '2026-08-01', vence: '2026-08-31', total: 1800000, abonos: [] },
+  { id: 'c8', doc: 'ZEO132', emp: 'ZEO', tercero: 'Fusión Creativa', proyecto: 'Catálogo invierno', fecha: '2026-12-01', vence: '2026-12-31', total: 4760000, abonos: [] }
+];
+const PAGAR = [
+  { id: 'p1', doc: 'Equipo · luces', emp: 'ZEO', tercero: 'Luces del Sur', proyecto: 'Campaña verano', fecha: '2026-09-12', vence: '2026-10-12', total: 2500000, abonos: [{ fecha: '2026-10-20', valor: 1000000, ret: 0 }] },
+  { id: 'p2', doc: 'Transporte · van', emp: 'ZEO', tercero: 'Transportes Andinos', proyecto: 'Catálogo moda', fecha: '2026-10-05', vence: '2026-11-04', total: 900000, abonos: [] },
+  { id: 'p3', doc: 'Asistencia', emp: 'ZEO', tercero: 'Ana Gómez', proyecto: 'Set de estudio', fecha: '2026-11-28', vence: null, total: 600000, abonos: [] },
+  { id: 'p4', doc: 'Espacio · estudio', emp: 'ZEO', tercero: 'Estudio Norte', proyecto: 'Bodegón producto', fecha: '2026-11-12', vence: '2026-12-10', total: 1800000, abonos: [] },
+  { id: 'p5', doc: 'Equipo · flashes', emp: 'ZEO', tercero: 'Luces del Sur', proyecto: 'Set de estudio', fecha: '2026-11-28', vence: '2026-12-28', total: 3200000, abonos: [] },
+  { id: 'p6', doc: 'Transporte', emp: 'JB', tercero: 'Transportes Andinos', proyecto: 'Retratos equipo', fecha: '2026-11-05', vence: '2026-12-05', total: 450000, abonos: [] }
+];
+const FLUJO = { meses: [6, 7, 8, 9, 10, 11], ZEO: { r: [16.1, 19.4, 13.2, 23.0, 17.5, 5.2], p: [6.2, 8.1, 5.5, 9.6, 7.2, 1.8] }, JB: { r: [2.1, 3.1, 1.8, 3.3, 2.3, 0.8], p: [0.9, 1.3, 0.7, 1.4, 1.1, 0.3] } };
+const BUCKETS = [['aldia', 'Al día'], ['b30', '1 a 30 días'], ['b60', '31 a 60 días'], ['b90', '61 a 90 días'], ['b90m', 'Más de 90']];
+
+function dias(a, b) { return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000); }
+function pesos(n) { return '$ ' + Math.round(n).toLocaleString('es-CO'); }
+function millones(n) { return '$' + (n / 1e6).toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' M'; }
+function fecha(iso) { const d = new Date(iso + 'T00:00:00Z'); return d.getUTCDate() + ' ' + MESES[d.getUTCMonth()]; }
+function norm(t) { return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+function chip(color, fondo) { return 'display:inline-flex;align-items:center;white-space:nowrap;font-size:13px;font-weight:500;border-radius:999px;padding:3px 10px;color:' + color + ';background:' + fondo; }
+function punto(color) { return 'width:10px;height:10px;border-radius:999px;flex:none;background:' + color; }
+function pill(activa) { return 'min-height:40px;border-radius:999px;padding:0 14px;font-size:14px;cursor:pointer;border:1px solid ' + (activa ? '#111;background:#111;color:#fff' : '#e3e3e0;background:#fff;color:#1c1c1c'); }
+
+function enriquecer(x, lado) {
+  const abonado = x.abonos.reduce((s, a) => s + a.valor + a.ret, 0);
+  const saldo = x.total - abonado;
+  const mora = x.vence ? dias(x.vence, HOY) : null;
+  let estado = 'aldia', texto = 'Al día', c = chip('#3c4043', '#f1f1ee');
+  if (mora === null) { estado = 'sinfecha'; texto = 'Sin fecha acordada'; }
+  else if (mora > 0) { estado = 'vencido'; texto = mora + (mora === 1 ? ' día' : ' días') + ' de mora'; c = chip(ROJO, '#fdecea'); }
+  else if (mora >= -7) { estado = 'pronto'; texto = mora === 0 ? 'Vence hoy' : 'Vence en ' + (-mora) + (mora === -1 ? ' día' : ' días'); c = chip(AMBAR, '#fdf3e2'); }
+  else { texto = 'Vence en ' + (-mora) + ' días'; }
+  const bucket = mora === null || mora <= 0 ? 'aldia' : mora <= 30 ? 'b30' : mora <= 60 ? 'b60' : mora <= 90 ? 'b90' : 'b90m';
+  return { ...x, lado, abonado, saldo, mora, estado, estadoTexto: texto, chip: c, bucket, antig: dias(x.fecha, HOY) };
+}
+
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { vista: 'resumen', empresa: 'AMBAS', estado: 'todos', periodo: 'todo', q: '', bucket: null, orden: 'vencimiento', sel: null }; }
+
+  filtrar(lista) {
+    const s = this.state, q = norm(s.q.trim());
+    return lista.filter((x) => x.saldo > 0
+      && (s.empresa === 'AMBAS' || x.emp === s.empresa)
+      && (s.estado === 'todos' || x.estado === s.estado || (s.estado === 'aldia' && x.estado === 'sinfecha'))
+      && (s.periodo === 'todo' || x.antig <= Number(s.periodo))
+      && (!q || norm(x.tercero + ' ' + x.proyecto + ' ' + x.doc).includes(q)));
+  }
+
+  resumenLista(lista) {
+    const suma = (f) => lista.filter(f).reduce((s, x) => s + x.saldo, 0);
+    return { total: suma(() => true), vencido: suma((x) => x.estado === 'vencido'), pronto: suma((x) => x.estado === 'pronto'), aldia: suma((x) => x.estado === 'aldia'), sinfecha: suma((x) => x.estado === 'sinfecha'), nVenc: lista.filter((x) => x.estado === 'vencido').length };
+  }
+
+  top(lista, n, color, alPick) {
+    const por = {};
+    lista.forEach((x) => { por[x.tercero] = por[x.tercero] || { nombre: x.tercero, valor: 0, docs: 0, moraMax: 0 }; por[x.tercero].valor += x.saldo; por[x.tercero].docs += 1; por[x.tercero].moraMax = Math.max(por[x.tercero].moraMax, x.mora || 0); });
+    const filas = Object.values(por).sort((a, b) => b.valor - a.valor).slice(0, n);
+    const max = filas[0] ? filas[0].valor : 1;
+    return filas.map((f) => ({ ...f, valorTxt: pesos(f.valor), detalle: f.docs + (f.docs === 1 ? ' documento' : ' documentos') + (f.moraMax > 0 ? ' · hasta ' + f.moraMax + ' días de mora' : ' · al día'), barra: 'display:block;height:8px;border-radius:4px;margin-top:6px;background:' + color + ';width:' + Math.max(4, (f.valor / max) * 100) + '%', pick: alPick ? () => this.setState({ q: f.nombre }) : undefined }));
+  }
+
+  renderVals() {
+    const s = this.state;
+    const cobrar = this.filtrar(COBRAR.map((x) => enriquecer(x, 'cobrar')));
+    const pagar = this.filtrar(PAGAR.map((x) => enriquecer(x, 'pagar')));
+    const rc = this.resumenLista(cobrar), rp = this.resumenLista(pagar);
+    const set = (k, v) => () => this.setState({ [k]: v });
+
+    const empresas = [['AMBAS', 'Ambas'], ['ZEO', 'ZËO'], ['JB', 'JB']].map(([v, e]) => ({ etiqueta: e, activa: s.empresa === v, pick: set('empresa', v), estilo: 'min-height:38px;border:none;border-radius:8px;padding:0 16px;font-size:14px;cursor:pointer;' + (s.empresa === v ? 'background:#111;color:#fff' : 'background:transparent;color:#1c1c1c') }));
+    const estados = [['todos', 'Todos'], ['vencido', 'Vencidos'], ['pronto', 'Vence en 7 días'], ['aldia', 'Al día']].map(([v, e]) => ({ etiqueta: e, activa: s.estado === v, pick: set('estado', v), estilo: pill(s.estado === v) }));
+    const vistas = [['resumen', 'Resumen', ''], ['cobrar', 'Por cobrar · me deben', String(cobrar.length)], ['pagar', 'Por pagar · debo', String(pagar.length)]].map(([v, e, n]) => ({ etiqueta: e, conteo: n, activa: s.vista === v, pick: () => this.setState({ vista: v, sel: null }), estilo: 'min-height:44px;display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:0 18px;font-size:15px;font-weight:500;cursor:pointer;border:1px solid ' + (s.vista === v ? '#111;background:#111;color:#fff' : '#e3e3e0;background:#fff;color:#1c1c1c'), estiloConteo: n ? 'font-size:12px;border-radius:999px;padding:1px 8px;' + (s.vista === v ? 'background:rgba(255,255,255,.2)' : 'background:#f1f1ee;color:#5f6368') : 'display:none' }));
+    const ordenes = [['vencimiento', 'Vencimiento'], ['valor', 'Valor'], ['antiguedad', 'Antigüedad']].map(([v, e]) => ({ etiqueta: e, activa: s.orden === v, pick: set('orden', v), estilo: pill(s.orden === v) + ';min-height:36px' }));
+
+    // Flujo mensual (pagos efectivos): solo cambia con la empresa.
+    const emps = s.empresa === 'AMBAS' ? ['ZEO', 'JB'] : [s.empresa];
+    const serie = (k) => FLUJO.meses.map((_, i) => emps.reduce((t, e) => t + FLUJO[e][k][i], 0));
+    const r = serie('r'), p = serie('p');
+    const max = Math.max(5, Math.ceil(Math.max(...r, ...p) / 5) * 5);
+    const alto = (v) => (v / max) * 180;
+    const flujo = FLUJO.meses.map((m, i) => { const x0 = 56 + i * 90; return { mes: MESES[m], xr: x0 + 10, xp: x0 + 42, xc: x0 + 41, yr: 204 - alto(r[i]), hr: alto(r[i]), yp: 204 - alto(p[i]), hp: alto(p[i]), tipR: 'Recaudado en ' + MESES[m] + ': $' + r[i].toLocaleString('es-CO') + ' M', tipP: 'Pagado en ' + MESES[m] + ': $' + p[i].toLocaleString('es-CO') + ' M' }; });
+    const flujoEje = [0, 0.5, 1].map((f) => ({ y: 204 - f * 180, yt: 208 - f * 180, etiqueta: '$' + (max * f).toLocaleString('es-CO') + ' M' }));
+
+    const agingVal = (lista, b) => lista.filter((x) => x.bucket === b).reduce((t, x) => t + x.saldo, 0);
+    const maxAging = Math.max(1, ...BUCKETS.map(([b]) => Math.max(agingVal(cobrar, b), agingVal(pagar, b))));
+    const barra = (v, color) => 'display:block;height:10px;border-radius:4px;background:' + color + ';width:' + (v ? Math.max(2, (v / maxAging) * 70) : 0) + '%';
+    const agingComparado = BUCKETS.map(([b, e]) => { const c = agingVal(cobrar, b), q = agingVal(pagar, b); return { etiqueta: e, barraC: barra(c, AZUL), barraP: barra(q, NARANJA), textoC: c ? pesos(c) : '—', textoP: q ? pesos(q) : '—', pick: () => this.setState({ vista: c >= q ? 'cobrar' : 'pagar', bucket: b, sel: null }) }; });
+
+    const urgentes = cobrar.concat(pagar).filter((x) => x.estado === 'vencido' || x.estado === 'pronto').sort((a, b) => b.mora - a.mora).slice(0, 5);
+    const alertas = urgentes.map((x) => ({ ...x, lado: x.lado === 'cobrar' ? 'Le deben' : 'Usted debe', saldoTxt: pesos(x.saldo), ver: () => this.setState({ vista: x.lado, sel: x.id, bucket: null }) }));
+
+    const neto = rc.total - rp.total;
+    const fraseResumen = 'Le deben ' + pesos(rc.total) + ' y usted debe ' + pesos(rp.total) + '. ' + (rc.vencido ? pesos(rc.vencido) + ' por cobrar ya están vencidos' : 'Nada por cobrar está vencido') + (rp.vencido ? ', y tiene ' + pesos(rp.vencido) + ' vencidos con proveedores.' : '.');
+    const tilesResumen = [
+      { titulo: 'Le deben', valor: pesos(rc.total), detalle: cobrar.length + ' documentos por cobrar', punto: punto(AZUL) },
+      { titulo: 'Usted debe', valor: pesos(rp.total), detalle: pagar.length + ' costos por pagar', punto: punto(NARANJA) },
+      { titulo: 'Diferencia', valor: pesos(Math.abs(neto)), detalle: neto >= 0 ? 'A favor de la empresa' : 'En contra de la empresa', punto: punto(GRIS) },
+      { titulo: 'Vencido', valor: pesos(rc.vencido + rp.vencido), detalle: 'Por cobrar ' + pesos(rc.vencido) + ' · por pagar ' + pesos(rp.vencido), punto: punto(ROJO) }
+    ];
+
+    // Vista de un lado (por cobrar o por pagar)
+    const esCobrar = s.vista === 'cobrar';
+    const base = esCobrar ? cobrar : pagar;
+    const rr = esCobrar ? rc : rp;
+    const conBucket = s.bucket ? base.filter((x) => x.bucket === s.bucket) : base;
+    const orden = { vencimiento: (a, b) => (b.mora ?? -999) - (a.mora ?? -999), valor: (a, b) => b.saldo - a.saldo, antiguedad: (a, b) => b.antig - a.antig }[s.orden];
+    const filas = conBucket.slice().sort(orden).map((x) => ({ ...x, empresaTxt: x.emp === 'ZEO' ? 'ZËO' : 'JB', fechaTxt: (esCobrar ? 'emitida ' : 'servicio ') + fecha(x.fecha), venceTxt: x.vence ? fecha(x.vence) : '—', totalTxt: pesos(x.total), abonadoTxt: x.abonado ? pesos(x.abonado) : '—', saldoTxt: pesos(x.saldo), fondo: s.sel === x.id ? 'background:#eef3fe' : '', ver: () => this.setState({ sel: x.id }) }));
+    const C = 2 * Math.PI * 60;
+    let acum = 0;
+    const partes = [['Vencido', rr.vencido, ROJO], ['Vence en 7 días', rr.pronto, AMBAR], ['Al día', rr.aldia, GRIS], ['Sin fecha acordada', rr.sinfecha, GRIS2]].filter((d) => d[1] > 0);
+    const dona = partes.map(([e, v, color]) => { const largo = rr.total ? (v / rr.total) * C : 0; const d = { etiqueta: e, valorTxt: pesos(v), color, punto: punto(color), dash: Math.max(0, largo - 2) + ' ' + C, offset: -acum, tip: e + ': ' + pesos(v) }; acum += largo; return d; });
+    const maxB = Math.max(1, ...BUCKETS.map(([b]) => agingVal(base, b)));
+    const aging = BUCKETS.map(([b, e]) => { const v = agingVal(base, b); return { etiqueta: e, texto: v ? pesos(v) : '—', activa: s.bucket === b, pick: () => this.setState({ bucket: s.bucket === b ? null : b }), barra: 'display:block;height:12px;border-radius:4px;background:' + (b === 'aldia' ? GRIS : esCobrar ? AZUL : NARANJA) + ';width:' + (v ? Math.max(2, (v / maxB) * 75) : 0) + '%', estilo: 'display:flex;align-items:center;gap:8px;width:100%;min-height:44px;border-radius:10px;padding:0 8px;cursor:pointer;text-align:left;color:#1c1c1c;border:1px solid ' + (s.bucket === b ? '#2f6fed;background:#eef3fe' : 'transparent;background:none') }; });
+    const flujoLado = (esCobrar ? r : p)[5];
+    const lado = {
+      frase: esCobrar
+        ? (rr.total ? 'Le deben ' + pesos(rr.total) + '. ' + (rr.vencido ? pesos(rr.vencido) + ' ya están vencidos en ' + rr.nVenc + ' documentos: llame primero a ' + (this.top(base, 1, AZUL)[0] || { nombre: '' }).nombre + '.' : 'Nada está vencido.') : 'Nadie le debe con estos filtros.')
+        : (rr.total ? 'Usted debe ' + pesos(rr.total) + ' a proveedores. ' + (rr.vencido ? pesos(rr.vencido) + ' ya están vencidos: empiece por ahí.' : 'Nada está vencido.') : 'No le debe a ningún proveedor con estos filtros.'),
+      tiles: [
+        { titulo: esCobrar ? 'Por cobrar' : 'Por pagar', valor: pesos(rr.total), detalle: base.length + (esCobrar ? ' documentos con saldo' : ' costos con saldo'), punto: punto(esCobrar ? AZUL : NARANJA) },
+        { titulo: 'Vencido', valor: pesos(rr.vencido), detalle: rr.nVenc + ' con días de mora', punto: punto(ROJO) },
+        { titulo: 'Vence en 7 días', valor: pesos(rr.pronto), detalle: 'Para anticiparse', punto: punto(AMBAR) },
+        { titulo: esCobrar ? 'Recaudado en diciembre' : 'Pagado en diciembre', valor: '$' + flujoLado.toLocaleString('es-CO') + ' M', detalle: esCobrar ? 'Lo que va del mes · dinero que entró' : 'Lo que va del mes · pagos efectivos', punto: punto(GRIS) }
+      ],
+      dona, donaAria: 'Saldo por estado: ' + dona.map((d) => d.tip).join(', '), totalCorto: millones(rr.total),
+      tituloTop: esCobrar ? 'Clientes que más deben' : 'Proveedores a los que más se les debe',
+      top: this.top(base, 5, esCobrar ? AZUL : NARANJA, true),
+      aging,
+      tituloTabla: esCobrar ? 'Documentos por cobrar' : 'Costos por pagar',
+      colDoc: esCobrar ? 'Documento' : 'Concepto', colTercero: esCobrar ? 'Cliente' : 'Proveedor', colAbonado: esCobrar ? 'Abonado' : 'Pagado',
+      filas, cantidad: filas.length, vacio: filas.length === 0
+    };
+
+    const todos = cobrar.concat(pagar);
+    const x = todos.find((y) => y.id === s.sel);
+    const sel = x ? { ...x, totalTxt: pesos(x.total), saldoTxt: pesos(x.saldo), accion: x.lado === 'cobrar' ? 'Registrar pago recibido' : 'Registrar pago al proveedor', movs: [{ texto: x.lado === 'cobrar' ? 'Documento emitido' : 'Costo registrado', fechaTxt: fecha(x.fecha), detalle: x.vence ? ' · vence ' + fecha(x.vence) : ' · sin fecha de pago', valorTxt: pesos(x.total), punto: punto(x.lado === 'cobrar' ? AZUL : NARANJA) }].concat(x.abonos.map((a) => ({ texto: x.lado === 'cobrar' ? 'Pago recibido' : 'Pago hecho', fechaTxt: fecha(a.fecha), detalle: a.ret ? ' · retenciones descontadas ' + pesos(a.ret) : '', valorTxt: '− ' + pesos(a.valor + a.ret), punto: punto('#1e8e3e') }))).concat([{ texto: 'Saldo pendiente', fechaTxt: 'Hoy', detalle: '', valorTxt: pesos(x.saldo), punto: punto(x.estado === 'vencido' ? ROJO : GRIS) }]) } : null;
+
+    return {
+      empresas, estados, vistas, ordenes, periodo: s.periodo, q: s.q,
+      onPeriodo: (e) => this.setState({ periodo: e.target.value }),
+      onBuscar: (e) => this.setState({ q: e.target.value }),
+      limpiar: () => this.setState({ empresa: 'AMBAS', estado: 'todos', periodo: 'todo', q: '', bucket: null }),
+      esResumen: s.vista === 'resumen', esLado: s.vista !== 'resumen',
+      fraseResumen, tilesResumen, flujo, flujoEje, flujoAria: 'Recaudado y pagado por mes, de julio a diciembre (datos de ejemplo)', agingComparado, alertas,
+      topClientes: this.top(cobrar, 3, AZUL, false), topProveedores: this.top(pagar, 3, NARANJA, false),
+      lado, hayBucket: Boolean(s.bucket), bucketTexto: (BUCKETS.find((b) => b[0] === s.bucket) || ['', ''])[1].toLowerCase(), quitarBucket: set('bucket', null),
+      haySel: Boolean(sel), sel: sel || { movs: [] }, cerrarSel: set('sel', null)
+    };
+  }
+}
+</script>
+</body>
+</html>

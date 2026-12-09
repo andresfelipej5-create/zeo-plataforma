@@ -32,11 +32,17 @@ Cuando el cliente pide "que le llegue el neto", se **suman las retenciones** al 
 
 **Futuro.**
 1. Crear cotización: empresa (ZËO/JB), cliente (buscar o crear), contacto, referencia, datos del trabajo.
-2. Agregar ítems con categoría (asistencia, equipo, transporte…), cantidad, días, días de viaje, tarifa.
+2. Agregar ítems con categoría (asistencia, equipo, transporte…), cantidad y valor unitario.
+   **Total del ítem = cantidad × valor unitario + cantidad × valor unitario × 50 % × días de viaje** (D-31).
+   Los días normales se registran solo como información para el cliente (duración del trabajo) y **no multiplican
+   el valor** (T-27). Ejemplo: 2 asistentes × 600.000 con 2 días de viaje = 1.200.000 + 1.200.000 = 2.400.000.
    Para cada ítem, opcional: fuente (propio/proveedor), proveedor y costo estimado → permite ver el margen esperado.
 3. El sistema calcula subtotal, retenciones (si se marca "sumar retenciones"), IVA (solo si la empresa es
    responsable de IVA) y total. **Fórmula exacta de "sumar retenciones": pendiente P-08.**
-4. Estados: Borrador → Enviada → Aprobada / Rechazada (o Anulada).
+4. Estados: Borrador → Enviada → Aprobada / Rechazada (o Anulada). Si el cliente cambia algo **después de
+   aprobar**, se usa «Ajustar»: se crea la versión siguiente (`…-v2`) en borrador con los mismos ítems; al aprobarla,
+   la anterior queda **Reemplazada** y el proyecto toma el valor y el desglose nuevos (D-32). No se aprueba una
+   versión que valga menos de lo ya facturado.
 5. Exportar PDF con logo (etapa posterior; logo pendiente P-16).
 
 ## P2. Aprobar y crear el proyecto
@@ -47,7 +53,12 @@ y luego el Excel.
 
 **Futuro.** Al marcar la cotización como Aprobada, el sistema crea el **proyecto** con cliente, referencia,
 empresa, valor neto (= subtotal de la cotización, o total antes de IVA si se sumaron retenciones: ver P-08)
-y **desglose por categoría** calculado desde los ítems. Cambios después de aprobada: pendiente P-13.
+y **desglose por categoría** calculado desde los ítems. Cambios después de aprobada: nueva versión de la
+cotización (D-32); el proyecto es el mismo y se actualiza al aprobarla.
+
+**Estados del proyecto (D-20, construido E3-4).** Programado → En curso («Empezó el trabajo») → Realizado. Se
+puede cancelar si está programado o en curso (si tiene facturas vigentes, primero se anula la factura). «Volver a
+programado» corrige un clic equivocado.
 
 ## P3. Programar
 
@@ -71,6 +82,24 @@ pinta en azul. Condiciones con proveedores varían: a algunos paga cada mes, a o
 3. **Pago a proveedor**: un pago puede cubrir varios costos (consolidado). Al guardarlo, los saldos se actualizan solos.
 4. Equipo propio (fuente = propio) no genera costo; Johan: "ya está pago… entra como ganancia" (14:04).
 
+**Construido (etapa 4).** Los costos se registran en la ficha del proyecto (a mano o «traídos» de la cotización:
+uno por proveedor y concepto, con cantidad × costo estimado, revisables antes de guardar). En «Costos y pagos» se ve
+lo que se debe por proveedor, con lo vencido primero; «Pagar» deja marcar todo, un mes o algunos costos y hacer
+abonos. El valor del pago lo suma el sistema; un pago sale de una sola empresa (ZËO o JB) y nunca pasa lo que se
+debe. Un pago mal registrado se anula (Administrador) y los saldos vuelven. Vencimiento = fecha del servicio + días de
+crédito; proveedores «mensual» o «cuando el cliente pague»: sin fecha por ahora (P-34). Decisiones T-36..T-39.
+
+**Ajustes para migrar (E8-0, D-36; reglas listas en el sistema, pantallas pendientes).**
+- **Empresa que paga** (B-5): ZËO paga costos de trabajos de JB (D-13). El costo queda en la empresa que lo paga; si
+  no se dice, la del trabajo.
+- **Retenciones al proveedor** (B-4): al pagar, ZËO puede descontarle RTE FTE y RTE ICA. Lo retenido baja lo que se
+  le debe, pero no es dinero que salió: el pago vale solo el dinero. La tarifa de fuente es distinta de la que los
+  clientes le retienen a ZËO (D-39): 4 % por servicios si el proveedor declara renta y 6 % si no (parámetros
+  `RF_SERV_D` y `RF_SERV_ND`, con vigencia; bases y fechas por confirmar con la contadora, P-80). Lo retenido se
+  declara cada mes en el formulario 350: la migración lo cuadra contra lo declarado (C-16).
+- **Por confirmar** (B-9): costos que el Excel da por pagados sin un egreso que lo pruebe. No se inventa el pago:
+  siguen debiéndose, pero «Por pagar» los muestra aparte hasta que Johan diga si se pagaron (T-49).
+
 ## P5. Facturar
 
 **Hoy.** Factura electrónica en el facturador gratuito de la DIAN (ZËO) o cuenta de cobro (JB). En el Excel:
@@ -79,7 +108,30 @@ en abril porque el cliente lo pide. Un trabajo puede tener varias facturas (ej. 
 
 **Futuro.** Desde el proyecto se registra el **documento de cobro**: tipo (factura/cuenta de cobro, según empresa),
 número, fecha de emisión, subtotal, IVA (19 % si ZËO; 0 si JB), total y retenciones esperadas.
-El vencimiento se calcula con el plazo del cliente (P-10). El CUFE es opcional (futuro cruce con DIAN).
+El vencimiento se calcula con el plazo del cliente (30 días si no tiene, D-18). El CUFE es opcional (se llena solo al cargar el .zip de la DIAN).
+
+**Con el .zip de la DIAN (E5-3, T-53).** Después de hacer la factura en la DIAN, la administradora abre «Registrar
+una factura» y toca «Cargar el .zip de la DIAN» (el mismo .zip que le llega al cliente, con el PDF y el XML). El
+sistema lee el XML y llena número, fecha, valor antes de IVA, días para pagar y notas, muestra cliente, IVA, total,
+retenciones informadas, detalle y si la DIAN la validó, y elige el trabajo del cliente al que le falta por facturar
+justo ese valor (si hay varios, ella elige). Si algo no cuadra (la DIAN no la validó, el cliente no tiene ese NIT en
+la plataforma, ya estaba registrada, o el IVA o el total no coinciden con el cálculo) lo dice y no deja registrar.
+El archivo no se guarda: solo se toman sus datos.
+
+**Construido (etapa 5, T-41).** En `/facturacion` («Registrar una factura») o en la ficha del proyecto: se escribe
+el número (basta `124`: el sistema lo vuelve `ZEO124`; en JB `5` → `CC005`), la fecha de emisión y el valor antes de
+IVA (propone lo que falta por facturar del proyecto). Antes de guardar, el sistema muestra tipo, IVA, total,
+vencimiento y retenciones que el cliente suele descontar. Sin plazo del cliente se usan 30 días (D-18) y
+la pantalla lo dice. Un número de factura repetido en la misma empresa se rechaza. Una **cuenta de cobro** con un
+número ya usado (pasa en el histórico de JB) se guarda solo si la persona lo confirma, y desde la fecha de corte ya
+no (B-2, D-37). Una factura mal registrada se anula (Administrador) solo si no tiene pagos; al anularla se puede
+decir cuál la reemplaza (B-7).
+
+**Factura que cubre varios trabajos (D-26, construido).** Algunos clientes reciben una factura del mes con varios
+trabajos (ej. ZEO119: 4 trabajos). Al registrarla se marca «Esta factura cubre también otros trabajos de este
+cliente» y se pone cuánto (antes de IVA) corresponde a cada uno; el total de la factura es la suma. Así cada trabajo
+sabe cuánto se le facturó y cuánto le falta, y la rentabilidad por trabajo no se infla. La factura sigue siendo una
+sola deuda del cliente: se paga y se ve en cartera completa.
 
 ## P6. Recaudar y cobrar (cartera)
 
@@ -96,6 +148,24 @@ Cuentas: BC (Bancolombia) y RAPPI.
 3. Vista por cliente y por edad (por vencer, vencida 1–30, 31–60, 61–90, > 90 días) con alertas.
 4. Consolidado por cliente exportable para enviarle (formato pendiente).
 
+**Construido (etapa 6, T-42, T-43).**
+- **Registrar pago de un cliente** (Cartera → Por cobrar, una factura, o la ficha del proyecto): se elige el
+  cliente, se marcan sus facturas pendientes (de la más vencida a la más reciente) y cada una viene con el dinero y
+  las retenciones sugeridas; se pueden cambiar (abonos). Se elige fecha y cuenta. Entra a una sola empresa; el valor
+  recibido lo suma el sistema. Nada puede pasar el saldo. Un pago mal registrado se anula (Administrador).
+- **Cartera** (`/cartera`) es el centro de control (T-40): *Resumen* (le deben, debe, diferencia, dinero que entró y
+  salió por mes, lo que vence en 30 días, alertas, clientes que más deben y proveedores a los que más se les debe);
+  *Por cobrar* y *Por pagar* (tarjetas, estado, edades de mora, ranking por valor/antigüedad/vencimiento y la lista;
+  tocar un gráfico filtra); *Pagos hechos y recibidos* (historiales y consolidado de un proveedor). Los filtros
+  (periodo, estado, mora, búsqueda, cliente o proveedor) se combinan y cambian todo a la vez.
+- Cada factura o costo muestra su historial: pagos y abonos, retenciones y el saldo que quedó después de cada uno.
+- «Su día» avisa cuando hay facturas vencidas o por vencer, además de los pagos a proveedores.
+
+**Cobros sin factura (E8-0, B-3, D-12; reglas listas, pantalla pendiente).** Un pago puede entrar por banco (con
+cuenta), en efectivo o en canje. Un trabajo que se cobró sin factura recibe el pago directo, solo si no tiene factura
+ni cuenta de cobro vigente, sin retenciones y sin pasar su valor. En el flujo de Cartera el efectivo cuenta como
+dinero que entró y el canje no (T-48).
+
 ## P7. Controlar el IVA
 
 **Hoy.** CONTROL IVA: IVA de cada factura emitida en el mes, aunque no la hayan pagado. Johan pide un consolidado:
@@ -103,7 +173,8 @@ Cuentas: BC (Bancolombia) y RAPPI.
 La contadora calcula el IVA real a pagar (ventas − compras). La plataforma **no** reemplaza ese cálculo.
 
 **Futuro.** Reporte por periodo (mes de emisión): IVA facturado, IVA de lo ya recaudado, IVA por recibir.
-Cómo se calcula el "IVA recibido" en pagos parciales: pendiente P-17.
+IVA recibido en pagos parciales (D-28): depende del pago. A veces se aparta todo el IVA con el primer pago; si el
+pago financia el proyecto, el IVA se recibe al final. Se elige al registrar el pago.
 
 ## P8. Medir rentabilidad
 
@@ -112,11 +183,26 @@ Cómo se calcula el "IVA recibido" en pagos parciales: pendiente P-17.
 **Futuro.** Por proyecto: ingreso (valor neto) − costos de proveedores = margen y % de margen.
 Agregado por cliente, mes y empresa. No incluye gastos fijos (eso sería utilidad de la empresa; etapa posterior).
 
-## P9. Gastos fijos y otros egresos (etapa posterior)
+## P9. Gastos fijos y otros egresos (primera versión, D-21)
 
 **Hoy.** EGRESOS MES (todo pago que sale: servicios, proveedores, préstamos, créditos, tarjeta) y GASTOS FIJOS MES
 (arriendo oficina, servicios públicos de dos sedes, internet, telefonía…).
-**Futuro.** Registro de egresos con categoría; los gastos fijos son una categoría. No está en la primera versión.
+**Futuro.** Registro de egresos con categoría, gastos fijos planeados por mes y movimientos de tesorería (préstamos,
+traslados entre cuentas, retiros personales). El cliente lo pidió en la primera versión (D-21); etapa 10.
+
+**Construido (E10-1, T-51).** Menú «Egresos»: se registra cada salida con empresa, fecha, categoría, qué se pagó, a
+quién, valor y de qué cuenta salió (o «otro medio»). La pantalla muestra lo que salió en el mes y en qué se fue, por
+categoría. Reglas:
+- El pago de un costo de un trabajo **no** es un egreso: va en Cartera › Por pagar (si no, se contaría dos veces). Si
+  se elige un proveedor con costos por pagar, la pantalla lo advierte.
+- Un egreso registrado por error se anula (solo el Administrador); no se borra y deja de sumar.
+- **Gastos fijos (E10-2, T-52).** Pestaña «Gastos fijos del mes»: cada gasto que se repite (arriendo, internet…)
+  tiene un valor mensual y, si se quiere, un día de pago. «Preparar el mes» los pone en el plan del mes; el valor de un
+  mes se puede ajustar sin cambiar los demás. Al registrar un egreso se elige qué gasto fijo paga (o desde la fila,
+  «Registrar pago», que propone lo que falta). La pantalla dice cuánto se planeó, cuánto se pagó, cuánto falta y qué
+  está atrasado (pasó su día de pago).
+- Pendiente: préstamos, aportes y traslados (E10-3) y sumar los egresos al flujo de Cartera (E10-4). Retiros
+  personales del socio: categoría creada, por confirmar (P-48).
 
 ## Reglas de negocio confirmadas
 
@@ -124,10 +210,11 @@ Agregado por cliente, mes y empresa. No incluye gastos fijos (eso sería utilida
 |---|---|---|
 | RN-01 | Un registro único para ZËO y JB, diferenciado por empresa (filtro) | Reunión 55:08 |
 | RN-02 | IVA 19 % sobre el valor neto en ZËO | Reunión 6:36, Excel V FAC |
-| RN-03 | JB (persona natural) no cobra IVA | Excel JB (sin IVA) — confirmar en P-24 |
-| RN-04 | Retención en la fuente 4 % por servicios; ReteICA 0,966 % | Cotización, reunión 5:44 |
+| RN-03 | JB (persona natural) no cobra IVA y siempre emite cuenta de cobro; ZËO factura con IVA (factura electrónica DIAN) | Excel JB, cliente (D-15) |
+| RN-04 | Retención en la fuente 4 % por servicios; ReteICA 0,966 % (lo que los clientes le retienen a ZËO; desde 2025, D-38). A los proveedores: 4 % declarante / 6 % no declarante (D-39) | Cotización, reunión 5:44, D-38, D-39 |
 | RN-05 | Valor recibido = lo que entra al banco, ya con retenciones descontadas | Reunión 7:00 |
 | RN-06 | La fecha que manda para impuestos y vencimientos es la de emisión de la factura | Reunión 25:59 |
+| RN-06b | En lo histórico manda la factura electrónica de la DIAN: si no coincide con el cálculo de la plataforma, no se carga hasta revisarla | D-38 |
 | RN-07 | Días de crédito de proveedores: campo manual por ahora | Reunión 53:04 |
 | RN-08 | El equipo propio no genera costo en el proyecto | Reunión 14:04 |
 | RN-09 | Un trabajo pagado sale de la cartera, pero el historial se conserva | Reunión 23:04–23:17 |

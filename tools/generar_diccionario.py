@@ -4,6 +4,7 @@ Uso (desde backend/ con el entorno activo):
     python ../tools/generar_diccionario.py > ../docs/_diccionario_generado.md
 Luego copie la sección actualizada a docs/DATABASE.md. Así el diccionario nunca se desfasa del código.
 """
+
 import os
 import sys
 
@@ -15,7 +16,18 @@ django.setup()
 from django.apps import apps  # noqa: E402
 from django.db import models  # noqa: E402
 
-APPS = ["core", "catalogos", "terceros", "cotizaciones", "proyectos", "costos", "facturacion", "recaudos"]
+APPS = [
+    "core",
+    "catalogos",
+    "terceros",
+    "cotizaciones",
+    "proyectos",
+    "costos",
+    "facturacion",
+    "recaudos",
+    "egresos",
+    "migracion",
+]
 AUDITORIA = {"creado_en", "actualizado_en", "creado_por", "actualizado_por"}
 
 
@@ -59,7 +71,7 @@ for app in APPS:
         cons = [c.name for c in meta.constraints]
         idx = [", ".join(i.fields) for i in meta.indexes]
         if cons:
-            print(f"\nRestricciones: {', '.join('`'+c+'`' for c in cons)}")
+            print(f"\nRestricciones: {', '.join('`' + c + '`' for c in cons)}")
         if idx:
-            print(f"\nÍndices adicionales: {'; '.join('('+i+')' for i in idx)}")
+            print(f"\nÍndices adicionales: {'; '.join('(' + i + ')' for i in idx)}")
         print()

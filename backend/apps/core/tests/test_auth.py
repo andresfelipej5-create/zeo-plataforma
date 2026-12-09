@@ -27,7 +27,10 @@ def test_login_con_csrf_y_consulta_usuario(crear_usuario):
     )
     assert r.status_code == 200, r.content
     assert r.json()["roles"] == ["Operación"]
-    assert cliente.get(reverse("auth-yo")).json()["username"] == "mama"
+    yo = cliente.get(reverse("auth-yo")).json()
+    assert yo["username"] == "mama"
+    assert "terceros.add_cliente" in yo["permisos"]
+    assert "terceros.delete_cliente" not in yo["permisos"]
 
 
 def test_login_rechaza_sin_csrf(crear_usuario):
