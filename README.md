@@ -95,8 +95,9 @@ cd frontend && npm test          # solo frontend
 
 ## Qué NO está configurado todavía
 
-- **Producción**: hosting, dominio, base en la nube, correo y respaldos están por decidir (`docs/DECISIONS.md` P-05).
-  `config/settings/prod.py` existe pero no se ha probado en un servidor.
+- **Producción definitiva**: hosting, dominio, base en la nube, correo y respaldos están por decidir (`docs/DECISIONS.md` P-05).
+  Mientras tanto hay un **sitio de demostración** en Render que se publica solo con cada push a `main`:
+  ver [`docs/DEPLOY.md`](docs/DEPLOY.md).
 - **Migración de los Excel**: etapa 8, depende de respuestas pendientes.
 - Ver la lista completa en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) §8.
 

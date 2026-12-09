@@ -31,6 +31,7 @@ Formato de origen: **R** = reunión Johan–Andrés 3-dic-2026 (minuto), **A** =
 | T-10 | Código de dominio en español (modelos, campos, rutas de API); términos técnicos del framework en inglés | T | 2026-12-06 |
 | T-11 | Un proyecto puede tener varios documentos de cobro; un documento pertenece a un solo proyecto | T, X | 2026-12-06 |
 | T-12 | Rentabilidad por proyecto = valor neto − costos de proveedores (sin gastos fijos) | T | 2026-12-06 |
+| T-13 | Sitio de **demostración** en Render (plan gratuito, sin datos reales) para que Johan vea el avance; no reemplaza D-05/P-05 (hosting definitivo con dominio propio) | Andrés | 2026-12-09 |
 
 ## Pendientes (no asumir: preguntar a Andrés)
 
