@@ -1,0 +1,4 @@
+# Dependencias SOLO para el servidor publicado (Render). Ver docs/DEPLOY.md.
+-r base.txt
+gunicorn>=23,<24       # Servidor WSGI de producción
+whitenoise>=6.8,<7     # Sirve archivos estáticos (admin y la app React) desde Django
