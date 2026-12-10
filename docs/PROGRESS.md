@@ -5,6 +5,26 @@ fecha, tarea (código del roadmap), qué se hizo, verificación ejecutada, pendi
 
 ---
 
+## 2026-12-09 — E0-8: sitio de demostración en internet
+
+**Hecho**
+- `render.yaml` (Blueprint de Render: servicio web + PostgreSQL 16 gratis, publica con cada push a `main`).
+- `Dockerfile` + `docker/iniciar.sh`: compila React y lo sirve desde Django con WhiteNoise y gunicorn.
+- `prod.py`: WhiteNoise, dominio de Render en `ALLOWED_HOSTS`/CSRF, docs de la API solo con sesión.
+- Comando `crear_usuarios_demo` (usuarios desde variables de entorno, sin claves en el código).
+- `requirements/prod.txt` con gunicorn y whitenoise. Guía en `docs/DEPLOY.md`.
+
+**Verificación**
+- `pytest`: 17 pruebas pasan (5 nuevas); `ruff` limpio; build del frontend OK.
+- Prueba manual con `config.settings.prod` + gunicorn: `/`, `/ingresar`, rutas de la app, `/assets`, `/static`
+  responden 200; `/api/docs/` 403 sin sesión; login del usuario demo entra al menú.
+- No se pudo construir la imagen Docker localmente (sin Docker en la sesión); la primera publicación en Render lo valida.
+
+**Pendiente**
+- Andrés crea el Blueprint en Render (requiere su cuenta) y define usuarios/claves.
+
+---
+
 ## 2026-12-09 — Rediseño visual y de experiencia de la plataforma (T-54, pedido de Andrés)
 
 **Hecho** (solo frontend: sin cambios de lógica, rutas, API ni base)
