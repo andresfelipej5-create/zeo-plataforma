@@ -1,5 +1,9 @@
 import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
+import { Logo } from '../../app/Logo'
+import { Aviso } from '../../components/Aviso'
+import { Boton } from '../../components/Boton'
+import { CampoTexto } from '../../components/CampoTexto'
 import { useAuth } from './AuthContext'
 
 export function LoginPage() {
@@ -25,44 +29,46 @@ export function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
-      <form onSubmit={enviar} className="w-full max-w-sm space-y-5 rounded-2xl bg-superficie p-8 shadow-sm">
-        <h1 className="text-2xl font-semibold tracking-tight">ZËO</h1>
-        <p className="text-tinta-suave">Ingrese con su usuario y contraseña.</p>
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">Usuario</span>
-          <input
-            className="w-full rounded-lg border border-borde px-3 py-3 text-base"
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden p-6">
+      {/* Fondo: luz de estudio suave (decorativo). */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-1/3 left-1/2 size-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,var(--color-superficie),transparent)] opacity-90"
+      />
+      <div className="relative w-full max-w-sm motion-safe:animate-escalar">
+        <form
+          onSubmit={enviar}
+          className="space-y-5 rounded-2xl border border-borde bg-superficie p-8 shadow-elevada"
+        >
+          <div className="space-y-2">
+            <h1>
+              <Logo />
+            </h1>
+            <p className="text-tinta-suave">Ingrese con su usuario y contraseña.</p>
+          </div>
+          <CampoTexto
+            etiqueta="Usuario"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             autoComplete="username"
+            autoFocus
             required
           />
-        </label>
-        <label className="block">
-          <span className="mb-1 block text-sm font-medium">Contraseña</span>
-          <input
+          <CampoTexto
+            etiqueta="Contraseña"
             type="password"
-            className="w-full rounded-lg border border-borde px-3 py-3 text-base"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             required
           />
-        </label>
-        {error && (
-          <p role="alert" className="text-sm text-peligro">
-            {error}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={enviando}
-          className="w-full rounded-lg bg-marca py-3 text-base font-medium text-white disabled:opacity-60"
-        >
-          {enviando ? 'Ingresando…' : 'Ingresar'}
-        </button>
-      </form>
+          {error && <Aviso tono="peligro">{error}</Aviso>}
+          <Boton type="submit" className="w-full" cargando={enviando} textoCargando="Ingresando…">
+            Ingresar
+          </Boton>
+        </form>
+        <p className="mt-6 text-center text-sm text-tinta-suave">Plataforma de control de ZËO y JB</p>
+      </div>
     </main>
   )
 }

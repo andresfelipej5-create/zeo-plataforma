@@ -1,4 +1,16 @@
-import { formatoFecha, formatoPesos } from './formato'
+import { formatoFecha, formatoMesCorto, formatoPesos, formatoPesosCorto } from './formato'
+
+describe('formatoPesosCorto', () => {
+  it('abrevia millones y miles para los gráficos', () => {
+    expect(formatoPesosCorto(1_250_000)).toBe('$1,3 M')
+    expect(formatoPesosCorto(350_000)).toBe('$350 mil')
+    expect(formatoPesosCorto(900)).toBe('$900')
+    expect(formatoPesosCorto(-2_000_000)).toBe('-$2 M')
+  })
+  it('nombra el mes', () => {
+    expect(formatoMesCorto('2026-09-01')).toMatch(/sep/)
+  })
+})
 
 describe('formatoPesos', () => {
   it('formatea pesos colombianos sin decimales', () => {

@@ -27,7 +27,7 @@
 | ID | Requerimiento | Origen | Prioridad |
 |---|---|---|---|
 | RF-20 | Crear cotización con encabezado (cliente, contacto, referencia, trabajo, territorio, tiempo, medios) | X | M |
-| RF-21 | Ítems con categoría, cantidad, días, días de viaje (50 %), tarifa; total por ítem | X | M |
+| RF-21 | Ítems con categoría, cantidad y valor unitario; total por ítem = cantidad × valor + 50 % por cada día de viaje (D-31). Días normales solo informativos (T-27) | X, C | M |
 | RF-22 | Cálculo de subtotal, retenciones opcionales ("sumar retenciones"), IVA según empresa y total | X, R 12:16 | M (fórmula P-08) |
 | RF-23 | Por ítem: fuente (propio/proveedor), proveedor y costo estimado; margen esperado | X hoja INVENTARIO, R 13:19 | M |
 | RF-24 | Estados: borrador, enviada, aprobada, rechazada, anulada | P | M |
@@ -43,14 +43,16 @@
 | RF-32 | Programar uno o varios días por proyecto | R 49:13 | M |
 | RF-33 | Calendario mensual de proyectos | R 50:21 | M |
 | RF-34 | Integración con Google Calendar | R 50:31 | D (P-14) |
-| RF-35 | Estados de proyecto: programado, realizado, cancelado | P | M (P-20) |
+| RF-35 | Estados de proyecto: programado, en curso, realizado, cancelado | P, C (D-20) | M |
+| RF-36 | Crear y editar trabajos **desde el calendario**, con o sin cotización (el calendario es la base de toda la programación) | A 2026-12-07 | M |
+| RF-37 | **Recordatorio diario** de los trabajos agendados (hoy, mañana, la semana) y de los proyectos sin día; la plataforma "le habla": frases sencillas y opción de escucharlas en voz alta | A 2026-12-07 | M (solo dentro de la plataforma, D-10) |
 
 ### Costos y cuentas por pagar
 | ID | Requerimiento | Origen | Prioridad |
 |---|---|---|---|
 | RF-40 | Registrar costos del proyecto por proveedor y categoría | X PROV, R 36:17 | M |
 | RF-41 | Sugerir costos desde los ítems de la cotización con proveedor | P | M |
-| RF-42 | Cuentas por pagar por proveedor con vencimiento (fecha + días de crédito) y alertas | R 21:02, 53:24 | M |
+| RF-42 | Cuentas por pagar por proveedor con vencimiento (fecha + días de crédito) y alertas | R 21:02, 53:24 | M (sin días de crédito: P-34; umbral: P-19) |
 | RF-43 | Registrar un pago a proveedor que cubra uno o varios costos | R 37:05 | M |
 | RF-44 | Consolidado por proveedor y periodo | R 37:47 | M |
 
@@ -60,7 +62,7 @@
 | RF-50 | Registrar factura (ZËO) o cuenta de cobro (JB) de un proyecto | X | M |
 | RF-51 | IVA 19 % solo para empresa responsable de IVA | X | M |
 | RF-52 | Un proyecto puede tener varios documentos de cobro | X ("ZEO89,90,91,92") | M |
-| RF-53 | Fecha de vencimiento = emisión + plazo del cliente | R 19:19 | M (P-10) |
+| RF-53 | Fecha de vencimiento = emisión + plazo del cliente | R 19:19 | M (sin plazo: 30 días, D-18) |
 | RF-54 | Guardar CUFE (opcional) | R 30:37 | D |
 
 ### Recaudo y cartera
@@ -72,19 +74,25 @@
 | RF-63 | Alertas: documentos por vencer y vencidos | R 20:20 | M |
 | RF-64 | Los documentos pagados salen de la cartera y quedan en el historial | R 23:04 | M |
 | RF-65 | Consolidado de cartera de un cliente para enviarle | R 18:10 | D |
+| RF-66 | **Centro de control financiero**: un módulo «Cartera» con vista por cobrar, vista por pagar y vista consolidada (situación general) | A 2026-12-07 | M |
+| RF-67 | Tablero con tarjetas (le deben, debe, vencido, vence pronto) y gráficos de barras/columnas, líneas y dona según el dato (flujo mensual recaudado vs pagado, edades, saldo por estado), con leyenda, cifras visibles y profundización (tocar un dato filtra la tabla) | A 2026-12-07 | M |
+| RF-68 | Ranking de clientes que más deben y proveedores a los que más se debe; ordenar por valor, antigüedad y vencimiento | A 2026-12-07 | M |
+| RF-69 | Días que faltan para vencer y días de mora por obligación, con alertas visuales por prioridad y lista «Requiere atención» | A 2026-12-07 | M (umbral P-19; sin días de crédito P-34) |
+| RF-74 | Filtros combinables (fechas/periodo, cliente, proveedor, proyecto, estado, rango de mora, empresa facturadora) que actualizan tarjetas, gráficos y tablas a la vez | A 2026-12-07 | M |
+| RF-75 | Movimientos de cada obligación: documento o costo, abonos parciales (con retenciones), saldo e historial de pagos | A 2026-12-07 | M |
 
 ### Rentabilidad, IVA y tablero
 | ID | Requerimiento | Origen | Prioridad |
 |---|---|---|---|
 | RF-70 | Rentabilidad por proyecto: ingreso neto − costos, margen y % | A, R 12:52 | M |
 | RF-71 | Rentabilidad agregada por cliente, mes y empresa | A | M |
-| RF-72 | Control de IVA por mes de emisión: facturado, recibido, por recibir | R 32:46 | M (P-17) |
+| RF-72 | Control de IVA por mes de emisión: facturado, recibido, por recibir | R 32:46 | M (pagos parciales: D-28) |
 | RF-73 | Tablero de 10 segundos: por cobrar, por pagar, vencidos, IVA a reservar, ingresos del mes, margen | R 47:48 | M |
 
 ### Posteriores (registrados, no en la primera versión)
 | ID | Requerimiento | Origen |
 |---|---|---|
-| RF-80 | Egresos generales y gastos fijos mensuales | X EGRESOS MES, GASTOS FIJOS MES |
+| RF-80 | Egresos generales y gastos fijos mensuales — **pasa a la primera versión (D-21)**, etapa 10 | X EGRESOS MES, GASTOS FIJOS MES, C |
 | RF-81 | Inventario de equipos (y checklist por cotización) | R 40:15, X INVENTARIO |
 | RF-82 | Cruce con DIAN (CUFE) de facturas emitidas y recibidas | R 31:21 |
 | RF-83 | Reportes para la contadora (ingresos/egresos del mes) | X |

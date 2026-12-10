@@ -1,20 +1,190 @@
 @import "tailwindcss";
 
-/* Tokens de diseño. Ver docs/UX_UI.md. Cambiar aquí, no en cada componente. */
+/*
+ * Sistema de diseño de ZËO («estudio fotográfico», docs/UI_AUDITORIA.md §2). Ver docs/UX_UI.md.
+ * Cambiar aquí, no en cada componente. Los nombres de siempre (fondo, tinta, marca…) se conservan.
+ */
 @theme {
-  --color-fondo: #f7f7f5;
+  /* Neutros cálidos */
+  --color-fondo: #f6f5f2;
   --color-superficie: #ffffff;
-  --color-tinta: #1c1c1c;
-  --color-tinta-suave: #5f6368;
-  --color-borde: #e3e3e0;
-  --color-marca: #111111;
-  --color-acento: #2f6fed;
-  --color-exito: #1e8e3e;
-  --color-alerta: #b26a00;
-  --color-peligro: #c5221f;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --color-sutil: #fafaf8; /* encabezados de tabla, zonas secundarias dentro de una superficie */
+  --color-hundido: #efeee9; /* controles segmentados, esqueletos */
+  --color-borde: #e7e5e0;
+  --color-borde-fuerte: #d6d3cc;
+  --color-tinta: #18181b;
+  --color-tinta-suave: #5c5c66; /* AA sobre fondo y superficie */
+  --color-tinta-tenue: #8a8a93; /* solo para marcas de agua y marcadores de posición */
+
+  /* Identidad: el negro es la marca (logo, menú activo); la acción es el índigo. */
+  --color-marca: #18181b;
+  --color-sobre-marca: #ffffff;
+  --color-acento: #3b5bdb;
+  --color-acento-hover: #3048c0;
+  --color-acento-suave: #eef2ff;
+  --color-sobre-acento: #ffffff;
+  --color-sobre-color: #ffffff; /* texto sobre cualquier color de estado lleno (éxito, peligro…) */
+
+  /* Estados (texto AA sobre blanco y sobre su fondo suave). Siempre con icono o texto, nunca solo color. */
+  --color-exito: #15803d;
+  --color-exito-suave: #ecfdf3;
+  --color-alerta: #b45309;
+  --color-alerta-suave: #fff8eb;
+  --color-peligro: #c92a2a;
+  --color-peligro-suave: #fff1f1;
+
+  /* Gráficos (paleta validada para daltonismo; siempre con etiqueta o tabla, nunca solo color). */
+  --color-serie-cobrar: #257de0; /* lo que le deben a la empresa / entra */
+  --color-serie-pagar: #f47230; /* lo que la empresa debe / sale */
+  --color-dato-suave: #c9ccd1; /* al día, sin fecha, referencia */
+
+  /* Tipografía del sistema: Segoe UI Variable (Windows 11), SF Pro (Apple), Roboto (Android). Sin descargas. */
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, Roboto,
+    sans-serif;
+
+  /* Esquinas */
+  --radius-md: 0.5rem; /* 8: insignias, controles pequeños */
+  --radius-lg: 0.625rem; /* 10: botones y campos */
+  --radius-xl: 0.875rem; /* 14: tarjetas, tablas, barras de filtros */
+  --radius-2xl: 1.25rem; /* 20: paneles destacados, diálogos */
+
+  /* Profundidad (muy suave: sombras cálidas, nunca negras) */
+  --shadow-tarjeta: 0 1px 2px rgb(24 24 27 / 0.04), 0 1px 3px rgb(24 24 27 / 0.03);
+  --shadow-elevada: 0 2px 4px rgb(24 24 27 / 0.04), 0 8px 24px -6px rgb(24 24 27 / 0.1);
+  --shadow-flotante: 0 4px 8px rgb(24 24 27 / 0.05), 0 16px 40px -8px rgb(24 24 27 / 0.18);
+  --shadow-panel: -12px 0 48px -12px rgb(24 24 27 / 0.22);
+
+  /* Movimiento: corto y con salida suave. Úselo con el prefijo motion-safe:. */
+  --ease-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-entrada: cubic-bezier(0.4, 0, 1, 1);
+  --animate-aparecer: aparecer 0.32s var(--ease-salida) both;
+  --animate-deslizar: deslizar 0.32s var(--ease-salida) both;
+  --animate-entrar-derecha: entrar-derecha 0.32s var(--ease-salida) both;
+  --animate-salir-derecha: salir-derecha 0.2s var(--ease-entrada) both;
+  --animate-escalar: escalar 0.22s var(--ease-salida) both;
+  --animate-desvanecer: desvanecer 0.2s ease-out both;
+  --animate-brillo: brillo 1.6s ease-in-out infinite;
+  --animate-notificar: notificar 0.32s var(--ease-salida) both;
+
+  @keyframes aparecer {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes deslizar {
+    from {
+      opacity: 0;
+      transform: translateX(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes entrar-derecha {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes salir-derecha {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes escalar {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes desvanecer {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes brillo {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @keyframes notificar {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
 
-html {
-  font-size: 16px;
+@layer base {
+  html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--color-acento-suave);
+    color: var(--color-tinta);
+  }
+  /* Foco visible y coherente en todo lo que se puede tocar con el teclado. */
+  :where(a, button, [role="tab"], [role="radio"], [tabindex]):focus-visible {
+    outline: 2px solid var(--color-acento);
+    outline-offset: 2px;
+    border-radius: var(--radius-md);
+  }
+  /* Respaldo: si el sistema pide reducir movimiento, nada se anima aunque falte motion-safe:. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Impresión (documento de cotización): hoja carta, márgenes y fondo blanco. */
+@page {
+  size: letter;
+  margin: 15mm;
+}
+@media print {
+  body {
+    background: #fff;
+  }
 }

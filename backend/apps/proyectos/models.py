@@ -13,6 +13,7 @@ class Proyecto(ModeloBase):
 
     class Estado(models.TextChoices):
         PROGRAMADO = "PROGRAMADO", "Programado"
+        EN_CURSO = "EN_CURSO", "En curso"
         REALIZADO = "REALIZADO", "Realizado"
         CANCELADO = "CANCELADO", "Cancelado"
 
@@ -80,6 +81,7 @@ class Programacion(ModeloBase):
     hora_fin = models.TimeField(null=True, blank=True)
     descripcion = models.CharField(max_length=200, blank=True, help_text="Asistencia, equipo, transporte...")
     notas = models.TextField(blank=True)
+    activo = models.BooleanField(default=True, help_text="False = se quitó del calendario (no se borra).")
 
     class Meta:
         ordering = ["fecha", "hora_inicio"]

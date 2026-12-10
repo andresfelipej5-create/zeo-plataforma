@@ -49,8 +49,12 @@ class ParametroTributario(ModeloBase):
 
     class Codigo(models.TextChoices):
         IVA = "IVA", "IVA"
+        # Lo que los clientes le retienen a ZËO/JB (cotización, facturación y recaudos).
         RTE_FTE = "RTE_FTE", "Retención en la fuente"
         RTE_ICA = "RTE_ICA", "Retención de ICA"
+        # Lo que ZËO les retiene a sus proveedores por servicios (D-39): depende de si el proveedor declara renta.
+        RF_SERV_D = "RF_SERV_D", "Retención a proveedores: servicios, declarante"
+        RF_SERV_ND = "RF_SERV_ND", "Retención a proveedores: servicios, no declarante"
 
     codigo = models.CharField(max_length=10, choices=Codigo.choices)
     porcentaje = models.DecimalField(max_digits=7, decimal_places=5, help_text="0.19 = 19 %")

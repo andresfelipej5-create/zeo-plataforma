@@ -19,7 +19,12 @@ class CostoProyecto(ModeloBase):
         related_name="costos",
         help_text="Vacío solo en datos importados que no se pudieron enlazar.",
     )
-    empresa = models.ForeignKey("core.Empresa", on_delete=models.PROTECT, related_name="costos")
+    empresa = models.ForeignKey(
+        "core.Empresa",
+        on_delete=models.PROTECT,
+        related_name="costos",
+        help_text="La que paga (B-5): por defecto la del proyecto; ZËO paga costos de trabajos de JB (D-13).",
+    )
     proveedor = models.ForeignKey("terceros.Proveedor", on_delete=models.PROTECT, related_name="costos")
     categoria = models.ForeignKey("catalogos.CategoriaConcepto", on_delete=models.PROTECT, related_name="+")
     descripcion = models.CharField(max_length=200, blank=True)
@@ -28,6 +33,7 @@ class CostoProyecto(ModeloBase):
     numero_documento = models.CharField(max_length=40, blank=True, help_text="Cuenta de cobro o factura.")
     notas = models.TextField(blank=True)
     origen_importacion = models.CharField(max_length=120, blank=True)
+    activo = models.BooleanField(default=True, help_text="False = anulado (registrado por error). No se borra.")
 
     class Meta:
         ordering = ["-fecha", "-id"]
@@ -49,6 +55,10 @@ class PagoProveedor(ModeloBase):
     )
     referencia = models.CharField(max_length=80, blank=True)
     notas = models.TextField(blank=True)
+    activo = models.BooleanField(
+        default=True, help_text="False = anulado: sus aplicaciones dejan de contar y los saldos vuelven."
+    )
+    origen_importacion = models.CharField(max_length=120, blank=True, help_text="archivo|hoja|fila (A-01, B-1).")
 
     class Meta:
         ordering = ["-fecha", "-id"]
@@ -58,14 +68,21 @@ class PagoProveedor(ModeloBase):
 
 
 class PagoProveedorAplicacion(ModeloBase):
-    """Cuánto de un pago se aplica a cada costo. Saldo del costo = valor − Σ aplicaciones."""
+    """Cuánto de un pago se aplica a cada costo, con las retenciones que ZËO le practicó al proveedor (B-4, A-08).
+    Saldo del costo = valor − Σ(valor aplicado + retenciones). Las retenciones no son dinero que salió."""
 
     pago = models.ForeignKey(PagoProveedor, on_delete=models.CASCADE, related_name="aplicaciones")
     costo = models.ForeignKey(CostoProyecto, on_delete=models.PROTECT, related_name="aplicaciones")
-    valor = models.DecimalField(**DINERO)
+    valor = models.DecimalField(**DINERO, help_text="Dinero que salió por este costo.")
+    retencion_fuente = models.DecimalField(**DINERO, default=0)
+    retencion_ica = models.DecimalField(**DINERO, default=0)
 
     class Meta:
         constraints = [
             models.UniqueConstraint(fields=["pago", "costo"], name="aplicacion_pago_costo_unica"),
             models.CheckConstraint(condition=models.Q(valor__gt=0), name="aplicacion_prov_valor_positivo"),
+            models.CheckConstraint(
+                condition=models.Q(retencion_fuente__gte=0, retencion_ica__gte=0),
+                name="aplicacion_prov_retenciones_no_negativas",
+            ),
         ]

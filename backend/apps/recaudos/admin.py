@@ -10,6 +10,6 @@ class AplicacionInline(admin.TabularInline):
 
 @admin.register(Recaudo)
 class RecaudoAdmin(admin.ModelAdmin):
-    list_display = ["cliente", "fecha", "valor_recibido", "cuenta"]
-    list_filter = ["empresa", "cuenta"]
+    list_display = ["cliente", "fecha", "valor_recibido", "medio", "cuenta"]
+    list_filter = ["empresa", "medio", "cuenta"]
     inlines = [AplicacionInline]

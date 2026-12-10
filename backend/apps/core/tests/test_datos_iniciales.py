@@ -26,7 +26,9 @@ def test_catalogos_iniciales():
         "ESPACIO",
     }
     assert set(CuentaBancaria.objects.values_list("codigo", flat=True)) == {"BC", "RAPPI"}
-    assert ParametroTributario.objects.get(codigo="IVA").porcentaje == Decimal("0.19")
+    # IVA de 2025 (D-38) y de 2026: la misma tarifa en dos vigencias.
+    ivas = ParametroTributario.objects.filter(codigo="IVA").order_by("vigente_desde")
+    assert [(p.vigente_desde.year, p.porcentaje) for p in ivas] == [(2025, Decimal("0.19")), (2026, Decimal("0.19"))]
 
 
 def test_roles(roles):

@@ -9,7 +9,8 @@ Reemplaza los Excel de "control general".
 - Plan: [`docs/DEVELOPMENT_ROADMAP.md`](docs/DEVELOPMENT_ROADMAP.md) · Avances: [`docs/PROGRESS.md`](docs/PROGRESS.md)
 - Preguntas abiertas: [`docs/DECISIONS.md`](docs/DECISIONS.md)
 
-**Estado**: etapa 0 (base técnica). Inicia sesión y muestra el menú; los módulos se construyen por etapas.
+**Estado**: etapa 1 construida (clientes, contactos, proveedores, filtro ZËO/JB, componentes base), pendiente de
+verificación completa. Los demás módulos se construyen por etapas (ver el plan).
 
 ## Tecnologías
 
@@ -40,7 +41,10 @@ pytest · Vitest. Justificación en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.m
 
 2. **Levantar PostgreSQL**
    - Opción A (Docker): `docker compose up -d` (usa los valores `POSTGRES_*` de `.env`).
-   - Opción B (instalado): cree el usuario y la base:
+   - Opción B en Windows (PostgreSQL instalado, 16 o superior): ejecute una vez
+     `powershell -ExecutionPolicy Bypass -File scripts\crear_base_local.ps1`. Lee usuario, clave y base del `.env`
+     y solo le pide la clave del superusuario `postgres`.
+   - Opción B manual (cualquier sistema): cree el usuario y la base:
      ```sql
      CREATE USER zeo WITH PASSWORD '<clave>' CREATEDB;
      CREATE DATABASE zeo_dev OWNER zeo;
@@ -82,6 +86,12 @@ cd backend && pytest             # solo backend (pytest --create-db tras cambiar
 cd frontend && npm test          # solo frontend
 ```
 
+## Migración de los Excel (ETL)
+
+Comandos `python manage.py etl_*` desde `backend/`; guía completa en `docs/etl/ETL_EXECUTION_GUIDE.md`. Por defecto
+todo corre en **ensayo** (no deja nada en la base). Variables opcionales en `.env`: `ETL_DATA_DIR` (copias, reportes
+y respaldos; por defecto `data/`) y `ETL_PG_DUMP` (ruta de `pg_dump` para el respaldo antes de una carga definitiva).
+
 ## Trabajar con Claude Code
 
 1. Abra la carpeta `zeo-plataforma` en VS Code.
@@ -91,7 +101,8 @@ cd frontend && npm test          # solo frontend
 ## Dependencias
 
 - Backend: `backend/requirements/base.txt` (producción), `dev.txt` (pruebas y lint), `lock.txt` (versiones exactas probadas).
-- Frontend: `frontend/package.json` y `package-lock.json`.
+- Frontend: `frontend/package.json` y `package-lock.json`. Iconos: `lucide-react` (T-54), solo a través de
+  `src/components/Icono.tsx`.
 
 ## Qué NO está configurado todavía
 

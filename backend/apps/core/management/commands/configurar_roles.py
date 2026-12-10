@@ -13,7 +13,17 @@ from django.core.management.base import BaseCommand
 
 from apps.core.permissions import ROL_ADMINISTRADOR, ROL_CONTABILIDAD, ROL_OPERACION
 
-APPS_NEGOCIO = ["core", "catalogos", "terceros", "cotizaciones", "proyectos", "costos", "facturacion", "recaudos"]
+APPS_NEGOCIO = [
+    "core",
+    "catalogos",
+    "terceros",
+    "cotizaciones",
+    "proyectos",
+    "costos",
+    "facturacion",
+    "recaudos",
+    "egresos",
+]
 SENSIBLES = {"proveedordatossensibles"}
 SOLO_ADMIN = {"usuario"}
 
@@ -39,7 +49,9 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         matriz = {
             ROL_ADMINISTRADOR: _permisos({"view", "add", "change", "delete"}, incluir_sensibles=True)
-            + list(Permission.objects.filter(content_type__app_label="core", content_type__model="usuario")),
+            + list(Permission.objects.filter(content_type__app_label="core", content_type__model="usuario"))
+            # ETL (ETL_ARCHITECTURE.md §8, aprobado en D-36): ver, homologar, decidir y cargar en definitivo.
+            + list(Permission.objects.filter(content_type__app_label="migracion")),
             ROL_OPERACION: _permisos({"view", "add", "change"}),
             ROL_CONTABILIDAD: _permisos({"view"}),
         }
