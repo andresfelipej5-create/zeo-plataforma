@@ -1,4 +1,4 @@
-import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Ayuda } from '../../components/Ayuda'
 import { BarrasHorizontales } from '../../components/graficos/BarrasHorizontales'
 import { GraficoColumnas } from '../../components/graficos/GraficoColumnas'
@@ -37,9 +37,9 @@ const BORDE: Record<Alerta['nivel'], string> = {
 /** Panorama: lo que le deben, lo que debe, el neto, lo que viene, alertas, entradas y salidas por mes y rankings. */
 export function VistaResumen({ filtros, ir }: Props) {
   const { empresa } = useEmpresa()
-  const { data, isPending, isError, isFetching } = useResumenCartera(empresa, filtros)
+  const { data, isPending, isError, error: errorCarga, refetch, isFetching } = useResumenCartera(empresa, filtros)
 
-  if (isError) return <Aviso tono="peligro">No se pudo cargar el resumen. Intente de nuevo.</Aviso>
+  if (isError) return <ErrorCarga error={errorCarga} que="el resumen" onReintentar={refetch} />
   if (isPending) return <CargandoBloque filas={6} />
 
   const cobrar = data.cobrar.totales

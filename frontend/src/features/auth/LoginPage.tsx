@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
+import { erroresDeApi } from '../../api/tipos'
 import { Logo } from '../../app/Logo'
 import { Aviso } from '../../components/Aviso'
 import { Boton } from '../../components/Boton'
@@ -7,13 +8,15 @@ import { CampoTexto } from '../../components/CampoTexto'
 import { useAuth } from './AuthContext'
 
 export function LoginPage() {
-  const { usuario, iniciarSesion } = useAuth()
+  const { usuario, sesionVencida, iniciarSesion } = useAuth()
+  const ubicacion = useLocation()
+  const desde = (ubicacion.state as { desde?: string } | null)?.desde
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
 
-  if (usuario) return <Navigate to="/" replace />
+  if (usuario) return <Navigate to={desde && desde !== '/ingresar' ? desde : '/'} replace />
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
@@ -22,7 +25,7 @@ export function LoginPage() {
     try {
       await iniciarSesion(username, password)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo iniciar sesión.')
+      setError(erroresDeApi(err).general ?? 'No se pudo ingresar. Intente de nuevo.')
     } finally {
       setEnviando(false)
     }
@@ -46,6 +49,9 @@ export function LoginPage() {
             </h1>
             <p className="text-tinta-suave">Ingrese con su usuario y contraseña.</p>
           </div>
+          {sesionVencida && !error && (
+            <Aviso tono="alerta">Su sesión se cerró por seguridad. Ingrese de nuevo y seguirá donde estaba.</Aviso>
+          )}
           <CampoTexto
             etiqueta="Usuario"
             value={username}

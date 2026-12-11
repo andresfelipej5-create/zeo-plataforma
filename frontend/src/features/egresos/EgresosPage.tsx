@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { BarraFiltros } from '../../components/BarraFiltros'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
@@ -200,7 +200,11 @@ function VistaEgresos({ empresa, onListo }: { empresa: FiltroEmpresa; onListo: (
         />
       </BarraFiltros>
       {lista.isError || resumen.isError ? (
-        <Aviso tono="peligro">No se pudieron cargar los egresos. Intente de nuevo.</Aviso>
+        <ErrorCarga
+          error={lista.error ?? resumen.error}
+          que="los egresos"
+          onReintentar={() => Promise.all([lista.refetch(), resumen.refetch()])}
+        />
       ) : (
         <div className="space-y-5">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_1fr]">

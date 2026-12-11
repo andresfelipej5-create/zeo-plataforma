@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Navigate, Outlet, useLocation } from 'react-router'
+import { Navigate, Outlet, useLocation, useNavigation } from 'react-router'
 import { Icono } from '../components/Icono'
 import { MenuDesplegable } from '../components/MenuDesplegable'
 import { ZonaNotificaciones } from '../components/Notificaciones'
@@ -25,11 +25,12 @@ export function AppLayout() {
   const { colapsado, alternar } = useMenuColapsado()
   const angosta = useMedia('(max-width: 767px)')
   const [cajonAbierto, setCajonAbierto] = useState(false)
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const modulo = moduloDeRuta(pathname)
+  const navegando = useNavigation().state === 'loading'
 
   if (cargando) return <PantallaCargando />
-  if (!usuario) return <Navigate to="/ingresar" replace />
+  if (!usuario) return <Navigate to="/ingresar" replace state={{ desde: pathname + search }} />
 
   const nombreUsuario = usuario.first_name || usuario.username
   const nombreCompleto = [usuario.first_name, usuario.last_name].filter(Boolean).join(' ') || usuario.username
@@ -53,6 +54,7 @@ export function AppLayout() {
       {angosta && cajonAbierto && <CajonMenu onCerrar={() => setCajonAbierto(false)} />}
 
       <div className="flex min-w-0 flex-1 flex-col">
+        {navegando && <BarraCargando />}
         <header className="sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-borde bg-superficie/85 px-3 backdrop-blur-md backdrop-saturate-150 sm:px-6 print:hidden">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             {angosta ? (
@@ -185,7 +187,16 @@ function CajonMenu({ onCerrar }: { onCerrar: () => void }) {
   )
 }
 
-function PantallaCargando() {
+/** Línea fina arriba mientras se descarga la pantalla elegida (la anterior sigue visible, nada se congela). */
+function BarraCargando() {
+  return (
+    <div role="progressbar" aria-label="Abriendo la página" className="fixed inset-x-0 top-0 z-50 h-0.5 overflow-hidden bg-hundido print:hidden">
+      <div className="h-full w-1/3 bg-tinta motion-safe:animate-avanzar" />
+    </div>
+  )
+}
+
+export function PantallaCargando() {
   return (
     <div role="status" className="flex min-h-screen flex-col items-center justify-center gap-4 text-tinta-suave">
       <Logo />

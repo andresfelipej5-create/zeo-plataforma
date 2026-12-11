@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { BarraFiltros } from '../../components/BarraFiltros'
 import { Boton } from '../../components/Boton'
 import { CampoFecha } from '../../components/CampoFecha'
@@ -62,7 +63,7 @@ export function FacturacionPage() {
 
   const [desde, hasta] = periodo === 'personalizado' ? [fechas.desde, fechas.hasta] : rangoPeriodo(periodo, hoy)
   const consulta = consultaDeFiltro(filtro)
-  const { data, isPending, isError } = useDocumentos({
+  const { data, isPending, isError, error: errorCarga, refetch } = useDocumentos({
     empresa,
     desde,
     hasta,
@@ -241,7 +242,7 @@ export function FacturacionPage() {
       </BarraFiltros>
 
       {isError ? (
-        <Aviso tono="peligro">No se pudieron cargar las facturas. Intente de nuevo.</Aviso>
+        <ErrorCarga error={errorCarga} que="las facturas" onReintentar={refetch} />
       ) : (
         <div className="space-y-4">
           <dl className="grid grid-cols-3 gap-2 rounded-xl border border-borde bg-superficie p-3 text-center sm:hidden">

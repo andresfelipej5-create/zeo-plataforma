@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
 import { CampoTexto } from '../../components/CampoTexto'
@@ -38,7 +38,7 @@ export function ClientesPage() {
   const [activo, setActivo] = useState<FiltroActivo>('true')
   const [pagina, setPagina] = useState(1)
   const search = useDebounce(busqueda.trim())
-  const { data, isPending, isError } = useClientes({ search, activo, page: pagina })
+  const { data, isPending, isError, error: errorCarga, refetch } = useClientes({ search, activo, page: pagina })
 
   return (
     <>
@@ -69,7 +69,7 @@ export function ClientesPage() {
         />
       </div>
       {isError ? (
-        <Aviso tono="peligro">No se pudieron cargar los clientes. Recargue la página.</Aviso>
+        <ErrorCarga error={errorCarga} que="los clientes" onReintentar={refetch} />
       ) : (
         <>
           <Tabla

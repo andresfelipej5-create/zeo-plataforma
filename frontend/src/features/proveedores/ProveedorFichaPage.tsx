@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { EnlaceVolver } from '../../components/EnlaceVolver'
 import { notificar } from '../../components/notificar'
@@ -25,7 +26,7 @@ export function ProveedorFichaPage() {
   const navegar = useNavigate()
   const puedeCrear = usePermiso('terceros.add_proveedor')
   const puedeEditar = usePermiso('terceros.change_proveedor')
-  const { data: proveedor, isPending, isError } = useProveedor(proveedorId)
+  const { data: proveedor, isPending, isError, error: errorCarga, refetch } = useProveedor(proveedorId)
   const guardar = useGuardarProveedor()
   const [confirmando, setConfirmando] = useState(false)
 
@@ -48,7 +49,7 @@ export function ProveedorFichaPage() {
   }
 
   if (isPending) return <CargandoFicha />
-  if (isError || !proveedor) return <Aviso tono="peligro">No se encontró el proveedor.</Aviso>
+  if (isError || !proveedor) return <ErrorCarga error={errorCarga} que="el proveedor" onReintentar={refetch} />
 
   const datosIniciales: DatosProveedor = {
     nombre: proveedor.nombre,

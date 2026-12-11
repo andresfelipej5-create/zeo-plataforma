@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { erroresDeApi } from '../../api/tipos'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoFecha } from '../../components/CampoFecha'
 import { Dialogo } from '../../components/Dialogo'
@@ -70,7 +71,7 @@ export function CotizacionFichaPage() {
   const puedeCrear = usePermiso('cotizaciones.add_cotizacion')
   const puedeEditar = usePermiso('cotizaciones.change_cotizacion')
   const puedeAnular = usePermiso('cotizaciones.delete_cotizacion')
-  const { data: cotizacion, isPending, isError } = useCotizacion(cotizacionId)
+  const { data: cotizacion, isPending, isError, error: errorCarga, refetch } = useCotizacion(cotizacionId)
   const guardar = useGuardarCotizacion()
   const accion = useAccionCotizacion()
   const [confirmando, setConfirmando] = useState<AccionCotizacion | null>(null)
@@ -105,7 +106,7 @@ export function CotizacionFichaPage() {
   }
 
   if (isPending) return <CargandoFicha />
-  if (isError || !cotizacion) return <Aviso tono="peligro">No se encontró la cotización.</Aviso>
+  if (isError || !cotizacion) return <ErrorCarga error={errorCarga} que="la cotización" onReintentar={refetch} />
 
   const editable = cotizacion.estado === 'BORRADOR' && puedeEditar
   const acciones = puedeEditar

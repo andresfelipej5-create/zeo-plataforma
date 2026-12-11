@@ -44,10 +44,36 @@ function aplanar(valor: unknown, ruta: string, destino: Record<string, string>) 
   }
 }
 
+export const SIN_CONEXION = 'No hay conexión con la plataforma. Revise el internet e intente de nuevo.'
+export const FALLA_SERVIDOR =
+  'Algo falló en la plataforma y no se guardó nada. Intente de nuevo en un momento; si sigue pasando, avise a soporte.'
+export const SIN_PERMISO = 'Su usuario no tiene permiso para hacer esto. Si lo necesita, pídaselo al administrador.'
+export const NO_EXISTE = 'No se encontró. Puede que lo hayan anulado o que el enlace esté incompleto.'
+
+/** El 403 genérico de DRF se cambia por uno que dice qué hacer; uno propio («Solo el Administrador…») se respeta. */
+function permisoConMotivo(detalle: string): string {
+  return detalle && !detalle.startsWith('Usted no tiene permiso') && !detalle.startsWith('Error ') ? detalle : SIN_PERMISO
+}
+
+/**
+ * Mensaje sencillo para cuando algo no se pudo cargar o guardar: dice qué pasó y qué hacer, según el tipo de error.
+ */
+export function mensajeDeError(error: unknown): string {
+  if (!(error instanceof ApiError)) return SIN_CONEXION
+  if (error.status >= 500) return FALLA_SERVIDOR
+  if (error.codigo) return error.message
+  if (error.status === 403) return permisoConMotivo(error.message)
+  if (error.status === 404) return NO_EXISTE
+  return error.message
+}
+
 /** Convierte el error de la API ({campo: [mensajes]} o {detail}) en mensajes para el formulario. */
 export function erroresDeApi(error: unknown): ErroresFormulario {
   if (!(error instanceof ApiError)) {
-    return { campos: {}, general: 'No se pudo conectar con el servidor. Intente de nuevo.' }
+    return { campos: {}, general: SIN_CONEXION }
+  }
+  if (error.status >= 500 || error.codigo) {
+    return { campos: {}, general: mensajeDeError(error) }
   }
   const campos: Record<string, string> = {}
   let general: string | null = null
@@ -61,7 +87,8 @@ export function erroresDeApi(error: unknown): ErroresFormulario {
       }
     }
   }
-  if (error.status === 403) general = 'No tiene permiso para hacer esto.'
+  if (error.status === 403) general = permisoConMotivo(general ?? '')
+  if (error.status === 404) general = NO_EXISTE
   if (!general && Object.keys(campos).length) general = 'Revise los campos marcados.'
   if (!general && !Object.keys(campos).length) general = error.message
   return { campos, general }

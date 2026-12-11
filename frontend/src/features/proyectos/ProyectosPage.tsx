@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router'
-import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
 import { CampoTexto } from '../../components/CampoTexto'
@@ -101,7 +101,7 @@ export function ProyectosPage() {
     mes: mes ? Number(mes) : '',
     agendado: sinAgendar ? 'false' : '',
   }
-  const { data, isPending, isError } = useProyectos({ ...filtrosComunes, estado, page: pagina })
+  const { data, isPending, isError, error: errorCarga, refetch } = useProyectos({ ...filtrosComunes, estado, page: pagina })
   const { data: resumen } = useResumenProyectos(filtrosComunes)
   const hayFiltros = Boolean(busqueda || estado || cliente || anio || mes || sinAgendar)
 
@@ -197,7 +197,7 @@ export function ProyectosPage() {
       </div>
 
       {isError ? (
-        <Aviso tono="peligro">No se pudieron cargar los proyectos. Recargue la página.</Aviso>
+        <ErrorCarga error={errorCarga} que="los proyectos" onReintentar={refetch} />
       ) : (
         <>
           <Tabla

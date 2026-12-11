@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Ayuda } from '../../components/Ayuda'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
@@ -69,9 +70,9 @@ export function RentabilidadPage() {
 function Contenido({ filtros, cambiar }: { filtros: FiltrosRentabilidad; cambiar: (c: Cambios) => void }) {
   const { empresa } = useEmpresa()
   const navegar = useNavigate()
-  const { data, isPending, isError, isFetching } = useRentabilidad(empresa, filtros)
+  const { data, isPending, isError, error: errorCarga, refetch, isFetching } = useRentabilidad(empresa, filtros)
 
-  if (isError) return <Aviso tono="peligro">No se pudo cargar la rentabilidad. Intente de nuevo.</Aviso>
+  if (isError) return <ErrorCarga error={errorCarga} que="la rentabilidad" onReintentar={refetch} />
   if (isPending) return <CargandoBloque filas={6} />
 
   const t = data.totales

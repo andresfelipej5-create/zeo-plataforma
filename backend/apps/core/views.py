@@ -8,6 +8,7 @@ from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from rest_framework import status, viewsets
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
+from rest_framework.throttling import SimpleRateThrottle
 from rest_framework.views import APIView
 
 from .models import Empresa
@@ -35,11 +36,31 @@ class CsrfView(APIView):
         return Response({"csrfToken": get_token(request)})
 
 
+class IntentosPorEquipo(SimpleRateThrottle):
+    """Límite de intentos de ingreso desde una misma conexión (P-28): frena a quien prueba muchas claves."""
+
+    scope = "login_equipo"
+
+    def get_cache_key(self, request, view):
+        return self.cache_format % {"scope": self.scope, "ident": self.get_ident(request)}
+
+
+class IntentosPorUsuario(SimpleRateThrottle):
+    """Límite de intentos para un mismo usuario, venga de donde venga (P-28)."""
+
+    scope = "login_usuario"
+
+    def get_cache_key(self, request, view):
+        usuario = str(request.data.get("username", "")).strip().lower() if hasattr(request, "data") else ""
+        return self.cache_format % {"scope": self.scope, "ident": usuario} if usuario else None
+
+
 @method_decorator(csrf_protect, name="dispatch")
 class LoginView(APIView):
     """Exige CSRF también sin sesión (DRF solo lo exige a usuarios autenticados)."""
 
     permission_classes = [AllowAny]
+    throttle_classes = [IntentosPorEquipo, IntentosPorUsuario]
 
     def post(self, request):
         datos = LoginSerializer(data=request.data)
@@ -52,6 +73,10 @@ class LoginView(APIView):
 
 
 class LogoutView(APIView):
+    """Cerrar sesión nunca falla: si la sesión ya había vencido, simplemente no hay nada que cerrar."""
+
+    permission_classes = [AllowAny]
+
     def post(self, request):
         logout(request)
         return Response(status=status.HTTP_204_NO_CONTENT)

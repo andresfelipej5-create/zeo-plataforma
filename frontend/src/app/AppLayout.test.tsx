@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { createMemoryRouter, RouterProvider } from 'react-router'
 import { AuthContext, type EstadoAuth } from '../features/auth/AuthContext'
 import { EmpresaProvider } from '../features/empresa/EmpresaProvider'
 import { CLAVE_RECORDATORIO } from '../features/inicio/useRecordatorio'
@@ -54,13 +54,12 @@ function montar() {
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <AuthContext.Provider value={AUTH}>
         <EmpresaProvider>
-          <MemoryRouter initialEntries={['/clientes']}>
-            <Routes>
-              <Route element={<AppLayout />}>
-                <Route path="/clientes" element={<p>Contenido</p>} />
-              </Route>
-            </Routes>
-          </MemoryRouter>
+          <RouterProvider
+            router={createMemoryRouter(
+              [{ element: <AppLayout />, children: [{ path: '/clientes', element: <p>Contenido</p> }] }],
+              { initialEntries: ['/clientes'] },
+            )}
+          />
         </EmpresaProvider>
       </AuthContext.Provider>
     </QueryClientProvider>,

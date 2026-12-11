@@ -1,5 +1,5 @@
 import { ApiError } from './client'
-import { conParametros, erroresDeApi } from './tipos'
+import { conParametros, erroresDeApi, FALLA_SERVIDOR, mensajeDeError, NO_EXISTE, SIN_PERMISO } from './tipos'
 
 describe('erroresDeApi', () => {
   it('toma el primer mensaje de cada campo', () => {
@@ -20,7 +20,29 @@ describe('erroresDeApi', () => {
   })
 
   it('error sin respuesta del servidor', () => {
-    expect(erroresDeApi(new TypeError('fetch')).general).toMatch(/conectar/)
+    expect(erroresDeApi(new TypeError('fetch')).general).toMatch(/conexión/)
+  })
+
+  it('un error del servidor no muestra códigos técnicos', () => {
+    expect(erroresDeApi(new ApiError(500, null)).general).toBe(FALLA_SERVIDOR)
+    expect(mensajeDeError(new ApiError(502, null))).toBe(FALLA_SERVIDOR)
+  })
+
+  it('sin permiso: el genérico dice qué hacer y uno propio se respeta', () => {
+    expect(erroresDeApi(new ApiError(403, { detail: 'Usted no tiene permiso para realizar esta acción.' })).general).toBe(
+      SIN_PERMISO,
+    )
+    expect(erroresDeApi(new ApiError(403, { detail: 'Solo el Administrador puede anular pagos.' })).general).toBe(
+      'Solo el Administrador puede anular pagos.',
+    )
+    expect(mensajeDeError(new ApiError(403, null))).toBe(SIN_PERMISO)
+  })
+
+  it('no encontrado y códigos propios del backend', () => {
+    expect(mensajeDeError(new ApiError(404, { detail: 'No encontrado.' }))).toBe(NO_EXISTE)
+    const sesion = new ApiError(403, { detail: 'Su sesión se cerró.', codigo: 'sin_sesion' })
+    expect(sesion.codigo).toBe('sin_sesion')
+    expect(erroresDeApi(sesion).general).toBe('Su sesión se cerró.')
   })
 })
 

@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router'
-import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoFecha } from '../../components/CampoFecha'
 import { CampoSelect } from '../../components/CampoSelect'
@@ -106,7 +106,7 @@ export function CotizacionesPage() {
     desde: rango.desde,
     hasta: rango.hasta,
   }
-  const { data, isPending, isError } = useCotizaciones({ ...filtrosComunes, estado, page: pagina })
+  const { data, isPending, isError, error: errorCarga, refetch } = useCotizaciones({ ...filtrosComunes, estado, page: pagina })
   const { data: resumen } = useResumenCotizaciones(filtrosComunes)
   const hayFiltros = Boolean(busqueda || estado || cliente || periodo !== 'todo')
 
@@ -200,7 +200,7 @@ export function CotizacionesPage() {
       </div>
 
       {isError ? (
-        <Aviso tono="peligro">No se pudieron cargar las cotizaciones. Recargue la página.</Aviso>
+        <ErrorCarga error={errorCarga} que="las cotizaciones" onReintentar={refetch} />
       ) : (
         <>
           <Tabla

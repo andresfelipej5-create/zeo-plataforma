@@ -1,5 +1,6 @@
 import { useParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CargandoFicha } from '../../components/CargandoFicha'
 import { EnlaceVolver } from '../../components/EnlaceVolver'
@@ -153,10 +154,10 @@ function Documento({ c }: { c: Cotizacion }) {
 /** Documento de la cotización para el cliente: se imprime o se guarda en PDF desde el navegador. */
 export function CotizacionDocumentoPage() {
   const { id } = useParams()
-  const { data: cotizacion, isPending, isError } = useCotizacion(Number(id))
+  const { data: cotizacion, isPending, isError, error: errorCarga, refetch } = useCotizacion(Number(id))
 
   if (isPending) return <CargandoFicha />
-  if (isError || !cotizacion) return <Aviso tono="peligro">No se encontró la cotización.</Aviso>
+  if (isError || !cotizacion) return <ErrorCarga error={errorCarga} que="la cotización" onReintentar={refetch} />
 
   return (
     <>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { erroresDeApi } from '../../api/tipos'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { Dialogo } from '../../components/Dialogo'
 import { Insignia } from '../../components/Insignia'
@@ -25,7 +26,7 @@ export function VistaFacturasPorPagar({
   empresa: FiltroEmpresa
   onListo: (mensaje: string) => void
 }) {
-  const { data, isPending, isError } = useFacturasPorPagar(empresa)
+  const { data, isPending, isError, error: errorCarga, refetch } = useFacturasPorPagar(empresa)
   const puedePagar = usePermiso('egresos.add_egreso')
   const puedeAnular = usePermiso('egresos.delete_facturaegreso')
   const anular = useAnularFacturaEgreso()
@@ -129,7 +130,7 @@ export function VistaFacturasPorPagar({
     setAnulando(null)
   }
 
-  if (isError) return <Aviso tono="peligro">No se pudieron cargar las facturas por pagar. Intente de nuevo.</Aviso>
+  if (isError) return <ErrorCarga error={errorCarga} que="las facturas por pagar" onReintentar={refetch} />
   return (
     <div className="space-y-5">
       {error && <Aviso tono="peligro">{error}</Aviso>}

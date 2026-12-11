@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { CargandoFicha } from '../../components/CargandoFicha'
 import { EncabezadoPagina } from '../../components/EncabezadoPagina'
 import { EnlaceVolver } from '../../components/EnlaceVolver'
@@ -47,7 +48,7 @@ export function ProyectoFichaPage() {
   const puedeEditar = usePermiso('proyectos.change_proyecto')
   const puedeAgendar = usePermiso('proyectos.add_programacion')
   const puedeQuitar = usePermiso('proyectos.change_programacion')
-  const { data: proyecto, isPending, isError } = useProyecto(proyectoId)
+  const { data: proyecto, isPending, isError, error: errorCarga, refetch } = useProyecto(proyectoId)
   const guardar = useGuardarProyecto()
   const [nuevo] = useState<DatosProyecto>(() => {
     const hoy = new Date()
@@ -88,7 +89,7 @@ export function ProyectoFichaPage() {
   }
 
   if (isPending) return <CargandoFicha />
-  if (isError || !proyecto) return <Aviso tono="peligro">No se encontró el proyecto.</Aviso>
+  if (isError || !proyecto) return <ErrorCarga error={errorCarga} que="el proyecto" onReintentar={refetch} />
 
   const estado = ESTADOS_PROYECTO[proyecto.estado]
   const cotizacion = proyecto.cotizacion ? { id: proyecto.cotizacion, numero: proyecto.cotizacion_numero } : null

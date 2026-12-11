@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { EnlaceVolver } from '../../components/EnlaceVolver'
 import { notificar } from '../../components/notificar'
@@ -29,7 +30,7 @@ export function ClienteFichaPage() {
   const puedeEditarContactos = usePermiso('terceros.change_contactocliente')
   const puedeVerCotizaciones = usePermiso('cotizaciones.view_cotizacion')
   const puedeCotizar = usePermiso('cotizaciones.add_cotizacion')
-  const { data: cliente, isPending, isError } = useCliente(clienteId)
+  const { data: cliente, isPending, isError, error: errorCarga, refetch } = useCliente(clienteId)
   const guardar = useGuardarCliente()
   const [confirmando, setConfirmando] = useState(false)
 
@@ -52,7 +53,7 @@ export function ClienteFichaPage() {
   }
 
   if (isPending) return <CargandoFicha />
-  if (isError || !cliente) return <Aviso tono="peligro">No se encontró el cliente.</Aviso>
+  if (isError || !cliente) return <ErrorCarga error={errorCarga} que="el cliente" onReintentar={refetch} />
 
   const datosIniciales: DatosCliente = {
     nombre: cliente.nombre,

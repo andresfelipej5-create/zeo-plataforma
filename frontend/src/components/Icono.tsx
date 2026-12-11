@@ -37,6 +37,7 @@ import {
   Plus,
   Printer,
   ReceiptText,
+  RotateCw,
   Search,
   Send,
   SlidersHorizontal,
@@ -117,6 +118,7 @@ const ICONOS = {
   vacio: Inbox,
   lugar: MapPin,
   archivo: FileArchive,
+  reintentar: RotateCw,
   cargando: LoaderCircle,
 } satisfies Record<string, LucideIcon>
 

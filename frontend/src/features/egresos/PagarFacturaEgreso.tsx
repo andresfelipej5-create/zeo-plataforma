@@ -1,3 +1,4 @@
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { CargandoBloque } from '../../components/Esqueleto'
 import { PanelLateral } from '../../components/PanelLateral'
 import { useFacturaEgreso } from './api'
@@ -13,11 +14,15 @@ export function PagarFacturaEgreso({
   onCerrar: () => void
   onListo: (mensaje: string) => void
 }) {
-  const { data, isError } = useFacturaEgreso(id)
+  const { data, isError, error, refetch } = useFacturaEgreso(id)
   if (data) return <PanelEgreso empresaInicial={data.empresa} factura={data} onCerrar={onCerrar} onListo={onListo} />
   return (
     <PanelLateral abierto titulo="Registrar el pago" onCerrar={onCerrar}>
-      {isError ? <p className="text-peligro">No se pudo cargar la factura. Intente de nuevo.</p> : <CargandoBloque filas={4} />}
+      {isError ? (
+        <ErrorCarga error={error} que="la factura" onReintentar={refetch} incrustado />
+      ) : (
+        <CargandoBloque filas={4} />
+      )}
     </PanelLateral>
   )
 }

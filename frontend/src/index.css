@@ -91,6 +91,7 @@
   --animate-escalar: escalar 0.22s var(--ease-salida) backwards;
   --animate-desvanecer: desvanecer 0.2s ease-out backwards;
   --animate-brillo: brillo 1.6s ease-in-out infinite;
+  --animate-avanzar: avanzar 1s ease-in-out infinite;
   --animate-notificar: notificar 0.32s var(--ease-salida) backwards;
 
   @keyframes aparecer {
@@ -144,7 +145,16 @@
       opacity: 1;
     }
   }
-  @keyframes brillo {
+  @keyframes avanzar {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@keyframes brillo {
     0%,
     100% {
       opacity: 1;

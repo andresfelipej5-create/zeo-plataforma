@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
 import { CampoTexto } from '../../components/CampoTexto'
@@ -41,7 +41,7 @@ export function ProveedoresPage() {
   const [categoria, setCategoria] = useState('')
   const [pagina, setPagina] = useState(1)
   const search = useDebounce(busqueda.trim())
-  const { data, isPending, isError } = useProveedores({
+  const { data, isPending, isError, error: errorCarga, refetch } = useProveedores({
     search,
     activo,
     categorias: categoria ? Number(categoria) : '',
@@ -87,7 +87,7 @@ export function ProveedoresPage() {
         />
       </div>
       {isError ? (
-        <Aviso tono="peligro">No se pudieron cargar los proveedores. Recargue la página.</Aviso>
+        <ErrorCarga error={errorCarga} que="los proveedores" onReintentar={refetch} />
       ) : (
         <>
           <Tabla

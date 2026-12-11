@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { EncabezadoPagina } from '../../components/EncabezadoPagina'
 import { Icono } from '../../components/Icono'
@@ -92,7 +92,7 @@ export function CalendarioPage() {
   const [desde, hasta] =
     vista === 'mes' ? [semanas[0][0].fecha, semanas[semanas.length - 1][6].fecha] : [semana[0], semana[6]]
 
-  const { data, isPending, isError } = useCalendario({ desde, hasta, ...parametroEmpresa(empresa) })
+  const { data, isPending, isError, error: errorCarga, refetch } = useCalendario({ desde, hasta, ...parametroEmpresa(empresa) })
   const festivos = festivosEntre(desde, hasta)
   const porFecha = new Map<string, DiaAgendado[]>()
   for (const dia of data ?? []) porFecha.set(dia.fecha, [...(porFecha.get(dia.fecha) ?? []), dia])
@@ -196,7 +196,7 @@ export function CalendarioPage() {
         <LeyendaCalendario />
       </div>
 
-      {isError && <Aviso tono="peligro">No se pudo cargar el calendario. Recargue la página.</Aviso>}
+      {isError && <ErrorCarga error={errorCarga} que="el calendario" onReintentar={refetch} />}
 
       <div className={isPending ? 'opacity-60' : ''}>
         {vista === 'mes' && !angosta && (

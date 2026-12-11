@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { erroresDeApi } from '../../api/tipos'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoTexto } from '../../components/CampoTexto'
 import { Insignia } from '../../components/Insignia'
@@ -35,7 +36,7 @@ export function VistaGastosFijos({ empresa, onListo }: Props) {
   const puedePagar = usePermiso('egresos.add_egreso')
   const hoy = hoyLocal()
   const [mes, setMes] = useState(() => hoy.slice(0, 7))
-  const { data, isPending, isError } = useMesGastosFijos(mes, empresa)
+  const { data, isPending, isError, error: errorCarga, refetch } = useMesGastosFijos(mes, empresa)
   const { data: gastos } = useGastosFijos(empresa)
   const preparar = usePrepararMes()
   const [panel, setPanel] = useState<Panel | null>(null)
@@ -158,7 +159,7 @@ export function VistaGastosFijos({ empresa, onListo }: Props) {
       </div>
       {error && <Aviso tono="peligro">{error}</Aviso>}
       {isError ? (
-        <Aviso tono="peligro">No se pudieron cargar los gastos fijos. Intente de nuevo.</Aviso>
+        <ErrorCarga error={errorCarga} que="los gastos fijos" onReintentar={refetch} />
       ) : !mes ? (
         <Aviso tono="neutro">Elija un mes para ver sus gastos fijos.</Aviso>
       ) : (

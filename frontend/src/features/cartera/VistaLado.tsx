@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Ayuda } from '../../components/Ayuda'
 import { Boton } from '../../components/Boton'
 import { BarrasHorizontales } from '../../components/graficos/BarrasHorizontales'
@@ -55,7 +56,7 @@ const num = (s: string) => Number(s)
 /** Por cobrar o por pagar: tarjetas, estado, edades, ranking y la lista. Todo responde a los mismos filtros. */
 export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
   const { empresa } = useEmpresa()
-  const { data, isPending, isError, isFetching } = useLadoCartera(lado, empresa, f)
+  const { data, isPending, isError, error: errorCarga, refetch, isFetching } = useLadoCartera(lado, empresa, f)
   const t = TEXTOS_LADO[lado]
   const puedeRegistrar = usePermiso(lado === 'COBRAR' ? 'recaudos.add_recaudo' : 'costos.add_pagoproveedor')
   const puedePagarEgresos = usePermiso('egresos.add_egreso')
@@ -68,7 +69,7 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
   /** Ver solo los costos «por confirmar» (B-9). */
   const [soloPorConfirmar, setSoloPorConfirmar] = useState(false)
 
-  if (isError) return <Aviso tono="peligro">No se pudo cargar la cartera. Intente de nuevo.</Aviso>
+  if (isError) return <ErrorCarga error={errorCarga} que="la cartera" onReintentar={refetch} />
   if (isPending) return <CargandoBloque filas={6} />
 
   const tot = data.totales
