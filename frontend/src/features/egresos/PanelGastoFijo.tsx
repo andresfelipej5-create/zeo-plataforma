@@ -152,9 +152,10 @@ export function PanelGastoFijo({ gasto, mes, planeadoMes = null, empresaInicial,
             etiqueta={`Planeado para ${nombre} (COP)`}
             valor={planeado}
             onCambio={setPlaneado}
+            nota={planeadoMes === null ? `Todavía no está en el plan de ${nombre}. Si escribe un valor, se agrega.` : undefined}
             ayuda={
               planeadoMes === null
-                ? `Todavía no está en el plan de ${nombre}. Si escribe un valor, se agrega.`
+                ? undefined
                 : 'Cámbielo solo si este mes llega distinto (p. ej. un recibo más alto). Los otros meses no cambian.'
             }
           />

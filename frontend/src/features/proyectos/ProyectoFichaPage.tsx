@@ -11,6 +11,7 @@ import { usePermiso } from '../auth/AuthContext'
 import { CostosProyecto } from '../costos/CostosProyecto'
 import { useEmpresa } from '../empresa/EmpresaContext'
 import { FacturasProyecto } from '../facturacion/FacturasProyecto'
+import { RentabilidadProyecto } from '../rentabilidad/RentabilidadProyecto'
 import { AccionesEstado } from './AccionesEstado'
 import { useGuardarProyecto, useProyecto } from './api'
 import { ProgramacionProyecto } from './ProgramacionProyecto'
@@ -150,6 +151,7 @@ export function ProyectoFichaPage() {
             puedeAgendar={puedeAgendar}
             puedeQuitar={puedeQuitar}
           />
+          <RentabilidadProyecto key={proyecto.actualizado_en} proyectoId={proyecto.id} />
           <CostosProyecto proyecto={proyecto} />
           <FacturasProyecto proyecto={proyecto} />
         </div>

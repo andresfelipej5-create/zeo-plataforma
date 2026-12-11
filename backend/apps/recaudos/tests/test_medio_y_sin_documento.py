@@ -175,3 +175,23 @@ def test_api_banco_sin_cuenta_falla(api_admin):
         format="json",
     )
     assert r.status_code == 400 and "cuenta" in r.data["detail"]
+
+
+def test_trabajos_que_se_pueden_cobrar_sin_documento(api_operacion):
+    trabajo = ProyectoFactory(valor_neto=D("300000"), mes=8)
+    cliente = trabajo.cliente
+    otro = ProyectoFactory(cliente=cliente, valor_neto=D("500000"), mes=9)
+    ProyectoFactory(cliente=cliente, valor_neto=D("100000"), estado=Proyecto.Estado.CANCELADO)
+    pagado = ProyectoFactory(cliente=cliente, valor_neto=D("50000"))
+    cobrar_trabajo(pagado, "50000")
+    documento(proyecto=ProyectoFactory(cliente=cliente), subtotal="100000")  # facturado: va por su documento
+    cobrar_trabajo(trabajo, "100000")
+
+    filas = selectors.trabajos_sin_documento(cliente.pk)
+    assert [(f["id"], f["saldo"]) for f in filas] == [(trabajo.pk, D("200000.00")), (otro.pk, D("500000.00"))]
+    assert selectors.trabajos_sin_documento(cliente.pk, "JB") == []
+
+    r = api_operacion.get("/api/v1/cuentas-por-cobrar/trabajos-sin-documento/", {"cliente": cliente.pk})
+    assert r.status_code == 200
+    assert r.json()[0]["cobrado"] == "100000.00"
+    assert api_operacion.get("/api/v1/cuentas-por-cobrar/trabajos-sin-documento/").status_code == 400

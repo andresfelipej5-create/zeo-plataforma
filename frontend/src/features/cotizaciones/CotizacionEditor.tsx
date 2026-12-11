@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { erroresDeApi, type ErroresFormulario } from '../../api/tipos'
 import { Aviso } from '../../components/Aviso'
+import { Ayuda } from '../../components/Ayuda'
 import { Boton } from '../../components/Boton'
 import { Casilla } from '../../components/Casilla'
 import { CampoFecha } from '../../components/CampoFecha'
 import { CampoSelect } from '../../components/CampoSelect'
 import { AreaTexto, CampoTexto } from '../../components/CampoTexto'
-import { Icono } from '../../components/Icono'
-import { useAyudas } from '../../lib/useAyudas'
 import { useDebounce } from '../../lib/useDebounce'
 import { useCliente } from '../clientes/api'
 import type { CodigoEmpresa } from '../empresa/EmpresaContext'
@@ -52,34 +51,29 @@ function soloDigitos(texto: string) {
   return texto.replace(/\D/g, '').slice(0, 4)
 }
 
-/** Sección numerada del formulario, con una guía corta de qué hacer en ella. */
+/** Sección numerada del formulario. La guía corta de qué hacer en ella va en su ⓘ (UX_UI.md §7). */
 function Paso({
   numero,
   titulo,
   guia,
-  ayudas,
   children,
 }: {
   numero: number
   titulo: string
   guia: ReactNode
-  ayudas: boolean
   children: ReactNode
 }) {
   return (
     <section aria-labelledby={`paso-${numero}`} className="rounded-xl border border-borde bg-superficie p-5 sm:p-6">
-      <h2 id={`paso-${numero}`} className="flex items-center gap-3 text-lg font-semibold">
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-acento-suave font-semibold text-acento tabular-nums">
-          {numero}
-        </span>
-        {titulo}
-      </h2>
-      {ayudas && (
-        <p className="mt-2 mb-1 flex gap-2 rounded-lg bg-acento/5 px-3 py-2 text-sm text-tinta-suave">
-          <Icono nombre="ayuda" className="mt-0.5 size-4 text-acento" />
-          <span>{guia}</span>
-        </p>
-      )}
+      <div className="flex items-center gap-1">
+        <h2 id={`paso-${numero}`} className="flex items-center gap-3 text-lg font-semibold">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-marca font-semibold text-sobre-marca tabular-nums">
+            {numero}
+          </span>
+          {titulo}
+        </h2>
+        <Ayuda sobre={titulo}>{guia}</Ayuda>
+      </div>
       <div className="mt-4 space-y-5">{children}</div>
     </section>
   )
@@ -101,7 +95,6 @@ export function CotizacionEditor({
   const [clienteNombre, setClienteNombre] = useState(inicial.clienteNombre ?? '')
   const [errores, setErrores] = useState<ErroresFormulario>(SIN_ERRORES)
   const [guardando, setGuardando] = useState(false)
-  const { ayudas, alternar } = useAyudas()
   const { data: cliente } = useCliente(encabezado.cliente)
   const sugerido = useNumeroSugerido(encabezado.empresa, encabezado.fecha, esNueva && !soloLectura)
 
@@ -166,23 +159,16 @@ export function CotizacionEditor({
   return (
     <form onSubmit={enviar} noValidate className="grid gap-6 xl:grid-cols-[1fr_22rem]">
       <div className="min-w-0 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-tinta-suave">
-            {numeroVisible && (
-              <>
-                {esNueva ? 'Esta cotización tendrá el ' : 'Cotización '}
-                <strong className="text-tinta">N.º {numeroVisible}</strong>
-                {esNueva ? ' (se asigna al guardar). ' : '. '}
-              </>
-            )}
-            Todos los valores están en <strong className="text-tinta">pesos colombianos (COP)</strong>.
-          </p>
-          {!soloLectura && (
-            <button type="button" onClick={alternar} className="text-sm text-acento hover:underline">
-              {ayudas ? 'Ocultar las guías' : 'Mostrar las guías'}
-            </button>
+        <p className="text-sm text-tinta-suave">
+          {numeroVisible && (
+            <>
+              {esNueva ? 'Esta cotización tendrá el ' : 'Cotización '}
+              <strong className="text-tinta">N.º {numeroVisible}</strong>
+              {esNueva ? ' (se asigna al guardar). ' : '. '}
+            </>
           )}
-        </div>
+          Todos los valores están en <strong className="text-tinta">pesos colombianos (COP)</strong>.
+        </p>
 
         {errores.general && <Aviso tono="peligro">{errores.general}</Aviso>}
 
@@ -190,8 +176,11 @@ export function CotizacionEditor({
           <Paso
             numero={1}
             titulo="¿Para quién es?"
-            ayudas={ayudas}
-            guia="Elija quién cotiza y busque el cliente escribiendo parte de su nombre. Si es nuevo, escriba el nombre completo y toque «Crear»."
+            guia={
+              esNueva
+                ? 'Elija quién cotiza y busque el cliente escribiendo parte de su nombre. Si es nuevo, escriba el nombre completo y toque «Crear».'
+                : 'La empresa no se cambia después de crear la cotización. Si se equivocó, duplíquela.'
+            }
           >
             <div role="radiogroup" aria-label="Empresa que cotiza" className="grid gap-3 sm:grid-cols-2">
               {EMPRESAS.map((emp) => {
@@ -221,11 +210,6 @@ export function CotizacionEditor({
               })}
             </div>
             {e.empresa && <p className="text-sm text-peligro">{e.empresa}</p>}
-            {!esNueva && !soloLectura && ayudas && (
-              <p className="text-sm text-tinta-suave">
-                La empresa no se cambia después de crear la cotización (si se equivocó, duplíquela).
-              </p>
-            )}
             <div className="grid gap-5 sm:grid-cols-2">
               <SelectorCliente
                 valor={encabezado.cliente}
@@ -264,7 +248,6 @@ export function CotizacionEditor({
           <Paso
             numero={2}
             titulo="¿Qué trabajo es?"
-            ayudas={ayudas}
             guia="Escriba la marca o proyecto del cliente y en pocas palabras qué se va a hacer. Lo demás es opcional."
           >
             <div className="grid gap-5 sm:grid-cols-2">
@@ -336,7 +319,6 @@ export function CotizacionEditor({
         <Paso
           numero={3}
           titulo="¿Qué se cobra?"
-          ayudas={ayudas}
           guia={
             <>
               Agregue una línea por cada cosa que se cobra. El total de cada línea es{' '}
@@ -351,7 +333,6 @@ export function CotizacionEditor({
             totales={totalesItems}
             errores={e}
             soloLectura={soloLectura}
-            ayudas={ayudas && !soloLectura}
           />
           {e.items && <p className="text-sm text-peligro">{e.items}</p>}
         </Paso>
@@ -360,7 +341,6 @@ export function CotizacionEditor({
           <Paso
             numero={4}
             titulo="Condiciones"
-            ayudas={ayudas}
             guia="Normalmente no hay que cambiar nada aquí: ya vienen las condiciones de siempre."
           >
             <div className="grid gap-5 sm:grid-cols-2">
@@ -374,24 +354,22 @@ export function CotizacionEditor({
               <CampoTexto
                 etiqueta="El cliente paga a (días)"
                 inputMode="numeric"
-                ayuda={ayudas && cliente?.dias_pago != null ? 'Tomado de la ficha del cliente.' : undefined}
+                nota={cliente?.dias_pago != null ? 'Tomado de la ficha del cliente.' : undefined}
                 value={encabezado.plazo_pago_dias}
                 onChange={(ev) => cambiar('plazo_pago_dias', soloDigitos(ev.target.value))}
                 error={e.plazo_pago_dias}
               />
             </div>
-            <div>
+            <div className="flex items-center gap-1">
               <Casilla
                 etiqueta="Sumar las retenciones al precio"
                 checked={encabezado.sumar_retenciones}
                 onChange={(ev) => cambiar('sumar_retenciones', ev.target.checked)}
               />
-              {ayudas && (
-                <p className="text-sm text-tinta-suave">
-                  Márquela solo si el cliente pide que, después de sus retenciones, a ZËO le llegue el valor
-                  completo. (Regla por confirmar, P-08.)
-                </p>
-              )}
+              <Ayuda sobre="Sumar las retenciones al precio">
+                Márquela solo si el cliente pide que, después de sus retenciones, a ZËO le llegue el valor completo.
+                (Regla por confirmar, P-08.)
+              </Ayuda>
             </div>
             <AreaTexto
               etiqueta="Condiciones comerciales"

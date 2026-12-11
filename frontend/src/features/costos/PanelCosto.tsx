@@ -12,22 +12,29 @@ import { aCentavos } from '../../lib/dinero'
 import { formatoFecha, formatoPesos } from '../../lib/formato'
 import { usePermiso } from '../auth/AuthContext'
 import { useCategorias } from '../catalogos/api'
+import { useEmpresas } from '../empresa/api'
+import type { CodigoEmpresa } from '../empresa/EmpresaContext'
 import { sumarDias } from '../inicio/mensajes'
 import { SelectorProveedor } from '../proveedores/SelectorProveedor'
 import { useAnularCosto, useGuardarCosto } from './api'
 import { nombreCosto, type Costo, type DatosCosto } from './types'
 
 interface Props {
-  proyecto: { id: number; nombre: string; fecha: string }
+  proyecto: { id: number; nombre: string; fecha: string; empresa: CodigoEmpresa }
   /** Si viene, se edita; si no, se registra uno nuevo. */
   costo?: Costo
   onCerrar: () => void
   onListo: (mensaje: string) => void
 }
 
+const NOMBRE_EMPRESA = { ZEO: 'ZËO', JB: 'JB' } as const
+
 /** Registrar o corregir lo que se le debe a un proveedor por este trabajo. */
 export function PanelCosto({ proyecto, costo, onCerrar, onListo }: Props) {
   const { data: categorias } = useCategorias()
+  const { data: empresas } = useEmpresas()
+  // La empresa que paga (B-5): casi siempre la del trabajo; a veces la otra le paga al proveedor.
+  const [paga, setPaga] = useState<CodigoEmpresa>(costo?.empresa_codigo ?? proyecto.empresa)
   const guardar = useGuardarCosto()
   const anular = useAnularCosto()
   const puedeAnular = usePermiso('costos.delete_costoproyecto')
@@ -66,7 +73,8 @@ export function PanelCosto({ proyecto, costo, onCerrar, onListo }: Props) {
   async function enviar() {
     setErrores({ campos: {}, general: null })
     try {
-      await guardar.mutateAsync({ id: costo?.id, datos })
+      const empresa = empresas?.find((e) => e.codigo === paga)?.id
+      await guardar.mutateAsync({ id: costo?.id, datos: empresa ? { ...datos, empresa } : datos })
       onListo(
         costo
           ? 'Listo: el costo quedó corregido.'
@@ -152,13 +160,32 @@ export function PanelCosto({ proyecto, costo, onCerrar, onListo }: Props) {
           onChange={(e) => cambiar('numero_documento', e.target.value)}
           error={errores.campos.numero_documento}
         />
+        {(empresas?.length ?? 0) > 1 && (
+          <CampoSelect
+            etiqueta="¿Qué empresa lo paga?"
+            opciones={(empresas ?? []).map((e) => ({
+              valor: e.codigo,
+              etiqueta: e.codigo === proyecto.empresa ? `${NOMBRE_EMPRESA[e.codigo]} (la del trabajo)` : NOMBRE_EMPRESA[e.codigo],
+            }))}
+            value={paga}
+            onChange={(e) => setPaga(e.target.value as CodigoEmpresa)}
+            disabled={tienePagos}
+            nota={
+              paga !== proyecto.empresa
+                ? `Lo paga ${NOMBRE_EMPRESA[paga]} aunque el trabajo es de ${NOMBRE_EMPRESA[proyecto.empresa]}.`
+                : undefined
+            }
+            ayuda="Casi siempre paga la empresa del trabajo. Cámbiela solo si la otra empresa le paga a este proveedor."
+          />
+        )}
         <AreaTexto etiqueta="Notas" rows={2} value={datos.notas} onChange={(e) => cambiar('notas', e.target.value)} />
 
         {listo && (
           <p className="rounded-lg bg-fondo p-3" aria-live="polite">
             {costo ? 'Quedará así: ' : 'Se registrará: '}
             le debe <strong>{formatoPesos(datos.valor)}</strong> a <strong>{proveedorNombre}</strong> por{' '}
-            {concepto.toLowerCase()}.{fraseVence}
+            {concepto.toLowerCase()}
+            {paga !== proyecto.empresa ? ` (lo paga ${NOMBRE_EMPRESA[paga]})` : ''}.{fraseVence}
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borde pt-4">

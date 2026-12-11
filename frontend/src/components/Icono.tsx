@@ -26,6 +26,7 @@ import {
   FileText,
   House,
   Inbox,
+  MapPin,
   Info,
   LoaderCircle,
   LogOut,
@@ -114,6 +115,7 @@ const ICONOS = {
   reloj: Clock,
   dia: Sun,
   vacio: Inbox,
+  lugar: MapPin,
   archivo: FileArchive,
   cargando: LoaderCircle,
 } satisfies Record<string, LucideIcon>

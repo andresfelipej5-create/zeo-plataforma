@@ -6,9 +6,14 @@ export type EstadoObligacion = 'PAGADO' | 'VENCIDO' | 'POR_VENCER' | 'AL_DIA' | 
 export type Rango = 'AL_DIA' | '1_30' | '31_60' | '61_90' | 'MAS_90'
 export type Orden = 'valor' | 'antiguedad' | 'vencimiento'
 
-/** Una factura/cuenta de cobro (COBRAR) o un costo de proveedor (PAGAR), con el mismo formato. */
+/** Por pagar: el costo de un trabajo o una factura de proveedor por un gasto de la empresa (Egresos, E10-4). */
+export type Origen = 'COSTO' | 'EGRESO'
+
+/** Una factura/cuenta de cobro (COBRAR) o lo que se debe a un proveedor (PAGAR), con el mismo formato. */
 export interface Obligacion {
   lado: Lado
+  /** Solo en PAGAR. Si falta, es un costo de un trabajo. */
+  origen?: Origen | ''
   id: number
   empresa: CodigoEmpresa
   /** Número del documento (ZEO124, CC005) o de la cuenta del proveedor. */
@@ -16,7 +21,9 @@ export interface Obligacion {
   descripcion: string
   tercero: number
   tercero_nombre: string
-  proyecto: number
+  /** null en las facturas de Egresos: no son de un trabajo. */
+  proyecto: number | null
+  /** Referencia del trabajo; en las facturas de Egresos, su categoría. */
   proyecto_referencia: string
   fecha: string
   vencimiento: string | null
@@ -28,6 +35,8 @@ export interface Obligacion {
   dias: number | null
   rango: Rango | null
   antiguedad: number
+  /** Solo costos (B-9, T-49): el Excel lo daba por pagado sin un pago que lo pruebe. No suma en lo que se debe. */
+  por_confirmar?: boolean
 }
 
 export interface Totales {
@@ -41,6 +50,9 @@ export interface Totales {
   cantidad: number
   vencidos: number
   terceros: number
+  /** Solo en PAGAR: lo «por confirmar» (B-9), que va aparte. */
+  por_confirmar?: string
+  por_confirmar_cantidad?: number
 }
 
 export interface Edad {
@@ -75,8 +87,14 @@ export interface MesFlujo {
   facturado: string
   recaudado: string
   costos: string
+  /** Dinero que salió a proveedores por costos de trabajos. */
   pagado: string
+  /** Dinero que salió por egresos de la empresa (impuestos, nómina, arriendo…; E10-4). */
+  egresos: string
 }
+
+/** Clave única de una obligación (un costo y una factura de Egresos pueden tener el mismo id). */
+export const claveObligacion = (o: Pick<Obligacion, 'lado' | 'origen' | 'id'>) => `${o.lado}-${o.origen || 'COSTO'}-${o.id}`
 
 export interface Alerta {
   nivel: 'peligro' | 'alerta' | 'info'
@@ -144,8 +162,8 @@ export const TEXTOS_LADO: Record<
     tercero: 'Proveedor',
     terceros: 'proveedores',
     saldo: 'Se debe',
-    documento: 'costo',
-    documentos: 'costos',
+    documento: 'cuenta',
+    documentos: 'cuentas',
     pagado: 'Pagado',
   },
 }

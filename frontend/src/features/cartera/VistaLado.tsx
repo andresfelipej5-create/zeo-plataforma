@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { Ayuda } from '../../components/Ayuda'
 import { Boton } from '../../components/Boton'
 import { BarrasHorizontales } from '../../components/graficos/BarrasHorizontales'
 import { GraficoDona } from '../../components/graficos/GraficoDona'
@@ -14,6 +15,7 @@ import { aCentavos } from '../../lib/dinero'
 import { formatoFecha, formatoPesos } from '../../lib/formato'
 import { usePermiso } from '../auth/AuthContext'
 import { PanelPago } from '../costos/PanelPago'
+import { PagarFacturaEgreso } from '../egresos/PagarFacturaEgreso'
 import { useEmpresa } from '../empresa/EmpresaContext'
 import { SelectorProveedor } from '../proveedores/SelectorProveedor'
 import { useLadoCartera } from './api'
@@ -24,6 +26,7 @@ import { PanelRecaudo } from './PanelRecaudo'
 import {
   COLOR_LADO,
   COLOR_RANGO,
+  claveObligacion,
   ESTADOS,
   TEXTOS_LADO,
   textoDias,
@@ -55,10 +58,15 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
   const { data, isPending, isError, isFetching } = useLadoCartera(lado, empresa, f)
   const t = TEXTOS_LADO[lado]
   const puedeRegistrar = usePermiso(lado === 'COBRAR' ? 'recaudos.add_recaudo' : 'costos.add_pagoproveedor')
+  const puedePagarEgresos = usePermiso('egresos.add_egreso')
   const [viendo, setViendo] = useState<Obligacion | null>(null)
+  /** Factura de Egresos que se está pagando (se paga con un egreso, no con un pago a proveedor de costos). */
+  const [pagandoFactura, setPagandoFactura] = useState<number | null>(null)
   const [pagando, setPagando] = useState<{ tercero: { id: number; nombre: string } | null; documento?: number } | null>(
     null,
   )
+  /** Ver solo los costos «por confirmar» (B-9). */
+  const [soloPorConfirmar, setSoloPorConfirmar] = useState(false)
 
   if (isError) return <Aviso tono="peligro">No se pudo cargar la cartera. Intente de nuevo.</Aviso>
   if (isPending) return <CargandoBloque filas={6} />
@@ -79,6 +87,8 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
             : 'var(--color-dato-suave)',
   }))
   const terceros = data.terceros.slice(0, 8)
+  const porConfirmar = tot.por_confirmar_cantidad ?? 0
+  const filas = soloPorConfirmar && porConfirmar > 0 ? data.items.filter((o) => o.por_confirmar) : data.items
 
   function elegirTercero(x: Tercero) {
     cambiar(f.tercero === x.tercero ? { tercero: null, tercero_nombre: null } : { tercero: x.tercero, tercero_nombre: x.nombre })
@@ -92,12 +102,24 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
   const columnas: Columna<Obligacion>[] = [
     {
       clave: 'documento',
-      titulo: lado === 'COBRAR' ? 'Factura' : 'Costo',
+      titulo: lado === 'COBRAR' ? 'Factura' : 'Qué se debe',
       render: (o) => (
         <span>
           <strong>{lado === 'COBRAR' ? o.documento : o.descripcion}</strong>
+          {o.por_confirmar && (
+            <span className="ml-2">
+              <Insignia tono="alerta">Por confirmar</Insignia>
+            </span>
+          )}
           <span className="block text-sm text-tinta-suave">
-            {lado === 'COBRAR' ? o.proyecto_referencia : [o.proyecto_referencia, o.documento && `N.º ${o.documento}`].filter(Boolean).join(' · ')}
+            {lado === 'COBRAR'
+              ? o.proyecto_referencia
+              : [
+                  o.origen === 'EGRESO' ? `Gasto de la empresa · ${o.proyecto_referencia}` : o.proyecto_referencia,
+                  o.documento && `N.º ${o.documento}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
             {empresa === 'AMBAS' ? ` · ${o.empresa === 'ZEO' ? 'ZËO' : 'JB'}` : ''}
           </span>
         </span>
@@ -159,18 +181,27 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
         )}
       </div>
 
+      {lado === 'PAGAR' && porConfirmar > 0 && !pagados && (
+        <Aviso tono="alerta" titulo={`${porConfirmar === 1 ? '1 costo' : `${porConfirmar} costos`} por confirmar (${formatoPesos(tot.por_confirmar ?? '0')})`}>
+          <p>El Excel los daba por pagados, pero no hay un pago que lo pruebe. No suman en lo que se debe hasta que los revise.</p>
+          <Boton variante="enlace" onClick={() => setSoloPorConfirmar((v) => !v)}>
+            {soloPorConfirmar ? 'Ver todo' : 'Revisarlos'}
+          </Boton>
+        </Aviso>
+      )}
+
       <div className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-4 ${isFetching ? 'opacity-70' : ''}`}>
         <Tarjeta
           titulo={lado === 'COBRAR' ? 'Le deben' : 'Usted debe'}
           valor={formatoPesos(tot.saldo)}
           tono="acento"
-          detalle={`${tot.cantidad} ${tot.cantidad === 1 ? t.documento : t.documentos} · ${tot.terceros} ${t.terceros}`}
+          detalle={`${tot.cantidad} ${tot.cantidad === 1 ? t.documento : t.documentos} · ${tot.terceros} ${tot.terceros === 1 ? t.tercero.toLowerCase() : t.terceros}`}
         />
         <Tarjeta
           titulo="Vencido"
           valor={formatoPesos(tot.vencido)}
           tono={aCentavos(tot.vencido) > 0n ? 'peligro' : 'neutro'}
-          detalle={tot.vencidos ? `${tot.vencidos} ${tot.vencidos === 1 ? t.documento : t.documentos} pasaron la fecha` : 'Nada vencido'}
+          detalle={tot.vencidos ? `${tot.vencidos} ${tot.vencidos === 1 ? `${t.documento} pasó` : `${t.documentos} pasaron`} la fecha` : 'Nada vencido'}
         />
         <Tarjeta
           titulo={`Vence en ${data.dias_por_vencer} días`}
@@ -197,8 +228,10 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
           />
         </section>
         <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Edades">
-          <h2 className="mb-1 font-semibold">¿Hace cuánto está vencido?</h2>
-          <p className="mb-3 text-sm text-tinta-suave">Toque un rango para ver solo esos.</p>
+          <div className="mb-3 flex items-center gap-1">
+            <h2 className="font-semibold">¿Hace cuánto está vencido?</h2>
+            <Ayuda sobre="¿Hace cuánto está vencido?">Toque un rango para ver solo esos.</Ayuda>
+          </div>
           <BarrasHorizontales
             titulo="Saldo por días de mora"
             filas={data.edades.map((e) => ({
@@ -262,13 +295,19 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
 
       <section aria-label="Detalle" className="space-y-3">
         <h2 className="font-semibold">
-          {f.tercero ? `${t.titulo} · ${f.terceroNombre}` : lado === 'COBRAR' ? 'Facturas por cobrar' : 'Costos por pagar'}
+          {soloPorConfirmar && porConfirmar > 0
+            ? 'Costos por confirmar'
+            : f.tercero
+              ? `${t.titulo} · ${f.terceroNombre}`
+              : lado === 'COBRAR'
+                ? 'Facturas por cobrar'
+                : 'Lo que se debe a proveedores'}
         </h2>
         <Tabla
           titulo={t.titulo}
           columnas={columnas}
-          filas={data.items}
-          claveFila={(o) => `${o.lado}-${o.id}`}
+          filas={filas}
+          claveFila={claveObligacion}
           onFilaClick={setViendo}
           vacio={
             lado === 'COBRAR' ? (
@@ -279,7 +318,7 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
                 </Link>
               </span>
             ) : (
-              'No hay costos por pagar con estos filtros.'
+              'No se debe nada con estos filtros.'
             )
           }
         />
@@ -289,9 +328,30 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
         <PanelMovimientos
           obligacion={viendo}
           onCerrar={() => setViendo(null)}
-          onPagar={puedeRegistrar ? () => abrirPago({ id: viendo.tercero, nombre: viendo.tercero_nombre }, viendo.id) : undefined}
+          onPagar={
+            viendo.origen === 'EGRESO'
+              ? puedePagarEgresos
+                ? () => {
+                    setViendo(null)
+                    setPagandoFactura(viendo.id)
+                  }
+                : undefined
+              : puedeRegistrar
+                ? () => abrirPago({ id: viendo.tercero, nombre: viendo.tercero_nombre }, viendo.id)
+                : undefined
+          }
           onListo={(m) => {
             setViendo(null)
+            onListo(m)
+          }}
+        />
+      )}
+      {pagandoFactura !== null && (
+        <PagarFacturaEgreso
+          id={pagandoFactura}
+          onCerrar={() => setPagandoFactura(null)}
+          onListo={(m) => {
+            setPagandoFactura(null)
             onListo(m)
           }}
         />

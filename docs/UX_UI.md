@@ -24,18 +24,31 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
 
 ## 3. Estilo visual
 
-- Tokens en `frontend/src/index.css` (`@theme`, rediseño T-54). **No usar colores sueltos** en componentes; si falta
-  uno, se agrega al tema.
-  - Neutros cálidos: `fondo`, `superficie`, `sutil` (zonas secundarias), `hundido` (controles y esqueletos),
-    `borde`, `borde-fuerte`, `tinta`, `tinta-suave`, `tinta-tenue`.
-  - Identidad: `marca` (negro, solo logo, menú activo y empresa ZËO) y `sobre-marca`.
-  - Acción: `acento` (índigo, botón principal, enlaces, foco), `acento-hover`, `acento-suave`, `sobre-acento`.
+- Tokens en `frontend/src/index.css` (`@theme`; T-54, identidad «blanco y negro de galería» T-61). **No usar colores
+  sueltos** en componentes; si falta uno, se agrega al tema.
+  - Neutros (grises sin tinte): `fondo`, `superficie`, `sutil` (zonas secundarias), `hundido` (controles, elegido,
+    esqueletos), `borde`, `borde-fuerte`, `tinta`, `tinta-suave`, `tinta-tenue`.
+  - Identidad: `marca` (negro: logo, empresa ZËO) y `sobre-marca`. El menú lateral usa los neutros (`superficie`,
+    `borde`, `tinta`, `tinta-suave`, `hundido`) y `tinta`/`sobre-acento` para el módulo activo (T-63).
+    Empresa JB: `jb` (gris medio, siempre con el texto «JB»). Festivos del calendario: `festivo` y `festivo-suave`
+    (morado, siempre con el nombre del festivo; T-62).
+  - Acción: `acento` (**negro**: botón principal, foco), `acento-hover`, `acento-suave` (gris de elegido),
+    `sobre-acento`. Los enlaces `text-acento` se subrayan solos (regla en `@layer base`).
   - Estados: `exito`, `alerta`, `peligro`, cada uno con su `-suave` para fondos. `sobre-color` = texto sobre color.
-  - Radios `md`…`2xl`; sombras `tarjeta`, `elevada`, `flotante`, `panel`; curvas `ease-salida` y `ease-entrada`.
-- Estética sobria (fotografía publicitaria): fondo claro y cálido, negro solo para identidad, índigo para acciones.
-  Logo y colores oficiales de ZËO: **pendiente** (P-16).
-- Tipografía del sistema (Segoe UI Variable en Windows; `font-sans` y `font-display`). Texto base 16 px; nunca menos
-  de 14 px. Títulos de página 28 px.
+    Excepción (T-64): el estado de las facturas en Facturación va solo en negro, grises y bordes (vencida = negro
+    lleno con icono, pendiente = borde negro, abonada = gris, pagada = texto gris con icono, anulada = borde punteado
+    y tachado), siempre con su nombre.
+  - Animaciones de entrada con relleno `backwards`: al terminar no dejan un `transform` puesto (eso volvía a su
+    contenedor la referencia de los paneles `fixed` y los encerraba en el contenido).
+    **Son el único color de la interfaz** (además de los gráficos): así salta a la vista lo que pide atención.
+  - Radios `md`…`2xl` (más rectos); sombras `tarjeta` (casi plana), `elevada`, `flotante`, `panel`; curvas
+    `ease-salida` y `ease-entrada`.
+- Estética de galería de fotografía: superficies planas separadas por borde, menú lateral blanco con el módulo activo en
+  negro, y el saludo del inicio en letra grande angosta. Las tarjetas indicadoras solo llevan icono si muestran un estado.
+  Logo oficial de ZËO: **pendiente** (P-16).
+- Tipografía **Archivo** (OFL, `assets/fuentes/`, ancho variable 62–125 %): texto en ancho normal; títulos
+  (`h1`–`h3`, `font-display`) al 87,5 %; cifras grandes y saludo con `font-stretch-condensed`. Texto base 16 px;
+  nunca menos de 14 px. Títulos de página 32 px. Sin mayúsculas sostenidas en etiquetas nuevas.
 - **Iconos**: una sola familia, [Lucide](https://lucide.dev) (`lucide-react`), siempre a través de
   `components/Icono.tsx` (`<Icono nombre="…" />`, trazo 1,75). No usar emojis ni flechas de texto (← →).
 - Áreas de clic de al menos 44 px de alto. Espaciado generoso.
@@ -50,6 +63,11 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
   menú** (queda solo con iconos); la preferencia se recuerda (`app/useMenuColapsado.ts`).
   **En el celular** (< 768 px) el menú es un cajón que se abre con «Abrir menú» y se cierra al elegir un módulo,
   con Escape o tocando fuera.
+  **Aspecto (T-63, `app/Navegacion.tsx`)**: fondo blanco con borde gris suave; módulo activo en negro con texto blanco
+  (un solo fondo negro que se desliza de un módulo a otro); al pasar el mouse, gris claro; foco de teclado con el anillo
+  negro común. Oculto: los nombres se desvanecen y aparecen en una etiqueta negra al lado (mouse o teclado). En el
+  cajón del celular los módulos entran uno tras otro. Todo movimiento respeta «reducir movimiento». Contraste:
+  `tinta-suave` sobre blanco ≈ 7,5:1 y sobre `hundido` ≈ 6:1; blanco sobre `tinta` ≈ 18:1 (AA).
 - **Barra superior**: miga de pan *grupo › módulo*, selector de empresa, campana de recordatorios y menú del
   usuario (con «Salir»). Las fichas tienen «‹ Volver a la lista» (`EnlaceVolver`).
 - **Mensajes de «Listo»**: notificaciones flotantes abajo a la derecha (`notificar()`), se van solas a los 6 s y se
@@ -98,7 +116,7 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
 | `Paginador` | "Mostrando 51–100 de 230" con Anterior/Siguiente |
 | `Insignia`, `Aviso`, `Tarjeta` | Estado con color + texto; mensajes; indicadores del tablero |
 | `Dialogo` | Confirmación antes de lo importante; foco en "Cancelar" y Escape para cerrar |
-| `PanelLateral` | Panel que entra por la derecha (crear/editar sin salir de la lista); `pie` para los botones |
+| `PanelLateral` | Panel que entra por la derecha (crear/editar sin salir de la lista); `pie` para los botones; `ancho` normal, amplio o extra (detalles con mucha información, T-64) |
 | `useCapaModal` | Lo comparten `Dialogo`, `PanelLateral` y el cajón del celular: foco atrapado, Escape solo en la capa de arriba, sin scroll de fondo, devuelve el foco al cerrar |
 | `Casilla`, `EncabezadoPagina` | Casilla con área amplia; título + descripción + acciones |
 | `EnlaceVolver`, `EnlaceIr` | Regresar a la lista; ir a otra página (con su flecha de icono) |
@@ -113,3 +131,26 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
 Patrón de pantalla de un módulo (ver `features/clientes/`): `types.ts`, `api.ts` (hooks de TanStack Query),
 `<Modulo>sPage.tsx` (lista), `<Modulo>FichaPage.tsx` (crear/ver/editar) y `<Modulo>Form.tsx` (formulario con
 errores del servidor por campo vía `erroresDeApi()`).
+
+## 7. Ayuda contextual y divulgación progresiva (pedido de Andrés, 9-dic-2026)
+
+La pantalla muestra lo esencial (datos y acciones); la explicación aparece cuando se pide. Nada se borra: cambia dónde
+vive. Tres niveles, de lo más cercano a lo más completo:
+
+| Nivel | Componente | Para qué | Cuándo usarlo |
+|---|---|---|---|
+| 1. Nota visible | `nota` de los campos (`Campo`) | Algo que cambia según lo elegido y hay que ver sin buscarlo | «Se calcula solo», «Tomado de la ficha del cliente», «La misma de la última vez», «Sin mes: se ven todos» |
+| 2. ⓘ con globo | `components/Ayuda.tsx`; `ayuda` de los campos; `descripcion` de `EncabezadoPagina`; junto a títulos de sección | Qué es un campo, una sección o una página | Toda explicación de más de unas pocas palabras |
+| 3. Guía del módulo | Botón «Guía» de la barra superior (`app/GuiaModulo.tsx`, textos en `app/guias.ts`) | Cómo se hace lo de todos los días y reglas que conviene saber | Pasos e instrucciones largas; preguntas frecuentes (desplegables) |
+
+Reglas:
+- Nada de párrafos fijos de instrucciones bajo los formularios: van al ⓘ o a la guía.
+- Los avisos que cambian la decisión (bloqueos, «este proveedor tiene costos por pagar», errores) **siguen visibles**:
+  no son ayuda, son información del caso.
+- Opcional se dice en la etiqueta («Hora de inicio (opcional)»), no en una ayuda.
+- El globo: con mouse se abre al pasar por encima; con toque o teclado, al tocarlo (sirve en el celular); se cierra al
+  tocar afuera, con Escape (sin cerrar el panel donde está) o con la ✕; nunca se sale de la pantalla; aparece con una
+  animación corta (`motion-safe`). Textos de una o dos frases.
+- El botón ⓘ se llama «Ayuda» para lectores de pantalla y su texto sigue en el `aria-describedby` del campo.
+- Recorridos paso a paso (tours): no por ahora. Se evaluarán para el primer uso de la plataforma si la guía no basta.
+- Cada módulo nuevo agrega su guía en `app/guias.ts` (una prueba exige que todo módulo construido la tenga).

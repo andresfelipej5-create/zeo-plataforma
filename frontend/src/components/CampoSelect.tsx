@@ -16,9 +16,9 @@ type Props = PropsCampoBase &
   }
 
 /** Lista desplegable para pocas opciones fijas. Para listas largas use SelectorBuscable. */
-export function CampoSelect({ etiqueta, error, ayuda, obligatorio, opciones, opcionVacia, ...resto }: Props) {
+export function CampoSelect({ etiqueta, error, ayuda, nota, obligatorio, opciones, opcionVacia, ...resto }: Props) {
   return (
-    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda} obligatorio={obligatorio}>
+    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda} nota={nota} obligatorio={obligatorio}>
       {({ id, describedBy }) => (
         <div className="relative">
           <select

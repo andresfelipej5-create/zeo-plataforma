@@ -16,6 +16,7 @@ from decimal import Decimal
 
 from django.db import transaction
 
+from apps.core import revision
 from apps.core.formato import pesos
 from apps.cotizaciones.models import CotizacionItem
 from apps.cotizaciones.services import costo_item, linea_de_item
@@ -250,7 +251,30 @@ def registrar_pago_proveedor(
         PagoProveedorAplicacion(pago=pago, costo_id=pk, creado_por=usuario, actualizado_por=usuario, **partes)
         for pk, partes in por_costo.items()
     )
+    # T-60: un costo "por confirmar" (B-9) que queda pagado del todo ya no está en duda: su marca se resuelve sola.
+    for costo in costos.values():
+        if costo.valor - pagado_de(costo) == 0:
+            _resolver_por_confirmar(costo, usuario, f"Se registró su pago el {fecha:%d/%m/%Y}.")
     return pago
+
+
+def _resolver_por_confirmar(costo: CostoProyecto, usuario, resolucion: str) -> int:
+    """Resuelve las marcas "pagado según el Excel sin egreso" (B-9) pendientes del costo. Devuelve cuántas."""
+    marcas = list(revision.pendientes(costo).filter(motivo=revision.PAGADO_SIN_EGRESO))
+    for marca in marcas:
+        revision.resolver(marca, usuario=usuario, resolucion=resolucion)
+    return len(marcas)
+
+
+@transaction.atomic
+def confirmar_deuda(costo: CostoProyecto, usuario) -> CostoProyecto:
+    """T-60: un costo "por confirmar" (B-9) que en realidad no se ha pagado: vuelve a lo que se debe."""
+    costo = CostoProyecto.objects.select_for_update().get(pk=costo.pk)
+    if not costo.activo:
+        raise ErrorCosto("Este costo está anulado.")
+    if not _resolver_por_confirmar(costo, usuario, "Se confirmó que no se ha pagado: vuelve a lo que se debe."):
+        raise ErrorCosto("Este costo no estaba por confirmar.")
+    return costo
 
 
 @transaction.atomic

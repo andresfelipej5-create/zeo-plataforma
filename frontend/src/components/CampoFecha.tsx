@@ -12,9 +12,9 @@ interface Props extends PropsCampoBase {
 }
 
 /** Fecha con el selector nativo del navegador; entrega 'AAAA-MM-DD'. */
-export function CampoFecha({ etiqueta, error, ayuda, obligatorio, valor, onCambio, ...resto }: Props) {
+export function CampoFecha({ etiqueta, error, ayuda, nota, obligatorio, valor, onCambio, ...resto }: Props) {
   return (
-    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda} obligatorio={obligatorio}>
+    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda} nota={nota} obligatorio={obligatorio}>
       {({ id, describedBy }) => (
         <input
           id={id}

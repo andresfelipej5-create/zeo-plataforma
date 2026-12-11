@@ -5,9 +5,9 @@ import { claseEntrada } from './estilos'
 type PropsInput = PropsCampoBase & Omit<InputHTMLAttributes<HTMLInputElement>, 'id' | 'children'>
 
 /** Campo de texto de una línea (también sirve para email, teléfono y números: `type`). */
-export function CampoTexto({ etiqueta, error, ayuda, obligatorio, className = '', ...resto }: PropsInput) {
+export function CampoTexto({ etiqueta, error, ayuda, nota, obligatorio, className = '', ...resto }: PropsInput) {
   return (
-    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda} obligatorio={obligatorio}>
+    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda} nota={nota} obligatorio={obligatorio}>
       {({ id, describedBy }) => (
         <input
           id={id}
@@ -25,9 +25,9 @@ export function CampoTexto({ etiqueta, error, ayuda, obligatorio, className = ''
 type PropsArea = PropsCampoBase & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'id' | 'children'>
 
 /** Texto de varias líneas (notas, condiciones). */
-export function AreaTexto({ etiqueta, error, ayuda, obligatorio, className = '', rows = 3, ...resto }: PropsArea) {
+export function AreaTexto({ etiqueta, error, ayuda, nota, obligatorio, className = '', rows = 3, ...resto }: PropsArea) {
   return (
-    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda} obligatorio={obligatorio}>
+    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda} nota={nota} obligatorio={obligatorio}>
       {({ id, describedBy }) => (
         <textarea
           id={id}

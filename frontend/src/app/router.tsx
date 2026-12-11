@@ -16,6 +16,7 @@ import { ProveedorFichaPage } from '../features/proveedores/ProveedorFichaPage'
 import { ProveedoresPage } from '../features/proveedores/ProveedoresPage'
 import { ProyectoFichaPage } from '../features/proyectos/ProyectoFichaPage'
 import { ProyectosPage } from '../features/proyectos/ProyectosPage'
+import { RentabilidadPage } from '../features/rentabilidad/RentabilidadPage'
 import { PendientePage } from '../pages/PendientePage'
 import { AppLayout } from './AppLayout'
 import { MODULOS } from './modulos'
@@ -47,6 +48,8 @@ const RUTAS_MODULOS: RouteObject[] = [
   { path: '/facturacion', element: <FacturacionPage /> },
   // Etapa 6 — cartera: centro de control de lo que se cobra y lo que se paga (E6-5)
   { path: '/cartera', element: <CarteraPage /> },
+  // Etapa 7 - rentabilidad por trabajo y agregada (E7-1)
+  { path: '/rentabilidad', element: <RentabilidadPage /> },
   // Etapa 10 — egresos generales (D-21)
   { path: '/egresos', element: <EgresosPage /> },
 ]

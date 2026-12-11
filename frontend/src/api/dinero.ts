@@ -11,6 +11,7 @@ export const CLAVES_DINERO = [
   'cuentas-por-cobrar',
   'recaudos',
   'cartera',
+  'rentabilidad',
 ] as const
 
 export function useInvalidarDinero() {

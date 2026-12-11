@@ -25,6 +25,22 @@ interface Props {
 
 const NOMBRE_EMPRESA = { ZEO: 'ZËO', JB: 'JB' } as const
 
+interface Retencion {
+  fuente: string
+  ica: string
+}
+const SIN_RETENCION: Retencion = { fuente: '0', ica: '0' }
+const retenidoDe = (r?: Retencion) => (r ? sumarDecimales([r.fuente, r.ica]) : '0')
+
+function Monto({ etiqueta, valor, onCambio }: { etiqueta: string; valor: string; onCambio: (v: string) => void }) {
+  return (
+    <label className="block text-sm">
+      <span className="mb-1 block text-tinta-suave">{etiqueta}</span>
+      <EntradaDinero aria-label={etiqueta} valor={valor} onCambio={onCambio} />
+    </label>
+  )
+}
+
 /**
  * Pagarle a un proveedor: se marcan los costos que cubre el pago (todos, los de un mes o algunos) y, si es un abono,
  * se cambia el valor. El total lo suma el sistema (RF-04). Un pago sale de una sola empresa.
@@ -41,6 +57,8 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
   const { data: cuentas } = useCuentas()
   const registrar = useRegistrarPago()
   const [valores, setValores] = useState<Record<number, string>>({})
+  // Retenciones que se le practican al proveedor en este pago (B-4): bajan lo que se le debe, no son dinero que sale.
+  const [retenciones, setRetenciones] = useState<Record<number, Retencion>>({})
   const [fecha, setFecha] = useState(hoyLocal)
   const [cuenta, setCuenta] = useState('')
   const [referencia, setReferencia] = useState('')
@@ -51,13 +69,26 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
   const elegidos = costos.filter((c) => c.id in valores)
   const empresaPago = elegidos[0]?.empresa_codigo
   const total = sumarDecimales(elegidos.map((c) => valores[c.id]))
-  const pasados = elegidos.filter((c) => aCentavos(valores[c.id]) > aCentavos(c.saldo))
-  const vacios = elegidos.filter((c) => aCentavos(valores[c.id]) === 0n)
+  const retenido = sumarDecimales(elegidos.map((c) => retenidoDe(retenciones[c.id])))
+  const cubre = (c: Costo) => sumarDecimales([valores[c.id], retenidoDe(retenciones[c.id])])
+  const pasados = elegidos.filter((c) => aCentavos(cubre(c)) > aCentavos(c.saldo))
+  const vacios = elegidos.filter((c) => aCentavos(cubre(c)) === 0n)
   const debe = sumarDecimales(costos.map((c) => c.saldo))
   const queda = restarDecimales(
     sumarDecimales(costos.filter((c) => c.empresa_codigo === empresaPago).map((c) => c.saldo)),
-    total,
+    sumarDecimales([total, retenido]),
   )
+
+  /** Cambia una retención; si el dinero cubría el resto del saldo, se ajusta solo (saldo − retenciones). */
+  function cambiarRetencion(c: Costo, campo: keyof Retencion, valor: string) {
+    const antes = retenciones[c.id] ?? SIN_RETENCION
+    const despues = { ...antes, [campo]: valor || '0' }
+    setRetenciones((r) => ({ ...r, [c.id]: despues }))
+    if (aCentavos(valores[c.id]) === aCentavos(restarDecimales(c.saldo, retenidoDe(antes)))) {
+      const resto = restarDecimales(c.saldo, retenidoDe(despues))
+      setValores((v) => ({ ...v, [c.id]: aCentavos(resto) > 0n ? resto : '0' }))
+    }
+  }
   const meses = [...new Set(costos.map((c) => c.fecha.slice(0, 7)))]
 
   function marcar(c: Costo, si: boolean) {
@@ -67,6 +98,12 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
       else delete nuevo[c.id]
       return nuevo
     })
+    if (!si)
+      setRetenciones((r) => {
+        const nuevo = { ...r }
+        delete nuevo[c.id]
+        return nuevo
+      })
   }
 
   /** Marca todos los de una empresa (o de un mes de esa empresa). */
@@ -84,10 +121,15 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
         cuenta: cuenta ? Number(cuenta) : null,
         referencia,
         notas: '',
-        aplicaciones: elegidos.map((c) => ({ costo: c.id, valor: valores[c.id] })),
+        aplicaciones: elegidos.map((c) => ({
+          costo: c.id,
+          valor: valores[c.id],
+          ...(retenciones[c.id] ? { retencion_fuente: retenciones[c.id].fuente, retencion_ica: retenciones[c.id].ica } : {}),
+        })),
       })
       onListo(
-        `Listo: se registró el pago de ${formatoPesos(total)} a ${proveedor.nombre}. ` +
+        `Listo: se registró el pago de ${formatoPesos(total)} a ${proveedor.nombre}` +
+          (aCentavos(retenido) > 0n ? ` (con ${formatoPesos(retenido)} de retenciones). ` : '. ') +
           (aCentavos(queda) > 0n ? `Todavía le debe ${formatoPesos(queda)}.` : 'Quedó al día con este proveedor.'),
       )
     } catch (e) {
@@ -125,7 +167,13 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
                   </Boton>
                 ))}
               {elegidos.length > 0 && (
-                <Boton variante="enlace" onClick={() => setValores({})}>
+                <Boton
+                  variante="enlace"
+                  onClick={() => {
+                    setValores({})
+                    setRetenciones({})
+                  }}
+                >
                   Desmarcar
                 </Boton>
               )}
@@ -167,16 +215,31 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
                       </span>
                     </label>
                     {marcado && (
-                      <div className="mt-2 pl-8">
+                      <div className="mt-2 space-y-2 pl-8">
                         <EntradaDinero
                           aria-label={`Valor a pagar de ${nombreCosto(c)}`}
                           valor={valores[c.id]}
                           onCambio={(v) => setValores((vs) => ({ ...vs, [c.id]: v }))}
-                          error={aCentavos(valores[c.id]) > aCentavos(c.saldo) ? 'pasa' : null}
+                          error={aCentavos(cubre(c)) > aCentavos(c.saldo) ? 'pasa' : null}
                         />
-                        {aCentavos(valores[c.id]) > aCentavos(c.saldo) && (
-                          <p className="mt-1 text-sm text-peligro">
-                            Solo le quedan {formatoPesos(c.saldo)} por pagar a este costo.
+                        {retenciones[c.id] ? (
+                          <div className="grid gap-2 sm:grid-cols-2">
+                            <Monto
+                              etiqueta="Retención en la fuente"
+                              valor={retenciones[c.id].fuente}
+                              onCambio={(v) => cambiarRetencion(c, 'fuente', v)}
+                            />
+                            <Monto etiqueta="Retención de ICA" valor={retenciones[c.id].ica} onCambio={(v) => cambiarRetencion(c, 'ica', v)} />
+                          </div>
+                        ) : (
+                          <Boton variante="enlace" onClick={() => setRetenciones((r) => ({ ...r, [c.id]: SIN_RETENCION }))}>
+                            Le retuve algo
+                          </Boton>
+                        )}
+                        {aCentavos(cubre(c)) > aCentavos(c.saldo) && (
+                          <p className="text-sm text-peligro">
+                            Solo le quedan {formatoPesos(c.saldo)} por pagar a este costo
+                            {retenciones[c.id] ? ' (el pago más las retenciones lo pasan)' : ''}.
                           </p>
                         )}
                       </div>
@@ -207,7 +270,8 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
               <p className="rounded-lg bg-fondo p-3" aria-live="polite">
                 Se registrará un pago de <strong>{formatoPesos(total)}</strong> a {proveedor.nombre} desde{' '}
                 {empresaPago ? NOMBRE_EMPRESA[empresaPago] : ''}, que cubre{' '}
-                {elegidos.length === 1 ? '1 costo' : `${elegidos.length} costos`}.{' '}
+                {elegidos.length === 1 ? '1 costo' : `${elegidos.length} costos`}
+                {aCentavos(retenido) > 0n ? ` y le retiene ${formatoPesos(retenido)}` : ''}.{' '}
                 {pasados.length === 0 && vacios.length === 0 && aCentavos(queda) > 0n
                   ? `Después le quedará debiendo ${formatoPesos(queda)}.`
                   : ''}

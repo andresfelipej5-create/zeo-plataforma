@@ -20,7 +20,7 @@ import { BotonEscuchar } from './BotonEscuchar'
 import { fechaLarga, horaHablada, nombreTrabajo, saludo, textoParaEscuchar } from './mensajes'
 import { useRecordatorio } from './useRecordatorio'
 
-const PUNTO_EMPRESA = { ZEO: 'bg-marca', JB: 'bg-acento' } as const
+const PUNTO_EMPRESA = { ZEO: 'bg-marca', JB: 'bg-jb' } as const
 
 function TarjetaTrabajo({ dia }: { dia: DiaAgendado }) {
   return (
@@ -102,7 +102,9 @@ export function InicioPage() {
             Hoy es {fechaLarga(agenda.hoy)}.
           </p>
         )}
-        <h1 className="text-[2rem] leading-tight font-semibold tracking-tight">{saludo(hora, nombre)}</h1>
+        <h1 className="text-[2.75rem] leading-[0.95] font-[650] tracking-[-0.025em] font-stretch-condensed sm:text-[3.75rem]">
+          {saludo(hora, nombre)}
+        </h1>
       </header>
 
       {!permitido && <Aviso tono="neutro">Su usuario no tiene acceso al calendario de trabajos.</Aviso>}
@@ -121,12 +123,8 @@ export function InicioPage() {
             <>
               <section
                 aria-label="Resumen del día"
-                className="relative overflow-hidden rounded-2xl border border-borde bg-superficie p-6 shadow-tarjeta sm:p-7"
+                className="relative overflow-hidden rounded-2xl border border-borde border-l-4 border-l-marca bg-superficie p-6 sm:p-7"
               >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-acento-suave blur-2xl"
-                />
                 <div className="relative space-y-2 text-lg leading-relaxed">
                   {resumen.frases.map((f) => (
                     <p key={f}>{f}</p>

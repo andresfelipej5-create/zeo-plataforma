@@ -73,6 +73,9 @@ erDiagram
   egresos_gastofijo |o--o{ egresos_egreso : "se paga con (E10-2)"
   egresos_gastofijo ||--o{ egresos_gastofijomes : "se planea por mes"
   egresos_categoriaegreso ||--o{ egresos_gastofijo : clasifica
+  terceros_proveedor ||--o{ egresos_facturaegreso : "factura (T-56)"
+  egresos_categoriaegreso ||--o{ egresos_facturaegreso : clasifica
+  egresos_facturaegreso |o--o{ egresos_egreso : "se paga con (T-56)"
 ```
 
 ## 3. Reglas de negocio en la base y en los servicios
@@ -108,6 +111,8 @@ erDiagram
 | Versiones de cotización (D-32): solo se ajusta una aprobada; una sola versión abierta; al aprobar la nueva, la anterior queda REEMPLAZADA y el proyecto toma su valor y desglose | **Servicio** (`cotizaciones.services.ajustar`, `proyectos.services.actualizar_desde_version`) |
 | Una versión nueva no puede valer menos que lo ya facturado al proyecto; un proyecto con facturas vigentes no se cancela | **Servicio** (validaciones registradas por facturación en proyectos) |
 | Estados del proyecto (D-20): programado → en curso → realizado; cancelar desde programado/en curso; reabrir para corregir | **Servicio** (`proyectos.services.cambiar_estado`) |
+| Factura de proveedor (T-56): total > 0, subtotal e IVA ≥ 0, número único por proveedor, CUFE único si no está vacío; retención del egreso ≥ 0 | `CHECK` y `UNIQUE` en `egresos_facturaegreso`, `CHECK` en `egresos_egreso` |
+| Pago de una factura de proveedor: pago + retención ≤ saldo; retención solo con factura; con pagos vigentes no se anula | **Servicio** (`egresos.services.guardar_egreso`, `anular_factura_egreso`) |
 
 Reglas que cruzan tablas van en servicios (`apps/<modulo>/services.py`) dentro de una transacción, con pruebas.
 
@@ -123,6 +128,7 @@ por_pagar         = Σ saldo_costo de costos SIN marca pendiente 'pagado_segun_e
 cobrado_sin_doc   = Σ valor_aplicado de aplicaciones a un proyecto (recaudos vigentes, B-3)
 recaudado (flujo) = Σ valor_aplicado de recaudos vigentes, sin los CANJE (no es dinero, T-48)
 vencimiento_costo = fecha + proveedor.dias_credito   (sin días de crédito → sin alerta)
+saldo_factura_egreso = total − Σ(valor + retencion) de egresos vigentes con esa factura (T-56)
 facturado_proyecto = Σ reparto.valor de documentos EMITIDOS que cubren el proyecto (antes de IVA, D-26)
 parte_de_proyecto  = valor × reparto.valor / documento.subtotal   (flujo mensual filtrado por un proyecto)
 margen_proyecto   = proyecto.valor_neto − Σ costos del proyecto
@@ -453,6 +459,7 @@ Día agendado de un proyecto (reemplaza el registro en Google Calendar).
 | hora_inicio | time | sí |  |
 | hora_fin | time | sí |  |
 | descripcion | varchar(200) | no | Asistencia, equipo, transporte... |
+| lugar | varchar(150) | no | defecto ''; Dónde es: estudio, dirección, ciudad. (T-62) |
 | notas | text | no |  |
 | activo | boolean | no | defecto True; False = se quitó del calendario (no se borra). |
 

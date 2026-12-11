@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { NavLink, Navigate, Outlet, useLocation } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
 import { Icono } from '../components/Icono'
 import { MenuDesplegable } from '../components/MenuDesplegable'
 import { ZonaNotificaciones } from '../components/Notificaciones'
@@ -8,8 +8,10 @@ import { useAuth } from '../features/auth/AuthContext'
 import { SelectorEmpresa } from '../features/empresa/SelectorEmpresa'
 import { AvisoRecordatorio, CampanaRecordatorio } from '../features/inicio/Recordatorio'
 import { useMedia } from '../lib/useMedia'
+import { GuiaModulo } from './GuiaModulo'
 import { Logo } from './Logo'
-import { GRUPOS, MODULOS, moduloDeRuta } from './modulos'
+import { moduloDeRuta } from './modulos'
+import { Navegacion } from './Navegacion'
 import { useMenuColapsado } from './useMenuColapsado'
 
 const ID_MENU = 'menu-principal'
@@ -37,12 +39,12 @@ export function AppLayout() {
       {!angosta && (
         <aside
           id={ID_MENU}
-          className={`sticky top-0 flex h-screen shrink-0 flex-col overflow-hidden border-r border-borde bg-superficie transition-[width] duration-300 ease-salida print:hidden ${
+          className={`sticky top-0 flex h-screen shrink-0 flex-col overflow-hidden border-r border-borde bg-superficie text-tinta transition-[width] duration-300 ease-salida print:hidden ${
             colapsado ? 'w-[4.5rem]' : 'w-64'
           }`}
         >
-          <div className={`flex h-16 shrink-0 items-center ${colapsado ? 'justify-center' : 'px-6'}`}>
-            <Logo compacto={colapsado} />
+          <div className={`flex h-16 shrink-0 items-center border-b border-borde ${colapsado ? 'justify-center' : 'px-6'}`}>
+            <Logo key={colapsado ? 'z' : 'zeo'} compacto={colapsado} />
           </div>
           <Navegacion colapsado={colapsado} />
         </aside>
@@ -73,7 +75,7 @@ export function AppLayout() {
                 title={colapsado ? 'Mostrar menú' : 'Ocultar menú'}
                 className="flex size-10 items-center justify-center rounded-lg text-tinta-suave transition-colors hover:bg-hundido hover:text-tinta"
               >
-                <Icono nombre={colapsado ? 'menu-mostrar' : 'menu-ocultar'} />
+                <Icono key={String(colapsado)} nombre={colapsado ? 'menu-mostrar' : 'menu-ocultar'} className="size-5 motion-safe:animate-escalar" />
               </button>
             )}
             {modulo && (
@@ -87,6 +89,7 @@ export function AppLayout() {
           </div>
           <div className="flex items-center gap-1.5 sm:gap-3">
             <SelectorEmpresa />
+            <GuiaModulo modulo={modulo} />
             <CampanaRecordatorio />
             <MenuDesplegable
               etiqueta={`Cuenta de ${nombreUsuario}`}
@@ -141,68 +144,6 @@ export function AppLayout() {
   )
 }
 
-/** Lista de módulos por grupo. Oculta (`colapsado`): solo iconos, con el nombre como ayuda al pasar el mouse. */
-function Navegacion({ colapsado = false, onNavegar }: { colapsado?: boolean; onNavegar?: () => void }) {
-  return (
-    <nav className="flex-1 overflow-x-hidden overflow-y-auto px-3 pt-1 pb-4" aria-label="Módulos">
-      {GRUPOS.map((grupo, g) => (
-        <div key={grupo} className={g > 0 ? 'mt-5' : ''}>
-          {colapsado ? (
-            g > 0 && <div className="mx-auto mb-3 h-px w-6 bg-borde" aria-hidden="true" />
-          ) : (
-            <p className="mb-1.5 px-3 text-xs font-semibold tracking-wider whitespace-nowrap text-tinta-tenue uppercase">
-              {grupo}
-            </p>
-          )}
-          <ul className="space-y-0.5">
-            {MODULOS.filter((m) => m.grupo === grupo).map((m) => (
-              <li key={m.ruta}>
-                <NavLink
-                  to={m.ruta}
-                  end={m.ruta === '/'}
-                  onClick={onNavegar}
-                  title={colapsado ? m.nombre : undefined}
-                  className={({ isActive }) =>
-                    `group relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-[0.9375rem] transition-colors duration-150 ${
-                      colapsado ? 'justify-center' : ''
-                    } ${
-                      isActive
-                        ? 'bg-hundido font-medium text-tinta'
-                        : 'text-tinta-suave hover:bg-sutil hover:text-tinta'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <span
-                        aria-hidden="true"
-                        className={`absolute top-2 bottom-2 left-0 w-[3px] rounded-full bg-marca transition-transform duration-200 ${
-                          isActive ? 'scale-y-100' : 'scale-y-0'
-                        }`}
-                      />
-                      <Icono
-                        nombre={m.icono}
-                        className={`size-5 transition-transform duration-150 group-hover:scale-105 ${
-                          isActive ? 'text-tinta' : ''
-                        }`}
-                      />
-                      {!colapsado && <span className="flex-1 truncate whitespace-nowrap">{m.nombre}</span>}
-                      {colapsado && <span className="sr-only">{m.nombre}</span>}
-                      {!m.construido && !colapsado && (
-                        <span className="rounded-full bg-hundido px-2 py-0.5 text-xs text-tinta-suave">Pronto</span>
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
-  )
-}
-
 /** Menú del celular: entra por la izquierda, encima del contenido. */
 function CajonMenu({ onCerrar }: { onCerrar: () => void }) {
   const caja = useRef<HTMLDivElement>(null)
@@ -211,7 +152,7 @@ function CajonMenu({ onCerrar }: { onCerrar: () => void }) {
   return (
     <div className="fixed inset-0 z-40 print:hidden">
       <div
-        className={`absolute inset-0 bg-tinta/25 backdrop-blur-[2px] ${saliendo ? 'opacity-0 transition-opacity duration-200' : 'motion-safe:animate-desvanecer'}`}
+        className={`absolute inset-0 bg-tinta/30 backdrop-blur-[3px] ${saliendo ? 'opacity-0 transition-opacity duration-200' : 'motion-safe:animate-desvanecer'}`}
         aria-hidden="true"
         onClick={cerrar}
       />
@@ -221,24 +162,24 @@ function CajonMenu({ onCerrar }: { onCerrar: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label="Menú"
-        className={`relative flex h-full w-72 max-w-[85vw] flex-col bg-superficie shadow-panel transition-transform duration-200 ${
+        className={`relative flex h-full w-72 max-w-[85vw] flex-col border-r border-borde bg-superficie text-tinta shadow-flotante transition-transform duration-200 ${
           saliendo ? '-translate-x-full' : 'motion-safe:animate-deslizar'
         }`}
       >
-        <div className="flex h-16 shrink-0 items-center justify-between px-5">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-borde px-5">
           <Logo />
           <button
             ref={botonCerrar}
             type="button"
             onClick={cerrar}
             aria-label="Cerrar menú"
-            className="flex size-10 items-center justify-center rounded-lg text-tinta-suave hover:bg-hundido hover:text-tinta"
+            className="flex size-10 items-center justify-center rounded-lg text-tinta-suave transition-colors hover:bg-hundido hover:text-tinta"
           >
             <Icono nombre="cerrar" />
           </button>
         </div>
         {/* Al elegir un módulo el menú se cierra sin animación: la página nueva ya está entrando. */}
-        <Navegacion onNavegar={onCerrar} />
+        <Navegacion escalonado onNavegar={onCerrar} />
       </div>
     </div>
   )

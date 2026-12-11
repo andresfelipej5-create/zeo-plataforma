@@ -176,7 +176,7 @@ def guardar_proyecto(
     - Proyecto sin cotización: si trae desglose, el valor neto = suma del desglose; si no, el valor escrito.
     - Proyecto que viene de una cotización: el valor y el desglose no se cambian aquí; se ajusta la cotización con
       una nueva versión (D-32).
-    - `agendar` ({desde, hasta, descripcion, hora_inicio, hora_fin}): agenda esos días en la misma transacción
+    - `agendar` ({desde, hasta, descripcion, lugar, hora_inicio, hora_fin}): agenda esos días en la misma transacción
       (crear un trabajo desde el calendario, T-33). Si el proyecto no tiene fechas, toma las del rango.
     """
     if proyecto is None:
@@ -278,6 +278,7 @@ def agendar_rango(
     descripcion: str = "",
     hora_inicio: datetime.time | None = None,
     hora_fin: datetime.time | None = None,
+    lugar: str = "",
 ) -> list[Programacion]:
     """Agenda un día por cada fecha entre `desde` y `hasta` (incluidas). Las fechas ya agendadas se saltan."""
     if hasta < desde:
@@ -291,6 +292,7 @@ def agendar_rango(
             proyecto=proyecto,
             fecha=desde + datetime.timedelta(days=n),
             descripcion=descripcion,
+            lugar=lugar,
             hora_inicio=hora_inicio,
             hora_fin=hora_fin,
             creado_por=usuario,

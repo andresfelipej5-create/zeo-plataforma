@@ -5,6 +5,252 @@ fecha, tarea (código del roadmap), qué se hizo, verificación ejecutada, pendi
 
 ---
 
+## 2026-12-11 — Facturación: detalle al lado, pago en un paso y estados de un vistazo (T-64)
+
+**Hecho** (sin cambiar API ni reglas de negocio)
+- Tocar una factura abre `DetalleFactura` (panel amplio): estado, total / cobrado / falta por cobrar con barrita,
+  cliente y trabajos con enlace, fechas, valores e impuestos, historial de pagos, CUFE y notas; anular desde ahí.
+- «Registrar pago» en cada fila y en el detalle: `PagoFactura` en el mismo panel, lleno con lo sugerido, la fecha de
+  hoy y la última cuenta usada; medio en botones grandes; validación con mensaje en cada campo y foco al primero; al
+  guardar, vuelve al detalle con el saldo nuevo y la confirmación; la lista se actualiza sola.
+- Estado en blanco y negro (pendiente, abonada, vencida, pagada, anulada) con el texto de vencimiento; filtros rápidos
+  por estado, periodo, cliente y búsqueda; en el celular las cifras van en una franja compacta.
+- Arreglo encontrado en las capturas: los paneles laterales quedaban encerrados en el área del contenido (animación
+  de entrada con relleno `both`). Ahora `backwards`; afecta a todos los paneles para bien.
+- En la revisión también se corrigió que la validación no detectaba un valor mayor que lo que falta (`aCentavos` no
+  lee negativos) y el pie fijo del pago en el celular.
+- Pruebas nuevas: `estadoFactura.test.ts` y `FacturacionPage.test.tsx` (estados, detalle, teclado, pago sugerido,
+  validación, filtro). Capturas en escritorio y celular sin errores de consola; usuario temporal desactivado otra vez.
+
+**Verificación**: `scripts\check.ps1` pasa (547 backend, 166 frontend).
+
+**Pendiente**: no hay commit porque el proyecto no tiene git.
+
+## 2026-12-11 — Menú lateral blanco y arreglo del logo (T-63)
+
+**Hecho** (plan aprobado por Andrés)
+- Logo: la Ë desaparecía al pasar el mouse porque tomaba `text-acento` (negro) sobre el menú negro. Ahora las letras
+  solo se mueven, nunca cambian de color; prueba que lo vigila.
+- Menú en blanco con borde suave (`app/Navegacion.tsx`, nuevo): activo en negro con texto blanco y un fondo que se
+  desliza entre módulos; mouse en gris claro; foco de teclado visible; oculto, los nombres se desvanecen y salen en
+  una etiqueta al lado; cajón del celular blanco con entrada escalonada. Sin cambios de rutas ni funciones.
+- Se quitaron los tokens `negativo*`. Ayudantes del calendario movidos a `features/calendario/trabajo.ts` (lint).
+- Capturas: logo con el mouse encima, mouse sobre un módulo, deslizamiento, menú oculto con etiqueta y cajón del
+  celular. Corregido en la revisión: el fondo del activo quedaba mal ubicado en el cajón del celular. Sin errores de
+  consola. Usuario temporal desactivado otra vez.
+
+**Verificación**: `scripts\check.ps1` pasa (547 backend, 156 frontend).
+
+**Pendiente**: no hay commit porque el proyecto no tiene git.
+
+## 2026-12-11 — Calendario con vistas, estados, lugar y festivos de Colombia (T-62)
+
+**Hecho** (aprobado por Andrés: campo Lugar, función propia para festivos)
+- Vistas Mes / Semana / Día con «Hoy» y flechas; la URL guarda `vista` y `fecha` (`?mes=` sigue sirviendo). En el
+  celular arranca en Día, con una tira de la semana; el mes se ve como lista.
+- Cada trabajo con el color de su **estado** (programado, en curso, realizado, cancelado tachado) y leyenda visible;
+  al pasar el mouse (o con el teclado) muestra cliente, lugar, hora y estado.
+- `lib/festivos.ts`: festivos de Colombia calculados por código para cualquier año (fijos, Ley Emiliani al lunes y los
+  que dependen de Pascua, algoritmo de Meeus). Se marcan con color propio y su nombre; agendar en uno **avisa** sin
+  impedir. Pruebas con las listas completas de 2025, 2026 y 2027.
+- Campo nuevo `Programacion.lugar` (migración 0004, solo agrega columna); la API del calendario envía el estado
+  del trabajo. Lugar en «Agendar un trabajo» y en el panel del día. Guía del calendario actualizada.
+- Capturas (mes, semana, día; escritorio y celular) sin errores de consola. Usuario temporal desactivado otra vez.
+
+**Verificación**: `scripts\check.ps1` pasa (547 backend, 154 frontend).
+
+**Pendiente**: no hay commit porque el proyecto no tiene git.
+
+## 2026-12-11 — Identidad visual «blanco y negro de galería» (T-61)
+
+**Hecho** (método de la skill frontend-design: plan, revisión contra el encargo, código, capturas)
+- Andrés eligió la dirección «blanco y negro» y la fuente Archivo. Tokens nuevos en `index.css` (acento negro,
+  neutros grises, menú `negativo`, token `jb`), enlaces subrayados, radios más rectos y sombras casi planas.
+- Archivo (OFL) en `src/assets/fuentes/` con su licencia; títulos angostos (87,5 %), saludo del inicio y cifras de
+  las tarjetas con `font-stretch-condensed`.
+- Menú lateral y cajón del celular en negro; nombres de grupo sin mayúsculas sostenidas; logo compacto invertido.
+- `Tarjeta`: plana, solo los estados llevan icono. Pasos de la cotización con número en negro. JB con su gris en
+  calendario e inicio. Se quitó la mancha decorativa del resumen del día (ahora borde negro a la izquierda).
+- Capturas en Edge sin ventana (inicio, nueva cotización, cartera, proyectos, calendario; escritorio y celular),
+  sin errores de consola. El usuario temporal quedó desactivado otra vez.
+
+**Verificación**: `scripts\check.ps1` pasa (546 backend, 139 frontend).
+
+## 2026-12-11 — Párrafos fijos a ⓘ en cotizaciones y cartera (UX_UI.md §7)
+
+**Hecho**
+- Editor de cotizaciones: se quitó «Mostrar/Ocultar las guías» (`lib/useAyudas.ts` borrado). La guía de cada paso va
+  en un ⓘ junto al título; las ayudas de los campos del ítem (concepto, descripción, cantidad, valor, días de trabajo
+  y de viaje) van en un ⓘ junto a la etiqueta; «Sumar las retenciones» también. «Tomado de la ficha del cliente» queda
+  como nota visible.
+- Fases de la cotización: las explicaciones de «Duplicar» y «Ajustar» pasaron a ⓘ.
+- Cartera: «Toque uno…» de los rankings y de las edades, y la explicación de los trabajos sin factura, pasaron a ⓘ.
+- Inicio: revisado; no tiene párrafos de explicación (solo datos, estados vacíos y atajos).
+- Revisión en el navegador (Edge sin ventana, 1440 px y 390 px, con un usuario local temporal autorizado por Andrés):
+  inicio, cotizaciones, nueva cotización, cartera (resumen, por cobrar, por pagar), rentabilidad, proyectos,
+  calendario, facturación, egresos y clientes; sin errores de consola. Corregido lo que se vio:
+  plurales («1 clientes», «1 factura pasaron la fecha», «1 sin costos registrados»); la etiqueta «Periodo (fecha de
+  la factura o del costo)» descuadraba los filtros de Cartera (ahora «Periodo» con ⓘ); «Todos (menos cancelados)» se
+  cortaba en Rentabilidad (ahora «Sin cancelados»); «Toque uno…» de Rentabilidad y «Si lo presta un proveedor…» del
+  ítem pasaron a ⓘ; las tarjetas neutras usaban el icono ⓘ sin ser ayuda (ahora monedas).
+
+**Verificación**: `scripts\check.ps1` pasa (546 backend, 139 frontend).
+
+**Para revisar con Andrés**: en una cotización nueva, con «¿Quién lo presta?» en «Todavía no sé», los totales dicen
+«1 ítem de proveedor no tiene costo». En el celular, los filtros de Cartera ocupan casi toda la primera pantalla y la
+pestaña «Pagos hechos y recibidos» queda cortada (se desplaza de lado).
+
+## 2026-12-11 — Pantallas de E8-0 (T-60)
+
+**Hecho** (la API ya existía desde E8-0; faltaban las pantallas)
+- Pago de un cliente: «¿Cómo pagó?» (transferencia, efectivo o canje; la cuenta solo con transferencia) y «Cobrar un
+  trabajo sin factura» con los trabajos del cliente que no tienen documento. Nuevo endpoint
+  `/cuentas-por-cobrar/trabajos-sin-documento/`. El historial de pagos muestra el medio y los cobros sin factura.
+- Costo: «¿Qué empresa lo paga?» (por defecto la del trabajo).
+- Pago a proveedor: «Le retuve algo» (fuente e ICA); el dinero se ajusta solo. El detalle del pago muestra lo retenido.
+- Cartera › Por pagar: aviso de costos «por confirmar» con su total aparte, insignia y «Revisarlos»; en el costo,
+  «Sí: registrar el pago» o «No: se le sigue debiendo» (`/costos/{id}/confirmar-deuda/`). Pagarlo completo resuelve
+  la marca solo.
+- Anular una factura: «¿Otra factura la reemplaza?».
+- Cuenta de cobro con número repetido: pregunta antes de registrarla.
+- Guía de Cartera con las preguntas nuevas.
+
+**Verificación**: `scripts\check.ps1` pasa (546 backend, 139 frontend).
+
+**Pendientes**: P-89 (cálculo automático de la retención a proveedores), P-74 (alcance de los canjes), P-72 (reemplazos
+reales de ZEO116/155).
+
+---
+## 2026-12-11 — Rentabilidad (E7-1, T-59)
+
+**Hecho**
+- Nuevo menú «Rentabilidad» (`/rentabilidad`): cuánto deja cada trabajo (valor antes de IVA − costos de proveedores) y
+  la suma por mes, cliente y empresa. Por defecto el año actual; filtros de año, mes, estado y búsqueda en una fila.
+- Pantalla: una frase («En 2026, los 12 trabajos dejaron…»), tarjetas (vendido, costos, ganancia y %, trabajos con
+  pérdida), vendido y costos por mes, ganancia por cliente (tocar uno filtra), en qué se van los costos (por
+  concepto), por empresa, y la tabla de trabajos (ordenable; tocar abre la ficha). Pérdidas en rojo con icono.
+- Ficha del trabajo: tarjeta «Cuánto deja» con vendido, costos, ganancia y costos por concepto.
+- Guía del módulo en «Guía». Guardar un costo o un pago refresca la rentabilidad.
+- Backend: `apps/reportes/rentabilidad.py` y dos endpoints de solo lectura; 7 pruebas (margen con y sin costos,
+  costos anulados, cancelados, agregados que suman, filtros, orden, permisos).
+
+**Verificación**: `scripts\check.ps1` pasa (542 backend, 133 frontend).
+
+**Pendientes**: 🔶 P-90 (si el IVA de las compras es descontable, cambia solo `costo_que_cuenta`). E7-2 (IVA) y
+E7-3 (tablero).
+
+---
+## 2026-12-11 — Egresos en Cartera (E10-4, T-58)
+
+**Hecho**
+- «Por pagar» muestra también las facturas de proveedores de Egresos («Gasto de la empresa · categoría»), y suman en
+  lo que se debe, lo vencido, las edades, el ranking, la proyección a 30 días y las alertas. Tocar una abre su
+  historial de pagos (con retenciones) y «Pagar» abre «Registrar el pago» (un egreso), sin salir de Cartera.
+- El resumen: «Salió» = pagos a proveedores de trabajos + egresos; la tabla del gráfico los separa. La explicación del
+  gráfico pasó a un ⓘ.
+- Guardar un egreso o una factura refresca Cartera.
+
+**Verificación**: `scripts\check.ps1` pasa (535 backend, 130 frontend).
+
+**Pendientes**: los gastos fijos planeados y no pagados del mes podrían sumar en la proyección «debería salir».
+
+---
+
+## 2026-12-09 — Ayuda contextual y pantallas más limpias (T-57, pedido de Andrés)
+
+**Análisis**: lo que más cargaba las pantallas eran (1) la frase de ayuda fija bajo 36 campos, (2) la descripción
+larga bajo el título de 14 páginas, (3) instrucciones fijas en los paneles (los «3 pasos» de cargar facturas, notas
+bajo secciones) y (4) un error de diseño: en la ficha del proyecto, «Agendar días» ponía 4 controles en una fila
+dentro de una columna angosta y el botón se salía de la tarjeta.
+
+**Hecho**
+- `components/Ayuda.tsx`: ⓘ discreto con globo (mouse, toque y teclado; Escape, ✕ o tocar afuera; no se sale de la
+  pantalla; animación corta). `Campo`: `ayuda` va al ⓘ (sigue para lectores de pantalla) y `nota` queda visible.
+  `EncabezadoPagina`: la descripción va a un ⓘ junto al título. Así cambian todas las pantallas a la vez.
+- Botón «Guía» en la barra superior: guía de cada módulo (pasos y «bueno saber» desplegable) en `app/guias.ts`.
+- «Agendar días» rehecho (fechas lado a lado, el resto debajo; la explicación en un ⓘ). Ficha del proyecto, paneles
+  de cargar facturas (Facturación y Egresos) y horas del calendario más limpios; «(opcional)» en la etiqueta.
+- Reglas en `docs/UX_UI.md` §7 (T-57).
+
+**Verificación**: `scripts\check.ps1` pasa (531 backend, 129 frontend).
+
+**Pendientes**: revisar en el navegador módulo por módulo los párrafos fijos que quedan dentro de las pantallas
+(cotizaciones, cartera, inicio) y pasarlos al ⓘ o a la guía.
+
+---
+
+## 2026-12-09 — Facturas de proveedores por XML en Egresos (T-56, pedido de Andrés)
+
+**Hecho**
+- Egresos tiene un solo botón, «Registrar egresos»: se sueltan uno o varios XML/.zip de la DIAN de facturas de
+  proveedores, o «Registrarlo a mano» (el formulario de siempre). El lector de la DIAN pasó a `apps/core/dian.py`.
+- Cada factura es un **gasto de la empresa** (queda en la pestaña nueva «Facturas por pagar», con antes de IVA, IVA y
+  total aparte) o el **costo de un trabajo** (Cartera › Por pagar). El proveedor se crea solo; se propone la categoría
+  de la última vez con ese proveedor. Opción elegida por Andrés: «por pagar y luego pagado».
+- Pagar: tocar la factura abre «Registrar el pago» con lo que falta; la retención ajusta sola el valor que sale y
+  baja el saldo sin ser dinero que salió. No se paga más del saldo; con pagos no se anula.
+- Backend: `FacturaEgreso`, `Egreso.factura` y `Egreso.retencion` (migración `egresos 0004`, solo agrega),
+  `compras.py`, `/facturas-egreso/` con `leer-dian/`, `registrar-dian/` y `anular/`. Roles reconfigurados
+  (`configurar_roles`) y diccionario regenerado.
+
+**Verificación**: `scripts\check.ps1` pasa (531 backend, 124 frontend).
+
+**Pendientes**: P-89 (retención automática a proveedores), P-90 (IVA descontable de compras y rentabilidad); sumar
+las facturas por pagar en Cartera (E10-4). Falta revisarlo en el navegador.
+
+---
+
+## 2026-12-09 — Cliente y trabajo se crean solos al registrar la factura (D-41, resuelve P-87)
+
+**Hecho**
+- Una factura cuyo cliente no está en la plataforma queda **lista**: al tocar «Registrar» el servidor crea el cliente
+  (datos del XML) y un trabajo con el valor de la factura, y la registra; todo junto o nada. Cliente existente sin
+  trabajos: se crea solo el trabajo. En la lista de trabajos está «Un trabajo nuevo». Sin formularios intermedios.
+- El lector de la DIAN extrae correo y teléfono de facturación (`cac:Contact`).
+- El pie del panel dice por qué «Registrar» está apagado.
+- Arreglo de entorno: el servidor de Django local corría sin recarga y no tenía las rutas nuevas (405).
+
+**Verificación**: `scripts\check.ps1` pasa (517 backend, 121 frontend).
+
+---
+
+## 2026-12-09 — «Registrar facturas»: un solo botón para una o varias (T-55, pedido de Andrés)
+
+**Hecho**
+- Facturación tiene un solo botón, «Registrar facturas»: zona para arrastrar o elegir **uno o varios archivos**
+  (.xml, .zip de la DIAN o .zip con muchas), con los tres pasos explicados; «Escribirla a mano» para JB o sin archivo.
+- La revisión dice en una frase qué encontró; con una sola factura se ve completa (sin pestañas). Cada factura lista
+  o por elegir tiene «Ajustar en el formulario» (abre `PanelDocumento` lleno; al registrarla vuelve a la lista).
+- Backend: `dian.leer_varios` y las acciones del lote aceptan el campo `archivo` repetido; un archivo que no sirve
+  no tumba los demás; una factura repetida entre archivos se bloquea.
+- `CargaMasivaDian` se reemplazó por `RegistrarFacturas`.
+
+**Verificación**: `scripts\check.ps1` pasa (510 backend, 119 frontend). Falta verlo en el navegador.
+
+---
+
+## 2026-12-09 — Factura de la DIAN: carga masiva, tolerancias y revisiones automáticas (T-55, D-40)
+
+**Hecho**
+- Investigación del anexo técnico 1.9 y referencia en `docs/DIAN_FACTURA_XML.md` (sin datos reales); P-83..P-88.
+- **D-40** (Andrés aceptó P-83): IVA ±5 y total ±2; se guarda el IVA de la DIAN (`valores_dian`).
+- `dian.py`: .xml suelto (`leer_archivo`), ambiente, tipo de factura, forma y medio de pago, cargos, anticipos,
+  tarifas de IVA, otros impuestos, resolución de numeración, CUFEs del contenedor, observaciones de la DIAN;
+  rechaza notas crédito/débito y la respuesta sola; `leer_lote` para .zip con muchas facturas (y .zip anidados).
+- `services.py`: nuevos bloqueos (ambiente de pruebas, CUFE incoherente, otros impuestos, varias tarifas) y avisos
+  (DV, formato del CUFE, tipo de factura, descuentos/cargos/anticipos, resolución); `revisar_lote_dian` y
+  `registrar_lote_dian` (cada factura en su punto de guardado; repetidas en el .zip se bloquean).
+- API `leer-dian-lote/` y `registrar-dian-lote/`. Frontend: `CargaMasivaDian` («Cargar varias facturas» en
+  Facturación), `DetalleDian`/`MensajesDian` compartidos, `CargaDian` acepta .zip o .xml.
+
+**Verificación**: `scripts\check.ps1` pasa (506 backend, 117 frontend). El lector se probó en memoria con el
+ejemplo real de Andrés, sin copiar sus datos.
+
+**Pendientes**: P-84..P-88 (resolución en la plataforma, orden de compra, retenciones, cliente nuevo, guardar
+archivos y notas crédito/débito). El ETL (`_contra_dian`) sigue exigiendo igualdad al centavo. Revisar la pantalla
+en el navegador.
+
+---
 ## 2026-12-09 — Rediseño visual y de experiencia de la plataforma (T-54, pedido de Andrés)
 
 **Hecho** (solo frontend: sin cambios de lógica, rutas, API ni base)

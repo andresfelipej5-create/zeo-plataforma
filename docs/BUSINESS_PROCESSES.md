@@ -116,7 +116,22 @@ sistema lee el XML y llena número, fecha, valor antes de IVA, días para pagar 
 retenciones informadas, detalle y si la DIAN la validó, y elige el trabajo del cliente al que le falta por facturar
 justo ese valor (si hay varios, ella elige). Si algo no cuadra (la DIAN no la validó, el cliente no tiene ese NIT en
 la plataforma, ya estaba registrada, o el IVA o el total no coinciden con el cálculo) lo dice y no deja registrar.
-El archivo no se guarda: solo se toman sus datos.
+El archivo no se guarda: solo se toman sus datos. También acepta el .xml suelto. Diferencias pequeñas de redondeo
+de la DIAN (IVA hasta ±5 pesos, total hasta ±2) se aceptan y se guarda el IVA de la factura (D-40). Bloquea también
+una factura del ambiente de pruebas, un CUFE que no coincide con el de la respuesta de la DIAN, y facturas con otros
+impuestos (INC, ICA) o con varias tarifas de IVA; avisa (sin bloquear) el dígito de verificación, la resolución de
+numeración por vencer o con pocos números, descuentos o anticipos, y las observaciones de la DIAN.
+
+**Una o varias facturas, un solo botón (T-55).** En «Facturación» toca «Registrar facturas» y arrastra (o elige)
+uno o varios archivos: el .zip que llega de la DIAN, el .xml, o un .zip con muchas; no hace falta comprimirlos (los
+PDF se ignoran). Si una factura necesita más (repartirla en varios trabajos, cambiar el plazo) toca «Ajustar en el
+formulario». Para una cuenta de cobro de JB, o sin archivo, toca «Escribirla a mano». Si el cliente de la factura no está en la
+plataforma, la factura igual queda lista: al tocar «Registrar» se crean solos el cliente (con los datos de la factura)
+y un trabajo con su valor (D-41). El sistema lee cada una por separado, la revisa igual que
+arriba y la deja *lista* (con el trabajo elegido solo, si uno coincide justo con lo que le falta por facturar),
+*elegir trabajo*, *ya registrada*, *no se puede registrar* o *no se pudo leer*. Ella revisa, elige el trabajo de
+las que faltan y toca «Registrar N facturas». Las que fallen no impiden registrar las demás; al final ve cuáles
+quedaron registradas y por qué no las otras.
 
 **Construido (etapa 5, T-41).** En `/facturacion` («Registrar una factura») o en la ficha del proyecto: se escribe
 el número (basta `124`: el sistema lo vuelve `ZEO124`; en JB `5` → `CC005`), la fecha de emisión y el valor antes de
@@ -182,6 +197,10 @@ pago financia el proyecto, el IVA se recibe al final. Se elige al registrar el p
 
 **Futuro.** Por proyecto: ingreso (valor neto) − costos de proveedores = margen y % de margen.
 Agregado por cliente, mes y empresa. No incluye gastos fijos (eso sería utilidad de la empresa; etapa posterior).
+**Construido (E7-1, T-59).** Ganancia = valor del trabajo antes de IVA − costos vigentes de proveedores de ese trabajo.
+El mes es el del trabajo; los cancelados no cuentan; los no realizados se marcan (pueden llegar más costos). El
+equipo propio no genera costo (D-07). El % de un grupo se calcula sobre sus sumas. Pantalla `/rentabilidad` y
+tarjeta «Cuánto deja» en la ficha del trabajo.
 
 ## P9. Gastos fijos y otros egresos (primera versión, D-21)
 
@@ -201,7 +220,15 @@ categoría. Reglas:
   mes se puede ajustar sin cambiar los demás. Al registrar un egreso se elige qué gasto fijo paga (o desde la fila,
   «Registrar pago», que propone lo que falta). La pantalla dice cuánto se planeó, cuánto se pagó, cuánto falta y qué
   está atrasado (pasó su día de pago).
-- Pendiente: préstamos, aportes y traslados (E10-3) y sumar los egresos al flujo de Cartera (E10-4). Retiros
+- **Facturas de proveedores (T-56).** «Registrar egresos» recibe uno o varios XML/.zip de la DIAN que le llegan a ZËO
+  o JB (o se registra a mano lo que no tiene factura). El sistema lee cada factura, crea el proveedor si no está y
+  propone la categoría de la última vez. Cada factura es un **gasto de la empresa** (queda en «Facturas por pagar»,
+  con antes de IVA, IVA y total aparte) o el **costo de un trabajo** (queda en Cartera › Por pagar, como siempre). Una
+  factura por pagar se paga tocándola: «Registrar el pago» propone lo que falta; si se le retuvo algo al proveedor se
+  escribe la retención y el valor que sale se ajusta solo. La retención baja lo que se debe pero no es dinero que
+  salió. No se paga más de lo que falta; una factura con pagos no se anula. La retención no se calcula sola (P-89).
+- **En Cartera (E10-4, T-58).** «Por pagar» muestra también las facturas de proveedores de Egresos (marcadas «Gasto de la empresa»); se pagan desde ahí. En el resumen, «Salió» suma los pagos a proveedores de los trabajos y los egresos; la tabla los separa.
+- Pendiente: préstamos, aportes y traslados (E10-3). Retiros
   personales del socio: categoría creada, por confirmar (P-48).
 
 ## Reglas de negocio confirmadas
@@ -214,7 +241,7 @@ categoría. Reglas:
 | RN-04 | Retención en la fuente 4 % por servicios; ReteICA 0,966 % (lo que los clientes le retienen a ZËO; desde 2025, D-38). A los proveedores: 4 % declarante / 6 % no declarante (D-39) | Cotización, reunión 5:44, D-38, D-39 |
 | RN-05 | Valor recibido = lo que entra al banco, ya con retenciones descontadas | Reunión 7:00 |
 | RN-06 | La fecha que manda para impuestos y vencimientos es la de emisión de la factura | Reunión 25:59 |
-| RN-06b | En lo histórico manda la factura electrónica de la DIAN: si no coincide con el cálculo de la plataforma, no se carga hasta revisarla | D-38 |
+| RN-06b | En lo histórico manda la factura electrónica de la DIAN: si no coincide con el cálculo de la plataforma, no se carga hasta revisarla. Al registrar desde la plataforma se aceptan las tolerancias de la DIAN (IVA ±5, total ±2) y se guarda el IVA de la factura | D-38, D-40 |
 | RN-07 | Días de crédito de proveedores: campo manual por ahora | Reunión 53:04 |
 | RN-08 | El equipo propio no genera costo en el proyecto | Reunión 14:04 |
 | RN-09 | Un trabajo pagado sale de la cartera, pero el historial se conserva | Reunión 23:04–23:17 |

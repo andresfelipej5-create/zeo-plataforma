@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Ayuda } from '../../components/Ayuda'
 import { Boton } from '../../components/Boton'
 import { EntradaDinero } from '../../components/CampoDinero'
 import { claseEntrada } from '../../components/estilos'
@@ -18,21 +19,18 @@ interface Props {
   /** Errores aplanados: 'items.0.proveedor' → mensaje. */
   errores: Record<string, string>
   soloLectura?: boolean
-  /** Muestra las guías cortas debajo de cada campo. */
-  ayudas?: boolean
 }
 
-function Etiqueta({ children, htmlFor }: { children: string; htmlFor: string }) {
+/** Etiqueta del campo con su ⓘ opcional al lado (UX_UI.md §7). */
+function Etiqueta({ children, htmlFor, ayuda }: { children: string; htmlFor: string; ayuda?: ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="mb-1 block text-sm font-medium text-tinta">
-      {children}
-    </label>
+    <div className="mb-1 flex min-h-6 items-center gap-1">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-tinta">
+        {children}
+      </label>
+      {ayuda && <Ayuda sobre={children}>{ayuda}</Ayuda>}
+    </div>
   )
-}
-
-function Ayuda({ children, visible }: { children: ReactNode; visible: boolean }) {
-  if (!visible) return null
-  return <p className="mt-1 text-xs text-tinta-suave">{children}</p>
 }
 
 /** Al hacer clic en un número, se selecciona todo: lo que se escriba reemplaza el valor (no se pega al "1"). */
@@ -73,7 +71,6 @@ export function ItemsCotizacion({
   totales = [],
   errores,
   soloLectura = false,
-  ayudas = true,
 }: Props) {
   const { data: categorias = [] } = useCategorias()
   const { data: proveedores } = useProveedores({ activo: 'true' })
@@ -151,7 +148,9 @@ export function ItemsCotizacion({
                 {/* ¿Qué es? */}
                 <div className="grid gap-4 sm:grid-cols-[14rem_1fr]">
                   <div>
-                    <Etiqueta htmlFor={id('categoria')}>Concepto</Etiqueta>
+                    <Etiqueta htmlFor={id('categoria')} ayuda="Qué es: asistencia, equipos, transporte…">
+                      Concepto
+                    </Etiqueta>
                     <select
                       id={id('categoria')}
                       className={claseEntrada(err('categoria'))}
@@ -170,10 +169,11 @@ export function ItemsCotizacion({
                         </option>
                       ))}
                     </select>
-                    <Ayuda visible={ayudas}>Asistencia, equipos, transporte…</Ayuda>
                   </div>
                   <div>
-                    <Etiqueta htmlFor={id('descripcion')}>Descripción</Etiqueta>
+                    <Etiqueta htmlFor={id('descripcion')} ayuda="Así lo verá el cliente en la cotización.">
+                      Descripción
+                    </Etiqueta>
                     <input
                       id={id('descripcion')}
                       className={claseEntrada(err('descripcion'))}
@@ -182,7 +182,6 @@ export function ItemsCotizacion({
                       placeholder="p. ej. Asistente de fotografía"
                       onChange={(e) => cambiar(i, { descripcion: e.target.value })}
                     />
-                    <Ayuda visible={ayudas}>Así lo verá el cliente en la cotización.</Ayuda>
                   </div>
                   <div className="sm:col-span-2">
                     <Etiqueta htmlFor={id('notas')}>Detalle o accesorios (opcional)</Etiqueta>
@@ -200,7 +199,9 @@ export function ItemsCotizacion({
                 {/* ¿Cuánto se cobra? cantidad × valor */}
                 <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
                   <div>
-                    <Etiqueta htmlFor={id('cantidad')}>Cantidad</Etiqueta>
+                    <Etiqueta htmlFor={id('cantidad')} ayuda="¿Cuántos? (personas, equipos…)">
+                      Cantidad
+                    </Etiqueta>
                     <input
                       id={id('cantidad')}
                       inputMode="decimal"
@@ -209,19 +210,20 @@ export function ItemsCotizacion({
                       onFocus={seleccionarTodo}
                       onChange={(e) => cambiar(i, { cantidad: limpiarNumero(e.target.value) })}
                     />
-                    <Ayuda visible={ayudas}>¿Cuántos? (personas, equipos…)</Ayuda>
                   </div>
                   <div>
-                    <Etiqueta htmlFor={id('valor_unitario')}>Valor por unidad</Etiqueta>
+                    <Etiqueta
+                      htmlFor={id('valor_unitario')}
+                      ayuda="En pesos colombianos. Escriba solo el número: los puntos se ponen solos."
+                    >
+                      Valor por unidad
+                    </Etiqueta>
                     <EntradaDinero
                       id={id('valor_unitario')}
                       valor={fila.valor_unitario}
                       error={err('valor_unitario')}
                       onCambio={(v) => cambiar(i, { valor_unitario: v })}
                     />
-                    <Ayuda visible={ayudas}>
-                      En pesos colombianos. Escriba solo el número: los puntos se ponen solos.
-                    </Ayuda>
                   </div>
                 </div>
 
@@ -231,12 +233,14 @@ export function ItemsCotizacion({
                 <div className="grid grid-cols-2 gap-4 sm:max-w-md">
                   {(
                     [
-                      ['dias', 'Días de trabajo'],
-                      ['dias_viaje', 'Días de viaje'],
+                      ['dias', 'Días de trabajo', 'Solo le informan al cliente cuánto dura el trabajo: no cambian el valor.'],
+                      ['dias_viaje', 'Días de viaje', 'Cada día de viaje suma el 50 % del valor del ítem.'],
                     ] as const
-                  ).map(([campo, texto]) => (
+                  ).map(([campo, texto, ayuda]) => (
                     <div key={campo}>
-                      <Etiqueta htmlFor={id(campo)}>{texto}</Etiqueta>
+                      <Etiqueta htmlFor={id(campo)} ayuda={ayuda}>
+                        {texto}
+                      </Etiqueta>
                       <input
                         id={id(campo)}
                         inputMode="decimal"
@@ -247,10 +251,6 @@ export function ItemsCotizacion({
                       />
                     </div>
                   ))}
-                  <p className="col-span-2 -mt-2 text-xs text-tinta-suave">
-                    Los días de trabajo solo informan cuánto dura el trabajo. <strong>Cada día de viaje suma el 50 %</strong>{' '}
-                    del valor del ítem.
-                  </p>
                 </div>
 
                 {/* Uso interno: quién lo presta y cuánto cuesta (no sale en el documento del cliente). */}
@@ -260,7 +260,12 @@ export function ItemsCotizacion({
                   </p>
                   <div className="grid gap-4 md:grid-cols-[16rem_1fr_12rem]">
                     <div>
-                      <Etiqueta htmlFor={id('fuente')}>¿Quién lo presta?</Etiqueta>
+                      <Etiqueta
+                        htmlFor={id('fuente')}
+                        ayuda="Si lo presta un proveedor, elíjalo y ponga lo que cobra: así se calcula la ganancia."
+                      >
+                        ¿Quién lo presta?
+                      </Etiqueta>
                       <select
                         id={id('fuente')}
                         className={claseEntrada(err('fuente'))}
@@ -328,11 +333,11 @@ export function ItemsCotizacion({
                         </div>
                       </>
                     ) : (
-                      <p className="self-center text-sm text-tinta-suave md:col-span-2">
-                        {fila.fuente === 'PROPIO'
-                          ? 'Es de ZËO: no hay que pagarle a nadie.'
-                          : 'Si lo presta un proveedor, elíjalo para calcular la ganancia.'}
-                      </p>
+                      fila.fuente === 'PROPIO' && (
+                        <p className="self-center text-sm text-tinta-suave md:col-span-2">
+                          Es de ZËO: no hay que pagarle a nadie.
+                        </p>
+                      )
                     )}
                   </div>
                 </div>

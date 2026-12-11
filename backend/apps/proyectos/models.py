@@ -80,6 +80,7 @@ class Programacion(ModeloBase):
     hora_inicio = models.TimeField(null=True, blank=True)
     hora_fin = models.TimeField(null=True, blank=True)
     descripcion = models.CharField(max_length=200, blank=True, help_text="Asistencia, equipo, transporte...")
+    lugar = models.CharField(max_length=150, blank=True, default="", help_text="Dónde es: estudio, dirección, ciudad.")
     notas = models.TextField(blank=True)
     activo = models.BooleanField(default=True, help_text="False = se quitó del calendario (no se borra).")
 

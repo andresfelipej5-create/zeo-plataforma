@@ -11,8 +11,8 @@ interface Props {
   children: ReactNode
   /** Botones fijos abajo (siempre visibles aunque el contenido sea largo). */
   pie?: ReactNode
-  /** Ancho en escritorio. */
-  ancho?: 'normal' | 'amplio'
+  /** Ancho en escritorio: normal (512 px), amplio (672 px) o extra (768 px: detalles con mucha información). */
+  ancho?: 'normal' | 'amplio' | 'extra'
 }
 
 /**
@@ -39,7 +39,7 @@ export function PanelLateral({ abierto, titulo, subtitulo, onCerrar, children, p
         aria-modal="true"
         aria-labelledby={idTitulo}
         className={`relative flex h-full w-full flex-col bg-superficie shadow-panel sm:rounded-l-2xl ${
-          ancho === 'amplio' ? 'max-w-2xl' : 'max-w-lg'
+          ancho === 'extra' ? 'max-w-3xl' : ancho === 'amplio' ? 'max-w-2xl' : 'max-w-lg'
         } ${saliendo ? 'motion-safe:animate-salir-derecha' : 'motion-safe:animate-entrar-derecha'}`}
       >
         <div className="flex items-start justify-between gap-3 border-b border-borde px-6 py-5">

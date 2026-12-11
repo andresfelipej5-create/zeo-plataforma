@@ -97,6 +97,8 @@ export function cuerpoCosto(d: DatosCosto) {
     fecha: d.fecha || null,
     numero_documento: d.numero_documento,
     notas: d.notas,
+    // La empresa que paga (B-5): solo si se eligió; si no, el servidor usa la del trabajo.
+    ...(d.empresa ? { empresa: d.empresa } : {}),
   }
 }
 

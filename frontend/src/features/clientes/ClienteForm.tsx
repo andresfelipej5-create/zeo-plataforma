@@ -83,7 +83,7 @@ export function ClienteForm({ inicial, onGuardar, soloLectura = false, textoBoto
           <CampoTexto
             etiqueta="DV"
             inputMode="numeric"
-            ayuda={datos.tipo_documento === 'NIT' ? 'Se calcula solo' : undefined}
+            nota={datos.tipo_documento === 'NIT' ? 'Se calcula solo' : undefined}
             value={datos.digito_verificacion}
             onChange={(ev) => cambiar('digito_verificacion', ev.target.value)}
             error={e.digito_verificacion}

@@ -146,20 +146,25 @@ un proyecto sale de `DocumentoCobroProyecto` (reparto), nunca del subtotal del d
 el centro de control: app `reportes` (sin tablas, solo lee costos/facturación/recaudos), `/cartera` con Resumen, Por
 cobrar, Por pagar e historial; «Costos y pagos» quedó dentro (`/costos` redirige). Reglas de vencimiento comunes en
 `apps/core/vencimientos.py` (D-19). Gráficos propios en `frontend/src/components/graficos/`.
-E5-3 ✅ (T-53): «Cargar el .zip de la DIAN» lee el XML (`apps/facturacion/dian.py`) y llena el registro de la
-factura; lo que no cuadra bloquea. El PDF/XML no se guardan (pendiente decisión de Andrés).
+E5-3 ✅ (T-53): «Cargar el .zip de la DIAN» lee el XML (`apps/core/dian.py`, compartido con egresos) y llena el registro de la
+factura; lo que no cuadra bloquea. T-55: también .xml suelto, tolerancias de la DIAN (D-40: IVA ±5, total ±2) y un solo botón «Registrar facturas» para uno o varios archivos (`RegistrarFacturas.tsx`); si falta el cliente o el trabajo, se crean solos al registrar (D-41). El PDF/XML no se guardan (P-88).
 **Rediseño visual** (T-54, `docs/UI_AUDITORIA.md`): tokens nuevos, iconos Lucide solo vía `Icono.tsx`, botón
-principal índigo, notificaciones con `notificar()`, `Pestanas`, esqueletos y menú agrupado con cajón en el celular.
-Patrones y componentes en `docs/UX_UI.md` §3–§6. Falta revisarlo en el navegador.
-(`check.ps1` pasa: 478 backend, 115 frontend).
+principal, notificaciones con `notificar()`, `Pestanas`, esqueletos y menú agrupado con cajón en el celular.
+Identidad «blanco y negro» con fuente Archivo (T-61); menú lateral blanco con el activo en negro (T-63,
+`app/Navegacion.tsx`). Patrones y componentes en `docs/UX_UI.md` §3–§6.
+**Calendario** (T-62): Mes/Semana/Día, color por estado, `Programacion.lugar`, festivos de Colombia por código en
+`frontend/src/lib/festivos.ts` (solo avisan). **Facturación** (T-64): detalle en panel amplio y pago de una factura en el mismo panel (`DetalleFactura`, `PagoFactura`), estado en blanco y negro (`estadoFactura.ts`). (`check.ps1` pasa: 547 backend, 166 frontend). **Ayuda contextual** (T-57, `docs/UX_UI.md` §7): explicaciones en un ⓘ (`components/Ayuda.tsx`, `ayuda` de los campos, `descripcion` del encabezado) o en la «Guía» del módulo (`app/guias.ts`); solo `nota` y los avisos quedan visibles. Todo módulo nuevo agrega su guía.
 **Etapa 10** (egresos, D-21): E10-1 ✅ app `egresos` (`CategoriaEgreso`, `Egreso`, `/egresos`, T-51; depende de core,
 catalogos y terceros, no de costos: los pagos de costos de trabajos siguen en costos). E10-2 ✅ gastos fijos
-(`GastoFijo`, `GastoFijoMes`, `Egreso.gasto_fijo`; lo pagado se calcula, T-52). Faltan E10-3 (tesorería) y E10-4
-(egresos en Cartera). 🔶 P-48 solo afecta la categoría «Retiros personales».
+(`GastoFijo`, `GastoFijoMes`, `Egreso.gasto_fijo`; lo pagado se calcula, T-52). T-56 ✅: «Registrar egresos» carga
+XML de proveedores (o a mano): `FacturaEgreso` por pagar o costo de un trabajo (`apps/egresos/compras.py`, única
+parte de egresos que importa de costos/proyectos), proveedor creado solo, pago con `Egreso.factura` y `retencion`
+(🔶 P-89, P-90). E10-4 ✅ (T-58): Cartera › Por pagar suma las facturas de Egresos (`origen`) y «Salió» suma los egresos. Falta E10-3 (tesorería). 🔶 P-48 solo afecta la categoría «Retiros personales».
+**Rentabilidad** E7-1 ✅ (T-59): `apps/reportes/rentabilidad.py` (ganancia = `valor_neto` − costos vigentes; sin cancelados; mes del trabajo; 🔶 P-90 en `costo_que_cuenta`), `/rentabilidad` y tarjeta «Cuánto deja» en la ficha del trabajo.
 **ETL de migración** (diseño en `docs/etl/`, aprobado D-36/D-37): etapa 2 = E8-0 ✅ (brechas B-1…B-9: marca
 "por revisar" genérica `core.MarcaRevision` + `apps/core/revision.py`, cobro sin documento y medio del recaudo,
 retenciones a proveedores, empresa que paga, unicidad solo de facturas, `reemplazado_por`, por pagar "por
-confirmar"; reglas T-48, T-49). Sus pantallas están pendientes. Etapa 3 del ETL ✅: app `migracion` (capas cruda →
+confirmar"; reglas T-48, T-49). Sus pantallas ✅ (T-60): medio del pago y cobro de trabajos sin factura, empresa que paga, retenciones al pagar, «por confirmar» en Cartera (`/costos/{id}/confirmar-deuda/`), reemplazo al anular y número repetido. Etapa 3 del ETL ✅: app `migracion` (capas cruda →
 staging → operativa, comandos `etl_*`, ensayo por defecto, carga definitiva con compuertas y `pg_dump`, reversión;
 T-50). `migracion` depende de todas las apps y **ninguna depende de ella**. Sus pruebas usan solo libros Excel
 sintéticos (`apps/migracion/tests/libros.py`); nunca los Excel reales. Lo que falta del diseño:

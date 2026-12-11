@@ -47,8 +47,8 @@ export function PanelDetalleRecaudo({ recaudo: r, onCerrar, onListo }: Props) {
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
           <dt className="text-tinta-suave">Empresa</dt>
           <dd>{r.empresa_codigo === 'ZEO' ? 'ZËO' : 'JB'}</dd>
-          <dt className="text-tinta-suave">Cuenta</dt>
-          <dd>{r.cuenta_nombre}</dd>
+          <dt className="text-tinta-suave">Cómo pagó</dt>
+          <dd>{r.cuenta_nombre ? `Banco · ${r.cuenta_nombre}` : r.medio_nombre}</dd>
           <dt className="text-tinta-suave">Referencia</dt>
           <dd>{r.referencia || '—'}</dd>
         </dl>
@@ -60,7 +60,7 @@ export function PanelDetalleRecaudo({ recaudo: r, onCerrar, onListo }: Props) {
               return (
                 <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
                   <span>
-                    <strong>{a.documento_numero}</strong>
+                    <strong>{a.documento_numero || 'Sin factura'}</strong>
                     <span className="block text-sm text-tinta-suave">{a.proyecto_referencia}</span>
                   </span>
                   <span className="text-right tabular-nums">

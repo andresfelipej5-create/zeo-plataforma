@@ -31,6 +31,9 @@ class ProgramacionSerializer(serializers.ModelSerializer):
     proyecto_referencia = serializers.CharField(source="proyecto.referencia", read_only=True)
     proyecto_descripcion = serializers.CharField(source="proyecto.descripcion", read_only=True)
     empresa_codigo = serializers.CharField(source="proyecto.empresa.codigo", read_only=True)
+    # Para pintar cada trabajo con el color de su estado en el calendario (T-62).
+    proyecto_estado = serializers.CharField(source="proyecto.estado", read_only=True)
+    proyecto_estado_nombre = serializers.CharField(source="proyecto.get_estado_display", read_only=True)
 
     class Meta:
         model = Programacion
@@ -40,11 +43,14 @@ class ProgramacionSerializer(serializers.ModelSerializer):
             "proyecto_cliente",
             "proyecto_referencia",
             "proyecto_descripcion",
+            "proyecto_estado",
+            "proyecto_estado_nombre",
             "empresa_codigo",
             "fecha",
             "hora_inicio",
             "hora_fin",
             "descripcion",
+            "lugar",
             "notas",
             "activo",
         ]
@@ -73,6 +79,7 @@ class AgendarRangoSerializer(serializers.Serializer):
     desde = serializers.DateField()
     hasta = serializers.DateField()
     descripcion = serializers.CharField(max_length=200, required=False, allow_blank=True, default="")
+    lugar = serializers.CharField(max_length=150, required=False, allow_blank=True, default="")
     hora_inicio = serializers.TimeField(required=False, allow_null=True)
     hora_fin = serializers.TimeField(required=False, allow_null=True)
 

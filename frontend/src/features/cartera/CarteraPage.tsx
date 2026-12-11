@@ -139,7 +139,8 @@ function BarraFiltros({
     <section aria-label="Filtros" className="mb-6 space-y-3 rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta">
       <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.4fr_auto]">
         <CampoSelect
-          etiqueta="Periodo (fecha de la factura o del costo)"
+          etiqueta="Periodo"
+          ayuda="Se cuenta por la fecha de la factura o del costo."
           opciones={PERIODOS.map((p) => ({ valor: p.valor, etiqueta: p.etiqueta }))}
           value={f.periodo}
           onChange={(e) => {

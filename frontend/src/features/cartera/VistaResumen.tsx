@@ -1,4 +1,5 @@
 import { Aviso } from '../../components/Aviso'
+import { Ayuda } from '../../components/Ayuda'
 import { BarrasHorizontales } from '../../components/graficos/BarrasHorizontales'
 import { GraficoColumnas } from '../../components/graficos/GraficoColumnas'
 import { CargandoBloque } from '../../components/Esqueleto'
@@ -24,6 +25,9 @@ const ICONO: Record<Alerta['nivel'], { nombre: NombreIcono; color: string }> = {
   alerta: { nombre: 'reloj', color: 'text-alerta' },
   info: { nombre: 'info', color: 'text-acento' },
 }
+/** «1 cliente», «2 clientes». */
+const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
+
 const BORDE: Record<Alerta['nivel'], string> = {
   peligro: 'border-l-peligro',
   alerta: 'border-l-alerta',
@@ -53,7 +57,7 @@ export function VistaResumen({ filtros, ir }: Props) {
       detalle:
         aCentavos(x.vencido) > 0n
           ? `${formatoPesos(x.vencido)} vencido${x.dias_max ? ` · hasta ${x.dias_max} días` : ''}`
-          : `${x.documentos} ${lado === 'COBRAR' ? (x.documentos === 1 ? 'factura' : 'facturas') : x.documentos === 1 ? 'costo' : 'costos'} al día`,
+          : `${x.documentos} ${lado === 'COBRAR' ? (x.documentos === 1 ? 'factura' : 'facturas') : x.documentos === 1 ? 'cuenta' : 'cuentas'} al día`,
     }))
 
   return (
@@ -69,8 +73,8 @@ export function VistaResumen({ filtros, ir }: Props) {
           tono="acento"
           detalle={
             aCentavos(cobrar.vencido) > 0n
-              ? `${formatoPesos(cobrar.vencido)} vencido · ${cobrar.terceros} clientes`
-              : `${cobrar.cantidad} facturas · nada vencido`
+              ? `${formatoPesos(cobrar.vencido)} vencido · ${cuantos(cobrar.terceros, 'cliente', 'clientes')}`
+              : `${cuantos(cobrar.cantidad, 'factura', 'facturas')} · nada vencido`
           }
         />
         <Tarjeta
@@ -79,8 +83,8 @@ export function VistaResumen({ filtros, ir }: Props) {
           tono={aCentavos(pagar.vencido) > 0n ? 'peligro' : 'neutro'}
           detalle={
             aCentavos(pagar.vencido) > 0n
-              ? `${formatoPesos(pagar.vencido)} vencido · ${pagar.terceros} proveedores`
-              : `${pagar.terceros} proveedores · nada vencido`
+              ? `${formatoPesos(pagar.vencido)} vencido · ${cuantos(pagar.terceros, 'proveedor', 'proveedores')}`
+              : `${cuantos(pagar.terceros, 'proveedor', 'proveedores')} · nada vencido`
           }
         />
         <Tarjeta
@@ -98,19 +102,24 @@ export function VistaResumen({ filtros, ir }: Props) {
             categorias={data.flujo.map((m) => formatoMesCorto(m.mes))}
             categoriasLargas={data.flujo.map((m) => `${NOMBRES_MES[Number(m.mes.slice(5, 7)) - 1]} ${m.mes.slice(0, 4)}`)}
             series={[
-              { clave: 'recaudado', nombre: 'Entró (pagos de clientes)', color: COLOR_LADO.COBRAR, valores: data.flujo.map((m) => Number(m.recaudado)) },
-              { clave: 'pagado', nombre: 'Salió (pagos a proveedores)', color: COLOR_LADO.PAGAR, valores: data.flujo.map((m) => Number(m.pagado)) },
+              { clave: 'recaudado', nombre: 'Entró', color: COLOR_LADO.COBRAR, valores: data.flujo.map((m) => Number(m.recaudado)) },
+              {
+                clave: 'salio',
+                nombre: 'Salió',
+                color: COLOR_LADO.PAGAR,
+                valores: data.flujo.map((m) => Number(m.pagado) + Number(m.egresos ?? 0)),
+              },
             ]}
             extraTabla={[
+              { nombre: 'Salió a proveedores de trabajos', valores: data.flujo.map((m) => Number(m.pagado)) },
+              { nombre: 'Salió por egresos de la empresa', valores: data.flujo.map((m) => Number(m.egresos ?? 0)) },
               { nombre: 'Facturado', valores: data.flujo.map((m) => Number(m.facturado)) },
               { nombre: 'Costos del mes', valores: data.flujo.map((m) => Number(m.costos)) },
             ]}
             formato={formatoPesos}
             formatoCorto={formatoPesosCorto}
+            ayuda="«Entró» es el dinero que pagaron los clientes (no lo facturado). «Salió» suma los pagos a proveedores de los trabajos y los egresos de la empresa (impuestos, nómina, arriendo…). El detalle está en la tabla."
           />
-          <p className="mt-2 text-sm text-tinta-suave">
-            «Entró» es dinero recibido, no lo facturado. Lo facturado y los costos de cada mes están en la tabla.
-          </p>
         </section>
 
         <section className="space-y-3 rounded-xl border border-borde bg-superficie p-5" aria-label="Alertas">
@@ -150,8 +159,10 @@ export function VistaResumen({ filtros, ir }: Props) {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Clientes que más deben">
-          <h2 className="mb-1 font-semibold">Los clientes que más deben</h2>
-          <p className="mb-3 text-sm text-tinta-suave">Toque uno para ver sus facturas.</p>
+          <div className="mb-3 flex items-center gap-1">
+            <h2 className="font-semibold">Los clientes que más deben</h2>
+            <Ayuda sobre="Los clientes que más deben">Toque uno para ver sus facturas.</Ayuda>
+          </div>
           <BarrasHorizontales
             titulo="Clientes que más deben"
             vacio="Ningún cliente debe nada."
@@ -160,8 +171,10 @@ export function VistaResumen({ filtros, ir }: Props) {
           />
         </section>
         <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Proveedores a los que más se les debe">
-          <h2 className="mb-1 font-semibold">A quién se le debe más</h2>
-          <p className="mb-3 text-sm text-tinta-suave">Toque uno para ver sus costos y pagarle.</p>
+          <div className="mb-3 flex items-center gap-1">
+            <h2 className="font-semibold">A quién se le debe más</h2>
+            <Ayuda sobre="A quién se le debe más">Toque uno para ver lo que se le debe y pagarle.</Ayuda>
+          </div>
           <BarrasHorizontales
             titulo="Proveedores a los que más se les debe"
             vacio="No se le debe nada a ningún proveedor."

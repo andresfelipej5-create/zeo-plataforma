@@ -10,6 +10,7 @@ flowchart TD
   proyectos --> facturacion --> recaudos
   costos & recaudos --> reportes
   terceros --> egresos
+  costos -. "compras.py (T-56)" .-> egresos
 ```
 
 | Módulo (app) | Estado | Qué hace | Requerimientos | Etapa |
@@ -22,9 +23,9 @@ flowchart TD
 | `costos` | API + pantallas (🔶 P-34) | Costos por proyecto y proveedor, pagos a proveedores y su aplicación, cuentas por pagar | RF-40..44 | 4 |
 | `facturacion` | API + pantallas (🔶 P-07) | Documentos de cobro (factura / cuenta de cobro), IVA, vencimientos, retenciones esperadas | RF-50..54 | 5 |
 | `recaudos` | API + pantallas (🔶 P-07) | Pagos recibidos, aplicación a documentos con retenciones, cuentas por cobrar con saldo | RF-60..65 | 6 |
-| `reportes` | Cartera construida (🔶 P-34) | **Cartera** (centro de control, T-40): por cobrar, por pagar, resumen, flujo, alertas. Luego: rentabilidad, IVA, tablero. Sin tablas propias | RF-66..69, RF-74, RF-75 (RF-70..73 después) | 6–7 |
+| `reportes` | Cartera y rentabilidad construidas (🔶 P-34, P-90) | **Cartera** (centro de control, T-40): por cobrar, por pagar, resumen, flujo, alertas. **Rentabilidad** (T-59): por trabajo, mes, cliente y empresa. Luego: IVA, tablero. Sin tablas propias | RF-66..71, RF-74, RF-75 (RF-72, RF-73 después) | 6–7 |
 | `migracion` | ETL construido (sin pantallas; falta el piloto) | Importación de los Excel 2026 por capas (cruda, staging, operativa): homologaciones, decisiones, ensayo, carga con compuertas y reversión. Solo comandos `etl_*` y admin (`docs/etl/`). Depende de todas las apps; ninguna depende de ella | RF-84 | 8 |
-| `egresos` | E10-1 y E10-2 construidos (API + pantallas) | Egresos generales con categoría (E10-1) y gastos fijos planeados vs pagados por mes (E10-2). Luego: tesorería (E10-3) | RF-80 | 10 |
+| `egresos` | E10-1, E10-2 y facturas de proveedores por XML (T-56) construidos | Egresos generales con categoría (E10-1), gastos fijos planeados vs pagados por mes (E10-2) y facturas de proveedores por pagar cargadas desde el XML de la DIAN (T-56). Luego: tesorería (E10-3) | RF-80 | 10 |
 | `inventario` | No creado | Equipos propios, checklist por cotización | RF-81 | 12 |
 
 "Modelos hechos" = tablas, restricciones y migraciones listas; **faltan** API, servicios, pantallas y pruebas de negocio.
@@ -121,10 +122,12 @@ flowchart TD
   `AccionesEstado` (botones de estado), `ProyectoForm` con
   desglose, `ProgramacionProyecto` para agendar del día X al Y y quitar días; `CostosProyecto` (etapa 4);
   `FacturasProyecto` (etapa 5: facturas del trabajo, lo que pagó el cliente, lo que falta y lo que queda sin facturar).
-  `features/calendario/` — `CalendarioPage` (`/calendario?mes=AAAA-MM[&nuevo=AAAA-MM-DD]`, semanas de lunes a domingo,
-  color por empresa, lista en celulares; `mes.ts`), `PanelNuevoTrabajo` (trabajo nuevo sin cotización o días para un
-  proyecto existente, en pasos), `PanelDia` (mover/cambiar/quitar el día y datos básicos del trabajo), `CamposDias` +
-  `dias.ts`; `components/PanelLateral`.
+  `features/calendario/` — `CalendarioPage` (`/calendario?vista=mes|semana|dia&fecha=AAAA-MM-DD[&nuevo=AAAA-MM-DD]`;
+  `?mes=AAAA-MM` sigue sirviendo; «Hoy», leyenda, festivos de Colombia; en el celular tira de la semana y lista; `mes.ts`),
+  `TrabajoCalendario` (color por estado del trabajo, detalle al pasar el mouse: cliente, lugar, hora, estado; T-62),
+  `lib/festivos.ts` (festivos calculados por código para cualquier año: fijos, Ley Emiliani y Pascua), `PanelNuevoTrabajo` (trabajo nuevo sin cotización o días para un
+  proyecto existente, en pasos), `PanelDia` (mover/cambiar/quitar el día, su lugar y datos básicos del trabajo), `CamposDias` +
+  `dias.ts` (con `avisoFestivos`: avisa, no impide); `components/PanelLateral`.
   `features/inicio/` — `InicioPage` («Su día»), `Recordatorio.tsx` (campana y aviso diario en `AppLayout`),
   `useRecordatorio` (visto por día en `localStorage`), `mensajes.ts` (frases), `voz.ts` + `BotonEscuchar`. Cotización aprobada: diálogo "¿Cuándo empieza el trabajo?" y botón «Ver el proyecto».
 
@@ -147,7 +150,9 @@ flowchart TD
 - Frontend: `features/costos/` — `CostosProyecto` (sección en la ficha del proyecto: total, pagado, falta; «Traer
   los costos de la cotización»; agregar/corregir), `PanelCosto`, `PanelSugeridos`,
   `PanelPago` (marcar todo / por mes / algunos, abonos, una empresa por pago, frase de confirmación),
-  `PanelDetallePago` (qué cubrió, anular), `PagosHechos` y `ConsolidadoProveedor` (se muestran en Cartera →
+  `PanelDetallePago` (qué cubrió y lo retenido, anular). T-60: `PanelPago` con «Le retuve algo» (retención en la fuente e
+  ICA por costo, B-4), `PanelCosto` con «¿Qué empresa lo paga?» (B-5) y `POST /costos/{id}/confirmar-deuda/` (lo «por
+  confirmar» vuelve a lo que se debe; pagar un costo completo resuelve su marca B-9 sola), `PagosHechos` y `ConsolidadoProveedor` (se muestran en Cartera →
   «Pagos hechos y recibidos»), `frases.ts` (`fraseDeuda`), `fechas.ts`. `CostosPage` (`/costos`) ya solo redirige a
   Cartera (T-40). `features/proveedores/SelectorProveedor`. «Su día» muestra «Pagos a proveedores» si hay vencidos o
   por vencer.
@@ -169,13 +174,23 @@ flowchart TD
   `{proyecto, numero, fecha_emision, subtotal | reparto: [{proyecto, valor}], dias_pago?, notas, cufe}` (IVA, total,
   vencimiento y retenciones los calcula el servidor; con `iva_dian`/`total_dian` exige que cuadren); `POST calcular/`
   vista previa sin guardar; `POST leer-dian/` (multipart `archivo`, permiso de registrar) lee el .zip de la factura
-  electrónica y devuelve `{factura, plataforma, bloqueos, avisos}` sin guardar (E5-3, T-53). No se editan ni se borran.
-- `dian.py` (E5-3): lector puro del .zip/XML UBL 2.1 de la DIAN (`leer_zip`, `leer_xml`, `ErrorArchivoDian`);
+  electrónica (o el .xml suelto) y devuelve `{factura, plataforma, bloqueos, avisos}` sin guardar (E5-3, T-53);
+  `POST leer-dian-lote/` (`archivo` repetido: uno o varios .xml/.zip) lee una o muchas facturas y devuelve `{filas, ignorados, resumen}`;
+  `POST registrar-dian-lote/` (`archivo` + `elecciones` JSON `{clave: proyecto}`) las registra y devuelve
+  `{resultados}` (T-55). No se editan ni se borran.
+- `dian.py` (E5-3, T-55): lector puro del .zip/XML UBL 2.1 de la DIAN (`leer_archivo`, `leer_lote`, `leer_zip`,
+  `leer_xml`, `ErrorArchivoDian`); `services.revisar_lote_dian`/`registrar_lote_dian` hacen la carga masiva y
+  `valores_dian` aplica las tolerancias (D-40);
   `services.revisar_factura_dian` lo cruza con empresas, clientes, documentos y trabajos (`proyectos_para_factura`).
-- Frontend `features/facturacion/`: `FacturacionPage` (`/facturacion`: por mes de emisión, estado y búsqueda; facturado
-  y lo que falta por cobrar; tocar una abre su historial), `PanelDocumento` (registrar con vista previa del IVA,
+- Frontend `features/facturacion/`: `FacturacionPage` (`/facturacion`, T-64: filtro rápido por estado —pendiente, abonada,
+  vencida, pagada, anulada (`estadoFactura.ts`, calculado con lo que manda el servidor)—, periodo, cliente y búsqueda;
+  «Registrar pago» en cada fila; tocar una abre `DetalleFactura`: panel amplio con cliente, trabajos, valores,
+  impuestos, saldo e historial, y el pago en el mismo panel con `PagoFactura` (sugerido precargado, fecha de hoy,
+  última cuenta usada, validación por campo); `EtiquetaFactura` (estado en blanco y negro y barrita de cobro)), `PanelDocumento` (registrar con vista previa del IVA,
   total, vencimiento y retenciones; casilla «cubre también otros trabajos de este cliente»; `CargaDian`: «Cargar el
-  .zip de la DIAN» llena número, fecha, valor, plazo, notas y el trabajo, y muestra bloqueos), `FacturasProyecto`
+  .zip de la DIAN» llena número, fecha, valor, plazo, notas y el trabajo, y muestra bloqueos; `DetalleDian`/`MensajesDian` compartidos), `RegistrarFacturas` (único botón «Registrar facturas»:
+  soltar o elegir uno o varios archivos, estado por factura, trabajo sugerido, «Ajustar en el formulario» abre
+  `PanelDocumento` con `lecturaInicial`, «Escribirla a mano» lo abre con `sinDian`; el cliente y el trabajo que falten se crean al registrar, `services._trabajo_para_registrar`, D-41), `FacturasProyecto`
   (ficha del proyecto; lo facturado sale del reparto con `facturadoAlTrabajo`), `obligacion.ts` (`aObligacion`).
 
 ### recaudos (etapa 6 — construido)
@@ -189,11 +204,14 @@ flowchart TD
   cuenta, referencia, notas, aplicaciones: [{documento, valor_aplicado, retencion_fuente, retencion_ica,
   otras_deducciones}]}` (sin valor recibido); `POST {id}/anular/` (Administrador).
   `/cuentas-por-cobrar/` — documentos con `recibido`, `retenido`, `saldo`, `estado_pago`, `dias`, `rango`, `sugerencia`;
-  filtros de documentos + `?con_saldo=true`; detalle con `pagos`; `POST {id}/anular/` (Administrador, sin pagos vigentes).
+  filtros de documentos + `?con_saldo=true`; detalle con `pagos`; `POST {id}/anular/` (Administrador, sin pagos vigentes;
+  `reemplazado_por` opcional, B-7); `GET trabajos-sin-documento/?cliente=&empresa=` (trabajos cobrables sin factura, T-60).
+- Medio (B-3, T-48): `POST /recaudos/` acepta `medio` (BANCO con `cuenta`, EFECTIVO, CANJE) y aplicaciones a un `proyecto`
+  sin documento (solo `valor_aplicado`). Pantalla: `PanelRecaudo` («¿Cómo pagó?», «Cobrar un trabajo sin factura», T-60).
 
-### egresos (etapa 10 — E10-1 y E10-2 construidos)
-- Depende de `core`, `catalogos` y `terceros`; no importa de `costos` (el aviso de costos pendientes lo hace la
-  pantalla con la API de costos). `reportes` lo leerá en E10-4.
+### egresos (etapa 10 — E10-1, E10-2 y T-56 construidos)
+- Depende de `core`, `catalogos` y `terceros`. Solo `compras.py` (T-56) importa de `costos` y `proyectos`, para
+  registrar una factura de compra como costo de un trabajo. `reportes` lo leerá en E10-4.
 - `CategoriaEgreso`: IMPUESTOS, NOMINA, CONTABILIDAD, ARRIENDO, SERVICIOS, COMPRAS, CREDITOS, PROVEEDORES (pagos sin
   un trabajo), RETIROS (🔶 P-48) y OTROS; `descripcion` (ayuda) y `es_gasto_fijo` (ARRIENDO y SERVICIOS, para E10-2).
   Se administran en `/admin/` (se desactivan, no se borran).
@@ -218,14 +236,32 @@ flowchart TD
   API `/gastos-fijos/` (`?activo=&categoria=&empresa=`, sin paginar, sin DELETE), `GET mes/?periodo=AAAA-MM`,
   `POST preparar-mes/ {periodo, empresa}`, `POST {id}/plan/ {periodo, valor}`. Pantalla: pestaña «Gastos fijos del
   mes» en `/egresos?vista=gastos-fijos` (tarjetas, «Preparar el mes», «Registrar pago» por fila, `PanelGastoFijo`).
+- **Facturas de proveedores (T-56)**: `FacturaEgreso` (empresa, proveedor, categoría, número único por proveedor, CUFE
+  único si no está vacío, emisión, vencimiento, subtotal, IVA, total > 0, concepto, `activo`). `Egreso.factura`
+  (opcional, PROTECT) y `Egreso.retencion` (≥ 0, solo con factura). `services.guardar_egreso` copia empresa,
+  proveedor y categoría de la factura y no deja que pago + retención pasen el saldo (`select_for_update`);
+  `anular_factura_egreso` exige que no tenga pagos vigentes. `selectors`: `facturas_con_saldo` (pagado y saldo
+  calculados), `pagado_factura`, `categoria_sugerida(proveedor)`. `compras.py`: `revisar_compras` (lee con
+  `apps/core/dian.py`, bloqueos y avisos, proveedor por crear, categoría y concepto de costo sugeridos) y
+  `registrar_compras` (cada factura en su punto de guardado; crea el proveedor; EGRESO → `FacturaEgreso`, COSTO →
+  `guardar_costo`). API `/facturas-egreso/` (`?empresa=&proveedor=&categoria=&activo=&pendientes=true`, por
+  vencimiento), `POST leer-dian/` y `POST registrar-dian/` (multipart, `archivo` repetido + `elecciones` JSON:
+  `{clave: {tipo: "EGRESO", categoria} | {tipo: "COSTO", proyecto, categoria}}`), `POST {id}/anular/` (Administrador).
+  Pantalla: botón «Registrar egresos» (`RegistrarEgresos.tsx`: soltar archivos o «Registrarlo a mano») y pestaña
+  «Facturas por pagar» (`/egresos?vista=por-pagar`, `VistaFacturasPorPagar.tsx`; tocar una abre `PanelEgreso` con la
+  factura: valor = saldo y retención que ajusta el valor).
 
-### reportes — Cartera (E6-5 construido; rentabilidad, IVA y tablero en la etapa 7)
-- Sin tablas. Lee `costos`, `facturacion` y `recaudos` (T-40). Reglas comunes de vencimiento en
+### reportes — Cartera y rentabilidad (E6-5 y E7-1 construidos; IVA y tablero en la etapa 7)
+- Sin tablas. Lee `costos`, `facturacion`, `recaudos` y `egresos` (T-40, T-58). Reglas comunes de vencimiento en
   `apps/core/vencimientos.py` (`DIAS_POR_VENCER` P-19, `estado_vencimiento`, `dias_de_mora`, `RANGOS_MORA`).
 - `selectors.py`: `por_cobrar` y `por_pagar` (un mismo formato de «obligación»: documento, tercero, proyecto, fecha,
   vencimiento, total, pagado, saldo, estado, días, rango, antigüedad), `ordenar`, `totales`, `edades`, `por_tercero`
   (ranking por valor, antigüedad o vencimiento), `flujo_mensual` (6 meses: facturado, recaudado, costos, pagado),
   `proyeccion` (30 días), `alertas`, `movimientos_documento` / `movimientos_costo` + `con_saldo_corrido`.
+- **Egresos (E10-4, T-58)**: `por_pagar` agrega las facturas de proveedores de Egresos (`origen` EGRESO, sin
+  proyecto; los costos llevan COSTO); `flujo_mensual` agrega `egresos` (dinero que salió por egresos vigentes);
+  `movimientos_factura_egreso`. API: `movimientos/?lado=PAGAR&origen=EGRESO&id=`. Cada parte solo si la persona tiene
+  `egresos.view_facturaegreso` / `egresos.view_egreso`.
 - API (solo lectura; exige ver los módulos que reúne): `/cartera/resumen/`, `/cartera/por-cobrar/`,
   `/cartera/por-pagar/`, `/cartera/movimientos/?lado=COBRAR|PAGAR&id=`. Filtros comunes:
   `?empresa=&desde=&hasta=&proyecto=&cliente=&proveedor=&estado=&rango=&q=&orden=valor|antiguedad|vencimiento`.
@@ -238,4 +274,12 @@ flowchart TD
   colores `--color-serie-cobrar/pagar` y `--color-dato-suave`; siempre con cifras escritas o tabla.
   «Su día» avisa «Lo que le deben» si hay facturas vencidas o por vencer. `api/dinero.ts` refresca todos los saldos
   al guardar un costo, factura o pago.
-- Etapa 7: rentabilidad por proyecto = `valor_neto` − Σ costos; IVA por mes de emisión; tablero.
+- **Rentabilidad (E7-1, T-59)**: `rentabilidad.py` — `proyectos_con_rentabilidad` (anota `costos_total` vigentes),
+  `rentabilidad(filtros)` (totales, `por_mes`, `por_cliente`, `por_empresa`, `por_concepto` y la lista de trabajos),
+  `rentabilidad_proyecto`; ganancia = `valor_neto` − Σ costos activos (🔶 P-90 en `costo_que_cuenta`); sin cancelados.
+  API (exige `proyectos.view_proyecto` y `costos.view_costoproyecto`):
+  `/rentabilidad/?empresa=&anio=&mes=&cliente=&estado=&q=&orden=` y `/rentabilidad/proyectos/{id}/`.
+  Frontend `features/rentabilidad/`: `RentabilidadPage` (`/rentabilidad`; año actual por defecto, frase, tarjetas,
+  vendido y costos por mes, ganancia por cliente que filtra al tocarla, costos por concepto, por empresa, tabla de
+  trabajos que abre la ficha) y `RentabilidadProyecto` (tarjeta «Cuánto deja» en la ficha del trabajo).
+- Etapa 7 pendiente: IVA por mes de emisión (E7-2) y tablero (E7-3).

@@ -28,11 +28,14 @@ const DIA = {
   proyecto_cliente: 'RIO',
   proyecto_referencia: 'MARCA',
   proyecto_descripcion: 'Fotos',
+  proyecto_estado: 'EN_CURSO',
+  proyecto_estado_nombre: 'En curso',
   empresa_codigo: 'ZEO',
   fecha: '2026-09-15',
   hora_inicio: '08:00:00',
   hora_fin: null,
   descripcion: 'Rodaje',
+  lugar: 'Estudio Chapinero',
   notas: '',
   activo: true,
 }
@@ -146,9 +149,78 @@ describe('CalendarioPage', () => {
       cliente: 5,
       descripcion: 'Fotos de evento',
       referencia: '',
-      agendar: { desde: '2026-09-15', hasta: '2026-09-17', descripcion: '', hora_inicio: null, hora_fin: null },
+      agendar: {
+        desde: '2026-09-15',
+        hasta: '2026-09-17',
+        descripcion: '',
+        lugar: '',
+        hora_inicio: null,
+        hora_fin: null,
+      },
     })
     expect(await screen.findByText(/FUSION quedó agendado \(3 días\)/)).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  // --- T-62: vistas, color por estado, detalle al pasar el mouse y festivos -----------------------------------
+
+  it('cada trabajo lleva el color de su estado y la leyenda está a la vista', async () => {
+    montar()
+    const entrada = (await screen.findAllByRole('button', { name: /RIO · MARCA/ }))[0]
+    expect(entrada).toHaveClass('bg-alerta-suave')
+    expect(entrada).toHaveAccessibleName(/En curso/)
+    const leyenda = screen.getByRole('list', { name: 'Leyenda de colores' })
+    for (const texto of ['Programado', 'En curso', 'Realizado', 'Cancelado', 'Festivo']) {
+      expect(within(leyenda).getByText(texto)).toBeInTheDocument()
+    }
+  })
+
+  it('al pasar el mouse muestra cliente, lugar, hora y estado', async () => {
+    montar()
+    await userEvent.hover((await screen.findAllByRole('button', { name: /RIO · MARCA/ }))[0])
+    const detalle = await screen.findByRole('tooltip')
+    expect(detalle).toHaveTextContent('RIO · MARCA')
+    expect(detalle).toHaveTextContent('Estudio Chapinero')
+    expect(detalle).toHaveTextContent('08:00')
+    expect(detalle).toHaveTextContent('En curso · ZËO')
+  })
+
+  it('cambia a semana y a día, y pide solo esas fechas', async () => {
+    const fetchFalso = montar()
+    await screen.findAllByRole('button', { name: /RIO · MARCA/ })
+    await userEvent.click(screen.getByRole('button', { name: 'Semana' }))
+    expect(screen.getByRole('heading', { name: '31 de agosto – 6 de septiembre de 2026' })).toBeInTheDocument()
+    await waitFor(() => expect(fetchFalso.mock.calls.at(-1)?.[0]).toContain('hasta=2026-09-06'))
+    await userEvent.click(screen.getByRole('button', { name: 'Semana siguiente' }))
+    expect(screen.getByRole('heading', { name: '7 – 13 de septiembre de 2026' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Semana siguiente' }))
+    // En la semana del 14 al 20 se ve la tarjeta completa, con el lugar.
+    expect(await screen.findByText(/Rodaje · Estudio Chapinero/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /Ver el día 15 / }))
+    expect(screen.getByRole('heading', { name: 'Martes 15 de septiembre de 2026' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Día' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('marca los festivos de Colombia con su nombre', async () => {
+    montar('AMBAS', '/calendario?mes=2026-12')
+    expect(await screen.findByText('Inmaculada Concepción')).toBeInTheDocument()
+    expect(screen.getByText('Navidad')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Ver el día 25 .*, festivo: Navidad/ })).toBeInTheDocument()
+  })
+
+  it('el día festivo se ve en la vista de día', async () => {
+    montar('AMBAS', '/calendario?vista=dia&fecha=2026-07-20')
+    expect(screen.getByRole('heading', { name: 'Lunes 20 de julio de 2026' })).toBeInTheDocument()
+    expect(await screen.findByText('Festivo: Día de la Independencia')).toBeInTheDocument()
+  })
+
+  it('avisa (sin impedir) si se agenda un trabajo en un festivo', async () => {
+    montar('AMBAS', '/calendario?mes=2026-12')
+    await userEvent.click(screen.getByRole('button', { name: /Agendar un trabajo el 08 .*dic.*2026/ }))
+    const panel = screen.getByRole('dialog', { name: 'Agendar un trabajo' })
+    expect(within(panel).getByText(/Inmaculada Concepción\) es festivo/)).toBeInTheDocument()
+    await userEvent.clear(within(panel).getByLabelText('Último día'))
+    await userEvent.type(within(panel).getByLabelText('Último día'), '2026-12-09')
+    expect(within(panel).getByText(/Inmaculada Concepción\) es festivo/)).toBeInTheDocument()
   })
 })

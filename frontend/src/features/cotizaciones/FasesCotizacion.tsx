@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { Ayuda } from '../../components/Ayuda'
 import { Boton } from '../../components/Boton'
 import { Icono } from '../../components/Icono'
 import { formatoFecha } from '../../lib/formato'
@@ -110,7 +111,12 @@ export function FasesCotizacion({
 
       {estado === 'ENVIADA' && (
         <div className="space-y-3">
-          <p className="text-lg font-medium">¿Qué respondió el cliente?</p>
+          <p className="flex items-center gap-1 text-lg font-medium">
+            ¿Qué respondió el cliente?
+            <Ayuda sobre="Si el cliente pide cambios">
+              Si el cliente pide cambios, use «Duplicar»: se crea una copia en borrador para corregirla y reenviarla.
+            </Ayuda>
+          </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {puede('aprobar') && (
               <button
@@ -135,9 +141,6 @@ export function FasesCotizacion({
               </button>
             )}
           </div>
-          <p className="text-sm text-tinta-suave">
-            Si el cliente pide cambios, use «Duplicar»: se crea una copia en borrador para corregirla y reenviarla.
-          </p>
         </div>
       )}
 
@@ -153,10 +156,16 @@ export function FasesCotizacion({
             </p>
             <div className="flex flex-wrap gap-3">
               {onAjustar && (
-                <Boton variante="secundario" onClick={onAjustar} disabled={ocupado}>
-                  <Icono nombre="copiar" className="size-4" />
-                  Ajustar (nueva versión)
-                </Boton>
+                <span className="inline-flex items-center gap-1">
+                  <Boton variante="secundario" onClick={onAjustar} disabled={ocupado}>
+                    <Icono nombre="copiar" className="size-4" />
+                    Ajustar (nueva versión)
+                  </Boton>
+                  <Ayuda sobre="Ajustar (nueva versión)">
+                    ¿El cliente cambió algo después de aprobar (más días, otro ítem)? «Ajustar» crea la versión siguiente
+                    en borrador. Cuando el cliente la apruebe, reemplaza a esta y el proyecto toma el valor nuevo.
+                  </Ayuda>
+                </span>
               )}
               {cotizacion.proyecto && (
                 <Link
@@ -169,12 +178,6 @@ export function FasesCotizacion({
               )}
             </div>
           </div>
-          {onAjustar && (
-            <p className="text-sm text-tinta-suave">
-              ¿El cliente cambió algo después de aprobar (más días, otro ítem)? Use «Ajustar»: se crea la versión
-              siguiente en borrador. Cuando el cliente la apruebe, reemplaza a esta y el proyecto toma el valor nuevo.
-            </p>
-          )}
         </div>
       )}
 

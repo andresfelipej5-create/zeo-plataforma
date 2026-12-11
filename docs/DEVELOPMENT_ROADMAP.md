@@ -184,6 +184,10 @@ imprimible con logo y N.º (adelanta parte de E9-1, T-25) e historial con resume
   Acciones `iniciar`, `realizar`, `cancelar` (con confirmación; no si hay facturas vigentes) y `reabrir` (corregir);
   botones en la ficha del proyecto y pestaña «En curso» en la lista. Pruebas: `apps/proyectos/tests/test_estados.py`.
 
+### Calendario: vistas, estados, lugar y festivos — ✅ (T-62)
+- Mes / Semana / Día con «Hoy», color por estado con leyenda, detalle al pasar el mouse (cliente, lugar, hora),
+  campo `lugar`, festivos de Colombia calculados por código (`lib/festivos.ts`, pruebas 2025–2027) con aviso al agendar.
+
 ---
 
 ## Etapa 4 — Costos y cuentas por pagar
@@ -223,7 +227,10 @@ imprimible con logo y N.º (adelanta parte de E9-1, T-25) e historial con resume
 ### E5-3 Cargar el .zip de la factura electrónica de la DIAN — ✅ (9-dic-2026, T-53)
 - **Prioridad**: P1 · **Depende de**: E5-1, E5-2 · Pedido por Andrés: la administradora carga el .zip (PDF + XML) y
   el formulario se llena solo; lo que no cuadre con la plataforma bloquea el registro (RN-06b).
-- **Pendiente (decisión de Andrés)**: guardar el PDF y el XML (almacenamiento de archivos); notas crédito/débito.
+- **Ampliado (9-dic-2026, T-55, D-40)**: .xml suelto, tolerancias de la DIAN, revisiones automáticas (ambiente de
+  pruebas, CUFE, otros impuestos, varias tarifas, DV, resolución, observaciones) y **carga masiva** de un .zip con
+  muchas facturas («Cargar varias facturas»).
+- **Pendiente (decisión de Andrés)**: guardar el PDF y el XML (P-88); notas crédito/débito; P-84 a P-87.
 
 ---
 
@@ -269,11 +276,12 @@ imprimible con logo y N.º (adelanta parte de E9-1, T-25) e historial con resume
 
 ## Etapa 7 — Rentabilidad, IVA y tablero
 
-### E7-1 App `reportes` y rentabilidad
+### E7-1 App `reportes` y rentabilidad ✅ (T-59)
 - **Prioridad**: P1 · **Depende de**: E4-1, E5-1
 - **Descripción**: crear app `reportes` (sin modelos); selectores de rentabilidad por proyecto y agregada (cliente, mes, empresa); pestaña en la ficha y pantalla de rentabilidad.
 - **Terminado cuando**: CA-09; los agregados suman los proyectos.
 - **Pruebas**: margen con y sin costos; agregados.
+- **Hecho (2026-12-11)**: `apps/reportes/rentabilidad.py`, `/api/v1/rentabilidad/` y `/api/v1/rentabilidad/proyectos/{id}/`, pantalla `/rentabilidad` y tarjeta «Cuánto deja» en la ficha del trabajo. 🔶 P-90 (IVA de compras) aislado en `costo_que_cuenta()`.
 
 ### E7-2 Control de IVA
 - **Prioridad**: P1 · **Depende de**: E6-1 · P-17 resuelta (D-28)
@@ -308,10 +316,19 @@ Va antes de la migración (etapa 8). Requiere aprobar A-07 y A-09 (P-52); reglas
 - **Prioridad**: P1 · Gasto fijo por categoría y mes (planeado) frente al egreso real.
 - Hecho: `GastoFijo`, `GastoFijoMes`, `Egreso.gasto_fijo` (migración `egresos 0003`, solo agrega), preparar y ajustar
   el mes, planeado vs pagado con atrasados, pestaña «Gastos fijos del mes». 25 pruebas (22 backend, 3 frontend).
+### Facturas de proveedores por XML en Egresos ✅ (9-dic-2026, T-56; 🔶 P-89 retención automática, P-90 IVA de compras)
+- Pedido de Andrés: «Registrar egresos» carga uno o varios XML de compra (o registra a mano); cada factura va a
+  «Facturas por pagar» (gasto de la empresa) o es el costo de un trabajo; el proveedor se crea solo; categoría de la
+  última vez; pago con retención. `FacturaEgreso`, `Egreso.factura`/`retencion` (migración `egresos 0004`, solo
+  agrega). 17 pruebas nuevas (14 backend, 3 frontend).
 ### E10-3 Movimientos de tesorería
 - **Prioridad**: P1 · Préstamos recibidos y sus intereses, aportes, traslados entre cuentas (A-07): no son ventas ni gastos de operación.
-### E10-4 Cartera y tablero con egresos
-- **Prioridad**: P2 · «Salió» y el flujo mensual incluyen egresos (hoy solo pagos a proveedores, T-43).
+### E10-4 Cartera y tablero con egresos ✅ (11-dic-2026, T-58)
+- **Prioridad**: P2 · «Salió» y el flujo mensual incluyen egresos (hoy solo pagos a proveedores, T-43). Incluye sumar
+  las facturas de proveedores por pagar (T-56) en Cartera › Por pagar.
+- Hecho: «Por pagar» suma las facturas de Egresos (origen EGRESO, se pagan con un egreso desde Cartera), el flujo
+  «Salió» suma los egresos, y la proyección, las alertas y el ranking las incluyen. 5 pruebas nuevas (4 backend,
+  1 frontend). El tablero de Inicio con cifras sigue en la etapa 7.
 
 ---
 
@@ -327,9 +344,10 @@ Lo marcado "por revisar" también se importa, con su motivo (D-16).
   cobro sin documento (B-3/A-16, T-48), retenciones a proveedores (B-4/A-08), empresa que paga (B-5/A-13),
   `reemplazado_por` (B-7/A-03), `core.MarcaRevision` (B-8/A-17) y por pagar "por confirmar" (B-9, T-49). Migraciones
   no destructivas y reversibles (`*_0003`), 44 pruebas nuevas. `VinculoCarga` (resto de B-1) va con la app
-  `migracion` (E8-1/E8-2). **Pantallas pendientes** (la API ya lo soporta): pedir confirmación de cuenta de cobro
-  repetida, registrar cobros en efectivo/canje sin documento, elegir la empresa que paga y las retenciones al pagar a
-  un proveedor, mostrar "por confirmar" en Cartera y elegir el reemplazo al anular.
+  `migracion` (E8-1/E8-2). **Pantallas ✅ (11-dic-2026, T-60)**: confirmación de cuenta de cobro repetida,
+  cobros en efectivo/canje y de trabajos sin documento, empresa que paga en el costo, retenciones al pagar a un
+  proveedor, "por confirmar" en Cartera (con «se le sigue debiendo» y resolución automática al pagarlo completo) y
+  reemplazo al anular una factura.
 
 ### E8-1 Reglas de limpieza como funciones probadas ✅ (8-dic-2026)
 - Hechas dentro del ETL (etapa 3 de `docs/etl/MIGRATION_PLAN.md`): `backend/apps/migracion/reglas/` (texto, dinero,

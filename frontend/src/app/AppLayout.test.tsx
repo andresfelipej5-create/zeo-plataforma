@@ -77,6 +77,22 @@ describe('AppLayout', () => {
     expect(screen.getByRole('link', { name: /Cotizaciones/ })).toBeInTheDocument()
   })
 
+  it('menú blanco: el activo va en negro con texto blanco y los demás en gris (T-63)', () => {
+    montar()
+    expect(screen.getByRole('navigation', { name: 'Módulos' }).closest('aside')).toHaveClass('bg-superficie', 'border-r')
+    expect(screen.getByRole('link', { name: 'Clientes' })).toHaveClass('text-sobre-acento')
+    expect(screen.getByTestId('marca-activo')).toHaveClass('bg-tinta')
+    expect(screen.getByRole('link', { name: /Cotizaciones/ })).toHaveClass('text-tinta-suave', 'hover:bg-hundido/70')
+  })
+
+  it('el logo se ve completo: ninguna letra cambia de color al pasar el mouse', () => {
+    montar()
+    const logo = screen.getAllByLabelText('ZËO')[0]
+    const letras = logo.querySelectorAll('[data-letra]')
+    expect([...letras].map((l) => l.textContent)).toEqual(['Z', 'Ë', 'O'])
+    for (const letra of letras) expect(letra.className).not.toMatch(/hover:(text|opacity|bg)-/)
+  })
+
   it('oculta y muestra el menú, y lo recuerda', async () => {
     const { unmount } = montar()
     const boton = screen.getByRole('button', { name: 'Ocultar menú' })
@@ -84,8 +100,12 @@ describe('AppLayout', () => {
     await userEvent.click(boton)
     expect(screen.getByRole('button', { name: 'Mostrar menú' })).toHaveAttribute('aria-expanded', 'false')
     expect(localStorage.getItem(CLAVE_MENU)).toBe('1')
-    // Oculto, cada módulo conserva su nombre como ayuda al pasar el mouse.
-    expect(screen.getByRole('link', { name: 'Clientes' })).toHaveAttribute('title', 'Clientes')
+    // Oculto, cada módulo conserva su nombre (lector de pantalla) y lo muestra en una etiqueta al pasar el mouse.
+    const cotizaciones = screen.getByRole('link', { name: 'Cotizaciones' })
+    await userEvent.hover(cotizaciones)
+    expect(screen.getByTestId('etiqueta-menu')).toHaveTextContent('Cotizaciones')
+    await userEvent.unhover(cotizaciones)
+    expect(screen.queryByTestId('etiqueta-menu')).not.toBeInTheDocument()
     unmount()
     montar()
     expect(screen.getByRole('button', { name: 'Mostrar menú' })).toBeInTheDocument()

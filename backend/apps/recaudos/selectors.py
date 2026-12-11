@@ -54,6 +54,47 @@ def cobrado_directo_de(proyecto) -> Decimal:
     return total or CERO
 
 
+def trabajos_sin_documento(cliente_id: int, empresa: str | None = None) -> list[dict]:
+    """Trabajos del cliente que se pueden cobrar sin documento (B-3, T-48): no cancelados, sin documentos vigentes
+    y con algo por cobrar (valor neto − cobros directos vigentes). Los más antiguos primero."""
+    from apps.core.filters import filtrar_por_empresa
+    from apps.proyectos.models import Proyecto
+
+    con_documento = DocumentoCobro.objects.filter(
+        estado=DocumentoCobro.Estado.EMITIDO, reparto__proyecto_id__isnull=False
+    ).values("reparto__proyecto_id")
+    qs = (
+        filtrar_por_empresa(Proyecto.objects.filter(cliente_id=cliente_id), empresa)
+        .exclude(estado=Proyecto.Estado.CANCELADO)
+        .exclude(pk__in=con_documento)
+        .select_related("empresa")
+        .annotate(
+            cobrado=Coalesce(
+                Sum("recaudos_directos__valor_aplicado", filter=Q(recaudos_directos__recaudo__activo=True)),
+                Value(CERO, output_field=DecimalField(max_digits=14, decimal_places=2)),
+            )
+        )
+        .annotate(saldo=F("valor_neto") - F("cobrado"))
+        .filter(saldo__gt=0)
+        .order_by("anio", "mes", "pk")
+    )
+    return [
+        {
+            "id": p.pk,
+            "empresa_codigo": p.empresa.codigo,
+            "referencia": p.referencia,
+            "descripcion": p.descripcion,
+            "anio": p.anio,
+            "mes": p.mes,
+            "estado": p.estado,
+            "valor_neto": p.valor_neto,
+            "cobrado": p.cobrado,
+            "saldo": p.saldo,
+        }
+        for p in qs
+    ]
+
+
 def sugerencia_de_pago(documento: DocumentoCobro, ya: dict | None = None) -> dict:
     """Lo que se espera recibir para dejar el documento en cero (RF-61): retenciones pendientes y el resto en dinero.
 

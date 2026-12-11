@@ -1,14 +1,19 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { api } from '../../api/client'
 import { conParametros, type Paginado } from '../../api/tipos'
 import type { FiltroEmpresa } from '../empresa/EmpresaContext'
+import { useInvalidarDinero } from '../../api/dinero'
 import type {
   CategoriaEgreso,
   DatosEgreso,
   DatosGastoFijo,
+  DestinoCompra,
   Egreso,
+  FacturaEgreso,
   GastoFijo,
+  LecturaCompras,
   MesGastosFijos,
+  ResultadoCompra,
   ResumenEgresos,
 } from './types'
 
@@ -23,6 +28,12 @@ export interface FiltrosEgresos {
 }
 
 const CLAVE = 'egresos'
+
+/** Un egreso o una factura de proveedor cambia lo de Egresos y también Cartera (lo que salió y lo que se debe, E10-4). */
+function refrescar(queryClient: QueryClient) {
+  void queryClient.invalidateQueries({ queryKey: [CLAVE] })
+  return queryClient.invalidateQueries({ queryKey: ['cartera'] })
+}
 
 export function useCategoriasEgreso() {
   return useQuery({
@@ -60,7 +71,8 @@ export function cuerpoEgreso(d: DatosEgreso) {
     cuenta: d.cuenta,
     proveedor: d.proveedor,
     beneficiario: esProveedor ? '' : d.beneficiario.trim(),
-    gasto_fijo: d.gasto_fijo,
+    gasto_fijo: d.factura ? null : d.gasto_fijo,
+    ...(d.factura ? { factura: d.factura, retencion: d.retencion || '0' } : {}),
     referencia: d.referencia,
     notas: d.notas,
   }
@@ -74,7 +86,7 @@ export function useGuardarEgreso() {
         method: id ? 'PATCH' : 'POST',
         body: JSON.stringify(cuerpoEgreso(datos)),
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [CLAVE] }),
+    onSuccess: () => refrescar(queryClient),
   })
 }
 
@@ -82,7 +94,7 @@ export function useAnularEgreso() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (id: number) => api<Egreso>(`/egresos/${id}/anular/`, { method: 'POST' }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [CLAVE] }),
+    onSuccess: () => refrescar(queryClient),
   })
 }
 
@@ -114,7 +126,7 @@ export function useGuardarGastoFijo() {
         method: id ? 'PATCH' : 'POST',
         body: JSON.stringify(datos),
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [CLAVE] }),
+    onSuccess: () => refrescar(queryClient),
   })
 }
 
@@ -126,7 +138,7 @@ export function usePrepararMes() {
         method: 'POST',
         body: JSON.stringify({ periodo, empresa: empresa ?? '' }),
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [CLAVE] }),
+    onSuccess: () => refrescar(queryClient),
   })
 }
 
@@ -138,6 +150,62 @@ export function usePlanearMes() {
         method: 'POST',
         body: JSON.stringify({ periodo, valor: valor || '0' }),
       }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [CLAVE] }),
+    onSuccess: () => refrescar(queryClient),
+  })
+}
+// --- Facturas de proveedores (T-56): también bajo la clave de egresos, porque un pago cambia su saldo -------------
+
+/** Facturas de proveedores por pagar (con saldo), las que vencen primero arriba. */
+export function useFacturasPorPagar(empresa?: FiltroEmpresa) {
+  return useQuery({
+    queryKey: [CLAVE, 'facturas', 'pendientes', empresa ?? ''],
+    queryFn: () =>
+      api<Paginado<FacturaEgreso>>(conParametros('/facturas-egreso/', { pendientes: 'true', empresa, page_size: 500 })),
+  })
+}
+
+/** Una factura de proveedor con lo pagado y el saldo (p. ej. para pagarla desde Cartera). */
+export function useFacturaEgreso(id: number) {
+  return useQuery({
+    queryKey: [CLAVE, 'facturas', 'detalle', id],
+    queryFn: () => api<FacturaEgreso>(`/facturas-egreso/${id}/`),
+  })
+}
+
+/** Lee una o varias facturas de compra de la DIAN. No guarda nada. */
+export function useLeerCompras() {
+  return useMutation({
+    mutationFn: (archivos: File[]) => {
+      const datos = new FormData()
+      for (const archivo of archivos) datos.append('archivo', archivo)
+      return api<LecturaCompras>('/facturas-egreso/leer-dian/', { method: 'POST', body: datos })
+    },
+  })
+}
+
+/** Registra las facturas elegidas: se vuelven a mandar los archivos y a dónde va cada una. */
+export function useRegistrarCompras() {
+  const queryClient = useQueryClient()
+  const invalidarDinero = useInvalidarDinero()
+  return useMutation({
+    mutationFn: ({ archivos, elecciones }: { archivos: File[]; elecciones: Record<string, DestinoCompra> }) => {
+      const datos = new FormData()
+      for (const archivo of archivos) datos.append('archivo', archivo)
+      datos.append('elecciones', JSON.stringify(elecciones))
+      return api<{ resultados: ResultadoCompra[] }>('/facturas-egreso/registrar-dian/', { method: 'POST', body: datos })
+    },
+    onSuccess: () => {
+      // Una factura puede quedar como costo de un trabajo: también cambia Cartera.
+      invalidarDinero()
+      void queryClient.invalidateQueries({ queryKey: [CLAVE] })
+    },
+  })
+}
+
+export function useAnularFacturaEgreso() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => api<FacturaEgreso>(`/facturas-egreso/${id}/anular/`, { method: 'POST' }),
+    onSuccess: () => refrescar(queryClient),
   })
 }

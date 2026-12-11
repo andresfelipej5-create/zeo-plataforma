@@ -1,28 +1,34 @@
 """API de egresos (E10-1) y gastos fijos (E10-2). Las vistas validan, llaman a services.py y responden."""
 
+from django.db.models import F
 from django.utils import timezone
-from rest_framework import status, viewsets
+from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.parsers import MultiPartParser
 from rest_framework.response import Response
 
+from apps.core import dian
 from apps.core.filters import VALORES_AMBAS, FiltroEmpresaMixin
 from apps.core.formato import montos_a_texto
 from apps.core.mixins import SinBorrarMixin
 from apps.core.models import Empresa
 from apps.core.permissions import PermisosDeModelo
 
-from . import selectors, services
+from . import compras, selectors, services
 from .filters import EgresoFilter
-from .models import CategoriaEgreso, Egreso, GastoFijo
+from .models import CategoriaEgreso, Egreso, FacturaEgreso, GastoFijo
 from .serializers import (
+    ArchivosCompraSerializer,
     CategoriaEgresoSerializer,
     EgresoSerializer,
+    FacturaEgresoSerializer,
     GastoFijoSerializer,
     MesSerializer,
     PlanMesSerializer,
     PrepararMesSerializer,
+    RegistrarComprasSerializer,
 )
 
 
@@ -49,7 +55,7 @@ class EgresoViewSet(FiltroEmpresaMixin, SinBorrarMixin, viewsets.ModelViewSet):
     - `{id}/anular/`: anula un egreso (solo Administrador: anular es como borrar).
     """
 
-    queryset = Egreso.objects.select_related("empresa", "categoria", "cuenta", "proveedor", "gasto_fijo")
+    queryset = Egreso.objects.select_related("empresa", "categoria", "cuenta", "proveedor", "gasto_fijo", "factura")
     serializer_class = EgresoSerializer
     permission_classes = [PermisosDeModelo]
     pagination_class = PaginaEgresos
@@ -122,3 +128,72 @@ class GastoFijoViewSet(FiltroEmpresaMixin, SinBorrarMixin, viewsets.ModelViewSet
         return Response(
             montos_a_texto({"plan": plan.pk, "periodo": f"{plan.periodo:%Y-%m}", "valor": plan.valor_planeado})
         )
+
+
+MENSAJE_PESO = "Los archivos pesan más de 50 MB en total. Cárguelos en varias veces."
+
+
+def _leer_archivos(subidos) -> list[tuple[str, bytes]] | None:
+    if sum(a.size for a in subidos) > dian.MAX_LOTE:
+        return None
+    return [(a.name or "", a.read()) for a in subidos]
+
+
+class FacturaEgresoViewSet(
+    FiltroEmpresaMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin, viewsets.GenericViewSet
+):
+    """Facturas de proveedores por pagar que no son de un trabajo (T-56). Lista `?empresa=&proveedor=&pendientes=true`
+    (con saldo), ordenadas por vencimiento. Se crean al cargar el XML; se pagan registrando un egreso con `factura`.
+
+    - `leer-dian/` (multipart, `archivo` repetido): lee una o varias facturas de compra y propone dónde va cada una.
+    - `registrar-dian/` (`archivo` + `elecciones`): registra las elegidas (egreso por pagar o costo de un trabajo).
+    - `{id}/anular/`: anula una factura sin pagos (solo Administrador).
+    """
+
+    queryset = FacturaEgreso.objects.select_related("empresa", "proveedor", "categoria")
+    serializer_class = FacturaEgresoSerializer
+    permission_classes = [PermisosDeModelo]
+    pagination_class = PaginaEgresos
+    filterset_fields = ["proveedor", "categoria", "activo"]
+
+    def get_queryset(self):
+        qs = selectors.facturas_con_saldo(super().get_queryset())
+        if self.request.query_params.get("pendientes") in ("true", "1"):
+            qs = qs.filter(activo=True, saldo__gt=0)
+        return qs.order_by(F("fecha_vencimiento").asc(), "id")
+
+    @action(detail=False, methods=["post"], url_path="leer-dian", parser_classes=[MultiPartParser])
+    def leer_dian(self, request):
+        entrada = ArchivosCompraSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        archivos = _leer_archivos(entrada.validated_data["archivo"])
+        if archivos is None:
+            return Response({"detail": MENSAJE_PESO}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            resultado = compras.revisar_compras(archivos)
+        except dian.ErrorArchivoDian as error:
+            return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(montos_a_texto(resultado))
+
+    @action(detail=False, methods=["post"], url_path="registrar-dian", parser_classes=[MultiPartParser])
+    def registrar_dian(self, request):
+        entrada = RegistrarComprasSerializer(data=request.data)
+        entrada.is_valid(raise_exception=True)
+        archivos = _leer_archivos(entrada.validated_data["archivo"])
+        if archivos is None:
+            return Response({"detail": MENSAJE_PESO}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            resultados = compras.registrar_compras(archivos, entrada.validated_data["elecciones"], request.user)
+        except dian.ErrorArchivoDian as error:
+            return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"resultados": montos_a_texto(resultados)})
+
+    @action(detail=True, methods=["post"])
+    def anular(self, request, pk=None):
+        if not request.user.has_perm("egresos.delete_facturaegreso"):
+            raise PermissionDenied("Solo el Administrador puede anular facturas.")
+        try:
+            factura = services.anular_factura_egreso(self.get_object(), request.user)
+        except services.ErrorEgreso as error:
+            return Response({"detail": str(error)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(FacturaEgresoSerializer(self.get_queryset().get(pk=factura.pk)).data)

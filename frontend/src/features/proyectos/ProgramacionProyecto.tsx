@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { erroresDeApi } from '../../api/tipos'
 import { Aviso } from '../../components/Aviso'
+import { Ayuda } from '../../components/Ayuda'
 import { Boton } from '../../components/Boton'
 import { CampoFecha } from '../../components/CampoFecha'
 import { CampoTexto } from '../../components/CampoTexto'
@@ -104,23 +105,34 @@ export function ProgramacionProyecto({ proyecto, puedeAgendar, puedeQuitar }: Pr
 
       {puedeAgendar && (
         <div className="rounded-lg border border-borde bg-sutil p-4">
-          <p className="mb-3 font-medium">Agendar días</p>
-          <div className="grid gap-4 md:grid-cols-[1fr_1fr_2fr_auto] md:items-end">
+          <div className="mb-3 flex items-center gap-1">
+            <p className="font-medium">Agendar días</p>
+            <Ayuda sobre="Agendar días">
+              Se agenda un día por cada fecha, incluidos el primero y el último. Los días que ya estaban no se repiten.
+            </Ayuda>
+          </div>
+          {/* Va en la columna angosta de la ficha: dos fechas lado a lado y lo demás debajo, a todo el ancho. */}
+          <div className="grid grid-cols-2 gap-3">
             <CampoFecha etiqueta="Del" valor={desde} onCambio={setDesde} />
             <CampoFecha etiqueta="Al" valor={hasta} min={desde || undefined} onCambio={setHasta} />
-            <CampoTexto
-              etiqueta="¿Qué se hace? (opcional)"
-              placeholder="Ej.: rodaje, montaje, entrega"
-              value={descripcion}
-              onChange={(e) => setDescripcion(e.target.value)}
-            />
-            <Boton onClick={() => void enviar()} disabled={!desde} cargando={agendar.isPending} textoCargando="Agendando…">
+            <div className="col-span-2">
+              <CampoTexto
+                etiqueta="¿Qué se hace? (opcional)"
+                placeholder="Ej.: rodaje, montaje, entrega"
+                value={descripcion}
+                onChange={(e) => setDescripcion(e.target.value)}
+              />
+            </div>
+            <Boton
+              className="col-span-2"
+              onClick={() => void enviar()}
+              disabled={!desde}
+              cargando={agendar.isPending}
+              textoCargando="Agendando…"
+            >
               Agendar
             </Boton>
           </div>
-          <p className="mt-2 text-sm text-tinta-suave">
-            Se agenda un día por cada fecha, incluidos el primero y el último. Los días que ya estaban no se repiten.
-          </p>
         </div>
       )}
 

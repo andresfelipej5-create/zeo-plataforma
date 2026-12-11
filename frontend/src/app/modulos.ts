@@ -29,7 +29,7 @@ export const MODULOS: Modulo[] = [
   { ruta: '/cartera', nombre: 'Cartera', icono: 'cartera', grupo: 'Dinero', etapa: 6, construido: true },
   // Egresos generales (impuestos, nómina, arriendo…): primera versión (D-21), etapa 10.
   { ruta: '/egresos', nombre: 'Egresos', icono: 'egresos', grupo: 'Dinero', etapa: 10, construido: true },
-  { ruta: '/rentabilidad', nombre: 'Rentabilidad', icono: 'rentabilidad', grupo: 'Dinero', etapa: 7, construido: false },
+  { ruta: '/rentabilidad', nombre: 'Rentabilidad', icono: 'rentabilidad', grupo: 'Dinero', etapa: 7, construido: true },
   { ruta: '/clientes', nombre: 'Clientes', icono: 'clientes', grupo: 'Terceros', etapa: 1, construido: true },
   { ruta: '/proveedores', nombre: 'Proveedores', icono: 'proveedores', grupo: 'Terceros', etapa: 1, construido: true },
 ]

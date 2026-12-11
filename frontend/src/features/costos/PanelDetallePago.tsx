@@ -72,7 +72,14 @@ export function PanelDetallePago({ pago, onCerrar, onListo }: Props) {
                     {[a.categoria_nombre, a.costo_descripcion].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <span className="tabular-nums">{formatoPesos(a.valor)}</span>
+                <span className="text-right tabular-nums">
+                  {formatoPesos(a.valor)}
+                  {Number(a.retencion_fuente ?? 0) + Number(a.retencion_ica ?? 0) > 0 && (
+                    <span className="block text-sm text-tinta-suave">
+                      + retuvo {formatoPesos(Number(a.retencion_fuente ?? 0) + Number(a.retencion_ica ?? 0))}
+                    </span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>

@@ -4,6 +4,7 @@ import { erroresDeApi, type ErroresFormulario } from '../../api/tipos'
 import { Aviso } from '../../components/Aviso'
 import { Boton } from '../../components/Boton'
 import { EntradaDinero } from '../../components/CampoDinero'
+import { Ayuda } from '../../components/Ayuda'
 import { CampoFecha } from '../../components/CampoFecha'
 import { CampoSelect } from '../../components/CampoSelect'
 import { AreaTexto, CampoTexto } from '../../components/CampoTexto'
@@ -126,7 +127,7 @@ export function ProyectoForm({
             valor={datos.fecha_inicio}
             onCambio={(v) => cambiar({ fecha_inicio: v })}
             error={error('fecha_inicio')}
-            ayuda="Si aún no sabe el día, déjela vacía y elija el mes abajo."
+            ayuda="El mes del proyecto se toma de esta fecha. Si aún no sabe el día, déjela vacía y elija el mes."
           />
           <CampoFecha
             etiqueta="Termina el"
@@ -137,9 +138,7 @@ export function ProyectoForm({
             ayuda="Opcional. Si es un solo día, déjela vacía."
           />
         </div>
-        {datos.fecha_inicio ? (
-          <p className="text-sm text-tinta-suave">El mes del proyecto se toma de la fecha de inicio.</p>
-        ) : (
+        {!datos.fecha_inicio && (
           <div className="grid gap-4 md:grid-cols-2">
             <CampoSelect
               etiqueta="Mes del trabajo"
@@ -164,24 +163,27 @@ export function ProyectoForm({
       </fieldset>
 
       <section className="space-y-4 rounded-xl border border-borde bg-superficie p-5" aria-label="Valor del proyecto">
-        <h2 className="text-lg font-semibold">¿Cuánto vale? (antes de IVA)</h2>
+        <div className="flex items-center gap-1">
+          <h2 className="text-lg font-semibold">¿Cuánto vale? (antes de IVA)</h2>
+          <Ayuda sobre="Valor del proyecto">
+            {deCotizacion
+              ? 'Viene de la cotización y no se cambia aquí. Si el trabajo cambió, abra la cotización y use «Ajustar»: al aprobar la nueva versión, este proyecto se actualiza solo.'
+              : 'Escriba cuánto se cobra por cada concepto. El valor del proyecto es la suma.'}
+          </Ayuda>
+        </div>
         {deCotizacion ? (
           <>
             <p className="text-tinta-suave">
-              El valor viene de la cotización{' '}
+              De la cotización{' '}
               <Link to={`/cotizaciones/${cotizacion!.id}`} className="text-acento hover:underline">
                 N.º {cotizacion!.numero}
-              </Link>{' '}
-              y está repartido por concepto. No se cambia aquí: si el trabajo cambió, abra la cotización y use
-              «Ajustar»; al aprobar la nueva versión, este proyecto se actualiza solo.
+              </Link>
             </p>
             <TablaDesglose lineas={inicial.desglose} total={valorGuardado ?? '0'} />
           </>
         ) : (
           <>
-            <p className="text-sm text-tinta-suave">
-              Escriba cuánto se cobra por cada concepto. El valor del proyecto es la suma.
-            </p>
+
             {datos.desglose.length > 0 && (
               <ul className="space-y-3">
                 {datos.desglose.map((linea, i) => (

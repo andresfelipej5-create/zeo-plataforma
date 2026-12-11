@@ -8,8 +8,8 @@ import { CampoSelect } from '../../components/CampoSelect'
 import { AreaTexto, CampoTexto } from '../../components/CampoTexto'
 import { Dialogo } from '../../components/Dialogo'
 import { PanelLateral } from '../../components/PanelLateral'
-import { aCentavos } from '../../lib/dinero'
-import { formatoPesos } from '../../lib/formato'
+import { aCentavos, restarDecimales } from '../../lib/dinero'
+import { formatoFecha, formatoPesos } from '../../lib/formato'
 import { usePermiso } from '../auth/AuthContext'
 import { useCuentas } from '../catalogos/api'
 import { useCostos } from '../costos/api'
@@ -17,7 +17,7 @@ import { hoyLocal } from '../costos/fechas'
 import type { CodigoEmpresa } from '../empresa/EmpresaContext'
 import { SelectorProveedor } from '../proveedores/SelectorProveedor'
 import { useAnularEgreso, useCategoriasEgreso, useGastosFijos, useGuardarEgreso } from './api'
-import { CATEGORIA_PROVEEDORES, NOMBRE_EMPRESA, type DatosEgreso, type Egreso } from './types'
+import { CATEGORIA_PROVEEDORES, NOMBRE_EMPRESA, type DatosEgreso, type Egreso, type FacturaEgreso } from './types'
 
 interface Props {
   /** Si viene, se corrige; si no, se registra uno nuevo. */
@@ -28,6 +28,8 @@ interface Props {
   inicial?: Partial<DatosEgreso>
   /** Nombre del gasto fijo propuesto en `inicial`, para la frase de vista previa. */
   conceptoGastoFijo?: string
+  /** Pagar esta factura de proveedor (T-56): empresa, proveedor y categoría salen de ella. */
+  factura?: FacturaEgreso
   onCerrar: () => void
   onListo: (mensaje: string) => void
 }
@@ -36,7 +38,7 @@ interface Props {
  * Registrar o corregir un egreso (E10-1): dinero que salió por algo que no es el costo de un trabajo. Si es un pago
  * a un proveedor, avisa cuando ese proveedor tiene costos por pagar, para no registrar dos veces el mismo pago.
  */
-export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo, onCerrar, onListo }: Props) {
+export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo, factura: facturaAPagar, onCerrar, onListo }: Props) {
   const { data: categorias } = useCategoriasEgreso()
   const { data: cuentas } = useCuentas()
   const { data: gastosFijos } = useGastosFijos()
@@ -55,8 +57,23 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
     gasto_fijo: egreso?.gasto_fijo ?? null,
     referencia: egreso?.referencia ?? '',
     notas: egreso?.notas ?? '',
+    factura: egreso?.factura ?? null,
+    retencion: egreso && egreso.factura ? egreso.retencion : '',
     ...(egreso ? {} : inicial),
+    ...(facturaAPagar && !egreso
+      ? {
+          empresa: facturaAPagar.empresa,
+          categoria: facturaAPagar.categoria,
+          proveedor: facturaAPagar.proveedor,
+          factura: facturaAPagar.id,
+          concepto: `Pago factura ${facturaAPagar.numero} de ${facturaAPagar.proveedor_nombre}`,
+          valor: facturaAPagar.saldo,
+        }
+      : {}),
   }))
+  // Pagar una factura: los datos de la factura no se cambian aquí (el servidor los copia de ella).
+  const deFactura = datos.factura !== null && datos.factura !== undefined
+  const saldoFactura = facturaAPagar?.saldo ?? null
   const [proveedorNombre, setProveedorNombre] = useState(egreso?.proveedor_nombre ?? '')
   const [errores, setErrores] = useState<ErroresFormulario>({ campos: {}, general: null })
   const [anulando, setAnulando] = useState(false)
@@ -95,14 +112,30 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
     const g = gastosFijos?.find((x) => x.id === id)
     setDatos((d) => ({ ...d, gasto_fijo: id, valor: d.valor || g?.valor || '' }))
   }
-  const pagadoA = aProveedor ? proveedorNombre : datos.beneficiario.trim()
+  const pagadoA = deFactura
+    ? (facturaAPagar?.proveedor_nombre ?? egreso?.proveedor_nombre ?? '')
+    : aProveedor
+      ? proveedorNombre
+      : datos.beneficiario.trim()
+  const pasaSaldo =
+    saldoFactura !== null && aCentavos(datos.valor) + aCentavos(datos.retencion ?? '') > aCentavos(saldoFactura)
   const listo =
     datos.empresa !== '' &&
     datos.categoria !== null &&
     datos.concepto.trim() !== '' &&
     aCentavos(datos.valor) > 0n &&
     datos.fecha !== '' &&
-    (!aProveedor || datos.proveedor !== null)
+    (deFactura || !aProveedor || datos.proveedor !== null) &&
+    !pasaSaldo
+
+  /** Al escribir la retención, el valor que sale se ajusta solo: saldo − retención. */
+  function cambiarRetencion(v: string) {
+    setDatos((d) => ({
+      ...d,
+      retencion: v,
+      valor: saldoFactura !== null && aCentavos(v) <= aCentavos(saldoFactura) ? restarDecimales(saldoFactura, v || '0') : d.valor,
+    }))
+  }
 
   const cambiar = <K extends keyof DatosEgreso>(campo: K, valor: DatosEgreso[K]) =>
     setDatos((d) => ({ ...d, [campo]: valor }))
@@ -127,7 +160,9 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
       onListo(
         egreso
           ? 'Listo: el egreso quedó corregido.'
-          : `Listo: se registró que salieron ${formatoPesos(datos.valor)} por ${categoria?.nombre.toLowerCase() ?? ''}.`,
+          : facturaAPagar
+            ? `Listo: se registró el pago de la factura ${facturaAPagar.numero} de ${facturaAPagar.proveedor_nombre}.`
+            : `Listo: se registró que salieron ${formatoPesos(datos.valor)} por ${categoria?.nombre.toLowerCase() ?? ''}.`,
       )
     } catch (e) {
       setErrores(erroresDeApi(e))
@@ -148,12 +183,45 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
   return (
     <PanelLateral
       abierto
-      titulo={egreso ? 'Corregir egreso' : 'Registrar un egreso'}
-      subtitulo="Dinero que salió por algo que no es el costo de un trabajo: impuestos, nómina, arriendo, servicios…"
+      titulo={egreso ? 'Corregir egreso' : facturaAPagar ? 'Registrar el pago' : 'Registrar un egreso'}
+      subtitulo={
+        facturaAPagar
+          ? `Factura ${facturaAPagar.numero} de ${facturaAPagar.proveedor_nombre}`
+          : 'Dinero que salió por algo que no es el costo de un trabajo: impuestos, nómina, arriendo, servicios…'
+      }
       onCerrar={onCerrar}
     >
       <div className="space-y-5">
         {errores.general && <Aviso tono="peligro">{errores.general}</Aviso>}
+        {deFactura && (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-lg bg-sutil p-3 text-sm tabular-nums">
+            <dt className="text-tinta-suave">Proveedor</dt>
+            <dd>{pagadoA}</dd>
+            {facturaAPagar ? (
+              <>
+                <dt className="text-tinta-suave">Factura</dt>
+                <dd>
+                  {facturaAPagar.numero} · {facturaAPagar.concepto}
+                </dd>
+                <dt className="text-tinta-suave">Total</dt>
+                <dd>{formatoPesos(facturaAPagar.total)}</dd>
+                <dt className="text-tinta-suave">Falta pagar</dt>
+                <dd>
+                  <strong>{formatoPesos(facturaAPagar.saldo)}</strong> · vence {formatoFecha(facturaAPagar.fecha_vencimiento)}
+                </dd>
+              </>
+            ) : (
+              <>
+                <dt className="text-tinta-suave">Factura</dt>
+                <dd>{egreso?.factura_numero}</dd>
+              </>
+            )}
+            <dt className="text-tinta-suave">Empresa</dt>
+            <dd>{datos.empresa ? NOMBRE_EMPRESA[datos.empresa] : ''} · {categoria?.nombre}</dd>
+          </dl>
+        )}
+        {!deFactura && (
+        <>
         <CampoSelect
           etiqueta="¿De qué empresa salió?"
           obligatorio
@@ -214,6 +282,8 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
             error={errores.campos.beneficiario}
           />
         )}
+        </>
+        )}
         <CampoTexto
           etiqueta="¿Qué se pagó?"
           obligatorio
@@ -229,6 +299,15 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
           onCambio={(v) => cambiar('valor', v)}
           error={errores.campos.valor}
         />
+        {deFactura && (
+          <CampoDinero
+            etiqueta="Retención que se le hizo (COP)"
+            valor={datos.retencion ?? ''}
+            onCambio={cambiarRetencion}
+            error={errores.campos.retencion ?? (pasaSaldo ? 'El pago y la retención suman más de lo que falta pagar.' : undefined)}
+            ayuda="Si le retuvo (retención en la fuente), escríbala: el valor que sale se ajusta solo. La retención baja lo que se debe pero no es dinero que salió."
+          />
+        )}
         <CampoFecha
           etiqueta="Fecha en que salió el dinero"
           obligatorio
