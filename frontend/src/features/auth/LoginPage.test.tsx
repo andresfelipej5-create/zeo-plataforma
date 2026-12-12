@@ -11,7 +11,7 @@ function respuesta(status: number, cuerpo: unknown) {
   return Promise.resolve(new Response(JSON.stringify(cuerpo), { status }))
 }
 
-const SIN_SESION = { detail: 'Su sesión se cerró. Ingrese de nuevo para continuar.', codigo: 'sin_sesion' }
+const SIN_SESION = { detail: 'Tu sesión se cerró. Ingresa de nuevo para continuar.', codigo: 'sin_sesion' }
 const USUARIO = { id: 1, username: 'mama', first_name: 'Ana', last_name: '', email: '', roles: [], permisos: [], is_superuser: false }
 
 /** Imita a AppLayout: sin sesión manda a Ingresar recordando la página. */
@@ -78,11 +78,11 @@ describe('LoginPage', () => {
       const ruta = String(url)
       if (ruta.endsWith('/auth/yo/')) return respuesta(403, SIN_SESION)
       if (ruta.endsWith('/auth/csrf/')) return respuesta(200, { csrfToken: 'x' })
-      return respuesta(429, { detail: 'Demasiados intentos seguidos. Espere 12 minutos e intente de nuevo.', codigo: 'demasiados_intentos' })
+      return respuesta(429, { detail: 'Demasiados intentos seguidos. Espera 12 minutos e intenta de nuevo.', codigo: 'demasiados_intentos' })
     })
     montar()
     await ingresar()
-    expect(await screen.findByRole('alert')).toHaveTextContent('Espere 12 minutos')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Espera 12 minutos')
   })
 
   it('si la llave de seguridad venció, la renueva y reintenta sin molestar a la persona', async () => {
@@ -112,7 +112,7 @@ describe('LoginPage', () => {
     expect(await screen.findByText('Página de trabajo de mama en /facturacion')).toBeInTheDocument()
     conSesion = false
     act(() => window.dispatchEvent(new Event(EVENTO_SESION_CERRADA)))
-    expect(await screen.findByText(/Su sesión se cerró por seguridad/)).toBeInTheDocument()
+    expect(await screen.findByText(/Tu sesión se cerró por seguridad/)).toBeInTheDocument()
     await ingresar()
     expect(await screen.findByText('Página de trabajo de mama en /facturacion')).toBeInTheDocument()
   })

@@ -112,7 +112,7 @@ class CotizacionViewSet(FiltroEmpresaMixin, SinBorrarMixin, viewsets.ModelViewSe
     def ajustar(self, request, pk=None):
         """Nueva versión en borrador de una cotización aprobada (D-32). Al aprobarla reemplaza a la anterior."""
         if not request.user.has_perm("cotizaciones.add_cotizacion"):
-            raise PermissionDenied("No tiene permiso para crear cotizaciones.")
+            raise PermissionDenied("No tienes permiso para crear cotizaciones.")
         try:
             nueva = services.ajustar(self.get_object(), request.user)
         except (services.ErrorCotizacion, ParametroNoEncontrado) as error:

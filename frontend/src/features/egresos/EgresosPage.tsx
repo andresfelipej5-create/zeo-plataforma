@@ -224,7 +224,7 @@ function VistaEgresos({ empresa, onListo }: { empresa: FiltroEmpresa; onListo: (
               className="rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta"
             >
               <h3 className="mb-2 text-sm font-medium text-tinta-suave">
-                En qué se fue{categoria !== '' ? ' (toque de nuevo para ver todas)' : ' (toque una para filtrar)'}
+                En qué se fue{categoria !== '' ? ' (toca de nuevo para ver todas)' : ' (toca una para filtrar)'}
               </h3>
               <BarrasHorizontales
                 titulo="Egresos por categoría"

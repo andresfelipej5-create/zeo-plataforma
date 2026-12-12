@@ -25,7 +25,7 @@ from .serializers import (
     RegistrarLoteDianSerializer,
 )
 
-MENSAJE_PESO_LOTE = "Los archivos pesan más de 50 MB en total. Cárguelos en varias veces."
+MENSAJE_PESO_LOTE = "Los archivos pesan más de 50 MB en total. Cárgalos en varias veces."
 
 
 def _error(mensaje: str) -> Response:

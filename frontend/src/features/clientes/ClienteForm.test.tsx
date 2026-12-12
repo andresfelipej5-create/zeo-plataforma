@@ -39,7 +39,7 @@ describe('ClienteForm', () => {
     await userEvent.type(screen.getByLabelText(/Nombre/), 'FUSION')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
     expect(await screen.findByText('Ya existe un cliente con el nombre «FUSION».')).toBeInTheDocument()
-    expect(screen.getByRole('alert')).toHaveTextContent('Revise los campos marcados.')
+    expect(screen.getByRole('alert')).toHaveTextContent('Revisa los campos marcados.')
     expect(screen.getByLabelText(/Nombre/)).toHaveAttribute('aria-invalid', 'true')
   })
 

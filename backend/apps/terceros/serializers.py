@@ -20,7 +20,7 @@ class _TerceroMixin:
     def validate_nombre(self, valor):
         valor = services.normalizar_nombre(valor)
         if not valor:
-            raise serializers.ValidationError("Escriba el nombre.")
+            raise serializers.ValidationError("Escribe el nombre.")
         modelo = self.Meta.model
         repetido = modelo.objects.filter(nombre__iexact=valor)
         if self.instance is not None:
@@ -65,7 +65,7 @@ class ContactoClienteSerializer(serializers.ModelSerializer):
     def validate_nombre(self, valor):
         valor = services.normalizar_nombre(valor)
         if not valor:
-            raise serializers.ValidationError("Escriba el nombre del contacto.")
+            raise serializers.ValidationError("Escribe el nombre del contacto.")
         return valor
 
     def validate_cliente(self, cliente):
@@ -141,5 +141,5 @@ class ProveedorSerializer(_TerceroMixin, serializers.ModelSerializer):
         condicion = datos.get("condicion_pago", getattr(self.instance, "condicion_pago", ""))
         dias = datos.get("dias_credito", getattr(self.instance, "dias_credito", None))
         if condicion == Proveedor.CondicionPago.DIAS_CREDITO and dias is None:
-            raise serializers.ValidationError({"dias_credito": ["Indique cuántos días de crédito da este proveedor."]})
+            raise serializers.ValidationError({"dias_credito": ["Indica cuántos días de crédito da este proveedor."]})
         return datos

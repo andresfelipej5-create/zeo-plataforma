@@ -106,7 +106,7 @@ class RegistrarDocumentoSerializer(serializers.Serializer):
         else:
             datos.pop("reparto", None)
             if "subtotal" not in datos:
-                raise serializers.ValidationError({"subtotal": "Escriba el valor antes de IVA."})
+                raise serializers.ValidationError({"subtotal": "Escribe el valor antes de IVA."})
         return datos
 
 
@@ -137,7 +137,7 @@ class RegistrarLoteDianSerializer(ArchivosDianSerializer):
 
     def validate_elecciones(self, valor):
         if not isinstance(valor, dict) or not valor:
-            raise serializers.ValidationError("Elija al menos una factura para registrar.")
+            raise serializers.ValidationError("Elige al menos una factura para registrar.")
         limpias = {}
         for clave, proyecto in valor.items():
             nuevo = proyecto == services.TRABAJO_NUEVO

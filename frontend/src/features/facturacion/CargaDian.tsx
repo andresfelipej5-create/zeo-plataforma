@@ -48,7 +48,7 @@ export function CargaDian({ lectura, onLeida, onQuitar }: Props) {
       {!f ? (
         <>
           <p className="text-sm">
-            ¿Ya hizo la factura en la DIAN? Cargue el <strong>.zip</strong> que llegó con ella (o el <strong>.xml</strong>)
+            ¿Ya hiciste la factura en la DIAN? Carga el <strong>.zip</strong> que llegó con ella (o el <strong>.xml</strong>)
             y el sistema llena los datos solo.
           </p>
           <Boton

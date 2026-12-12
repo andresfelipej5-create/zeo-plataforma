@@ -112,7 +112,7 @@ class CuentaPorCobrarViewSet(FiltroEmpresaMixin, viewsets.ReadOnlyModelViewSet):
         """Trabajos del cliente que se pueden cobrar sin factura (efectivo o canje, T-48): `?cliente=&empresa=`."""
         cliente = request.query_params.get("cliente", "")
         if not cliente.isdigit():
-            return Response({"detail": "Indique el cliente."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Indica el cliente."}, status=status.HTTP_400_BAD_REQUEST)
         datos = selectors.trabajos_sin_documento(int(cliente), request.query_params.get("empresa"))
         return Response(montos_a_texto(datos))
 

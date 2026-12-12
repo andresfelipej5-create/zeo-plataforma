@@ -28,7 +28,7 @@ export function ProveedorFichaPage() {
   const guardar = useGuardarProveedor()
   const [confirmando, setConfirmando] = useState(false)
 
-  if (esNuevo && !puedeCrear) return <Aviso tono="peligro">No tiene permiso para crear proveedores.</Aviso>
+  if (esNuevo && !puedeCrear) return <Aviso tono="peligro">No tienes permiso para crear proveedores.</Aviso>
 
   if (esNuevo) {
     return (
@@ -100,7 +100,7 @@ export function ProveedorFichaPage() {
         onConfirmar={() => void cambiarActivo()}
       >
         {proveedor.activo
-          ? `«${proveedor.nombre}» dejará de aparecer al registrar costos. Su historial se conserva y puede activarlo de nuevo.`
+          ? `«${proveedor.nombre}» dejará de aparecer al registrar costos. Su historial se conserva y puedes activarlo de nuevo.`
           : `«${proveedor.nombre}» volverá a aparecer al registrar costos.`}
       </Dialogo>
     </>

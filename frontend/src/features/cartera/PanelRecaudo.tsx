@@ -164,7 +164,7 @@ export function PanelRecaudo({ cliente: inicial, documento, onCerrar, onListo }:
     <PanelLateral
       abierto
       titulo={cliente ? `Pago de ${cliente.nombre}` : 'Registrar un pago de un cliente'}
-      subtitulo="Marque lo que paga. El sistema propone el dinero y las retenciones; puede cambiarlos."
+      subtitulo="Marca lo que paga. El sistema propone el dinero y las retenciones; puedes cambiarlos."
       onCerrar={onCerrar}
     >
       <div className="space-y-5">
@@ -225,7 +225,7 @@ export function PanelRecaudo({ cliente: inicial, documento, onCerrar, onListo }:
                             </span>
                             {otraEmpresa && (
                               <span className="block text-sm text-tinta-suave">
-                                Es de {NOMBRE_EMPRESA[d.empresa_codigo]}: regístrelo en otro pago.
+                                Es de {NOMBRE_EMPRESA[d.empresa_codigo]}: regístralo en otro pago.
                               </span>
                             )}
                           </span>
@@ -316,13 +316,13 @@ export function PanelRecaudo({ cliente: inicial, documento, onCerrar, onListo }:
                 opciones={MEDIOS_RECAUDO}
                 value={medio}
                 onChange={(e) => setMedio(e.target.value as MedioRecaudo)}
-                nota={medio === 'CANJE' ? 'Un canje salda lo que debe, pero no cuenta como dinero que entró.' : undefined}
+                nota={medio === 'CANJE' ? 'Un canje salda la deuda, pero no cuenta como dinero que entró.' : undefined}
               />
               {medio === 'BANCO' && (
                 <CampoSelect
                   etiqueta="¿A qué cuenta entró?"
                   obligatorio
-                  opcionVacia="Elija la cuenta"
+                  opcionVacia="Elige la cuenta"
                   opciones={(cuentas ?? []).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))}
                   value={cuenta}
                   onChange={(e) => setCuenta(e.target.value)}

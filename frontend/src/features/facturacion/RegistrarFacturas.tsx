@@ -153,7 +153,7 @@ export function RegistrarFacturas({ onCerrar, onListo }: Props) {
     return (
       <PanelDocumento
         lecturaInicial={fila}
-        subtitulo="Ajuste lo que necesite (por ejemplo, repartirla en varios trabajos) y regístrela. Luego vuelve a la lista."
+        subtitulo="Ajusta lo que necesites (por ejemplo, repartirla en varios trabajos) y regístrala. Luego vuelve a la lista."
         onCerrar={() => setVista({ paso: 'revisar' })}
         onListo={(mensaje) => {
           setAparte((actual) => ({ ...actual, [fila.clave]: mensaje }))
@@ -183,7 +183,7 @@ export function RegistrarFacturas({ onCerrar, onListo }: Props) {
       <PanelLateral
         abierto
         titulo="Registrar facturas"
-        subtitulo="La factura se hace en la DIAN. Aquí se anota para saber cuánto le deben."
+        subtitulo="La factura se hace en la DIAN. Aquí se anota para saber cuánto te deben."
         onCerrar={onCerrar}
       >
         {selector}
@@ -218,9 +218,9 @@ export function RegistrarFacturas({ onCerrar, onListo }: Props) {
               <p className="font-semibold">Leyendo las facturas…</p>
             ) : (
               <>
-                <p className="text-lg font-semibold">{arrastrando ? 'Suéltelas aquí' : 'Arrastre aquí las facturas de la DIAN'}</p>
+                <p className="text-lg font-semibold">{arrastrando ? 'Suéltalas aquí' : 'Arrastra aquí las facturas de la DIAN'}</p>
                 <p className="text-sm text-tinta-suave">
-                  o <span className="font-medium text-acento underline underline-offset-2">toque para elegirlas</span> ·
+                  o <span className="font-medium text-acento underline underline-offset-2">toca para elegirlas</span> ·
                   .zip o .xml, una o varias
                 </p>
               </>
@@ -229,7 +229,7 @@ export function RegistrarFacturas({ onCerrar, onListo }: Props) {
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borde pt-4">
             <p className="text-sm text-tinta-suave">
-              ¿Es una cuenta de cobro (JB) o no tiene el archivo?
+              ¿Es una cuenta de cobro (JB) o no tienes el archivo?
             </p>
             <Boton variante="secundario" icono="editar" onClick={() => setVista({ paso: 'a-mano' })}>
               Escribirla a mano
@@ -262,9 +262,9 @@ export function RegistrarFacturas({ onCerrar, onListo }: Props) {
         <p className="flex-1 text-sm text-tinta-suave" role="status">
           {r.LISTA + r.ELEGIR === 0
             ? una
-              ? 'Todavía no se puede registrar: resuelva lo que dice el mensaje en rojo.'
-              : 'Ninguna se puede registrar todavía: resuelva lo que dicen los mensajes en rojo.'
-            : 'Elija el trabajo de las facturas que quiere registrar.'}
+              ? 'Todavía no se puede registrar: resuelve lo que dice el mensaje en rojo.'
+              : 'Ninguna se puede registrar todavía: resuelve lo que dicen los mensajes en rojo.'
+            : 'Elige el trabajo de las facturas que quieres registrar.'}
         </p>
       )}
       {cuantas > 0 || yaAparte === 0 ? (
@@ -287,7 +287,7 @@ export function RegistrarFacturas({ onCerrar, onListo }: Props) {
     <PanelLateral
       abierto
       ancho="amplio"
-      titulo={una ? 'Revise la factura' : 'Revise las facturas'}
+      titulo={una ? 'Revisa la factura' : 'Revisa las facturas'}
       subtitulo={archivos.map((a) => a.name).join(', ')}
       onCerrar={onCerrar}
       pie={pie}
@@ -344,7 +344,7 @@ function Resumen({ lote }: { lote: LecturaLote }) {
   const total = lote.filas.length
   const partes = [
     r.LISTA && `${r.LISTA} ${r.LISTA === 1 ? 'lista' : 'listas'} para registrar`,
-    r.ELEGIR && `${r.ELEGIR} ${r.ELEGIR === 1 ? 'necesita' : 'necesitan'} que elija el trabajo`,
+    r.ELEGIR && `${r.ELEGIR} ${r.ELEGIR === 1 ? 'necesita' : 'necesitan'} que elijas el trabajo`,
     r.YA_REGISTRADA && `${r.YA_REGISTRADA} ya ${r.YA_REGISTRADA === 1 ? 'estaba registrada' : 'estaban registradas'}`,
     r.BLOQUEADA + r.ERROR && `${r.BLOQUEADA + r.ERROR} con problemas`,
   ].filter(Boolean)
@@ -433,7 +433,7 @@ function FilaFactura({
           ) : (
             <CampoSelect
               etiqueta={`Trabajo de la factura ${numero}`}
-              opcionVacia="Elija el trabajo"
+              opcionVacia="Elige el trabajo"
               value={proyecto === null ? '' : String(proyecto)}
               onChange={(e) =>
                 onProyecto(e.target.value === '' ? null : e.target.value === TRABAJO_NUEVO ? TRABAJO_NUEVO : Number(e.target.value))
@@ -462,7 +462,7 @@ function FilaFactura({
           </div>
           {fila.estado === 'ELEGIR' && (
             <p className="text-xs text-tinta-suave">
-              ¿Cubre varios trabajos? Use «Ajustar en el formulario» para repartirla.
+              ¿Cubre varios trabajos? Usa «Ajustar en el formulario» para repartirla.
             </p>
           )}
         </div>

@@ -30,8 +30,8 @@ export function PaginaError({ dentro = false }: { dentro?: boolean }) {
           </h1>
           <p className="text-tinta-suave">
             {nueva
-              ? 'Recargue la página para usarla. Lo que ya guardó no se pierde.'
-              : 'No es algo que usted haya hecho mal. Recargue la página; si vuelve a pasar, avise a soporte. Lo que ya guardó no se pierde.'}
+              ? 'Recarga la página para usarla. Lo que ya guardaste no se pierde.'
+              : 'No es algo que hayas hecho mal. Recarga la página; si vuelve a pasar, avisa a soporte. Lo que ya guardaste no se pierde.'}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -57,7 +57,7 @@ export function PaginaNoEncontrada() {
     <EstadoVacio
       icono="buscar"
       titulo="Esta página no existe"
-      descripcion="Puede que el enlace esté incompleto o que la página haya cambiado de lugar. Use el menú o vuelva al inicio."
+      descripcion="Puede que el enlace esté incompleto o que la página haya cambiado de lugar. Usa el menú o vuelve al inicio."
       accion={
         <Link
           to="/"

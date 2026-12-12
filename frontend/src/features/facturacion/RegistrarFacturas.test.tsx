@@ -177,11 +177,11 @@ afterEach(() => vi.unstubAllGlobals())
 
 test('un solo botón: carga varios archivos, sugiere el trabajo y registra las elegidas', async () => {
   const { fetchFalso } = montar()
-  expect(screen.getByText('Arrastre aquí las facturas de la DIAN')).toBeInTheDocument()
+  expect(screen.getByText('Arrastra aquí las facturas de la DIAN')).toBeInTheDocument()
   await cargar()
 
   expect(await screen.findByText('Factura ZEO401')).toBeInTheDocument()
-  expect(screen.getByText(/1 lista para registrar, 1 necesita que elija el trabajo, 1 con problemas/)).toBeInTheDocument()
+  expect(screen.getByText(/1 lista para registrar, 1 necesita que elijas el trabajo, 1 con problemas/)).toBeInTheDocument()
   expect(screen.getByText(/Se ignoró 1 archivo/)).toBeInTheDocument()
   expect(screen.getByText('El XML está dañado o incompleto.')).toBeInTheDocument()
   expect((screen.getByLabelText('Trabajo de la factura ZEO401') as HTMLSelectElement).value).toBe('5')

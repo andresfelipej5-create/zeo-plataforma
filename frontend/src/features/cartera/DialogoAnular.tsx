@@ -27,9 +27,9 @@ export function DialogoAnular({ abierto, documento: d, onCancelar, onListo, onEr
     try {
       const otra = candidatos.find((x) => String(x.id) === reemplazo)
       await anular.mutateAsync({ id: d.id, reemplazado_por: otra?.id ?? null })
-      onListo(`Se anuló ${d.numero}${otra ? ` (la reemplaza ${otra.numero})` : ''}. Ya no cuenta en lo que le deben.`)
+      onListo(`Se anuló ${d.numero}${otra ? ` (la reemplaza ${otra.numero})` : ''}. Ya no cuenta en lo que te deben.`)
     } catch (e) {
-      onError(erroresDeApi(e).general ?? 'No se pudo anular. Intente de nuevo.')
+      onError(erroresDeApi(e).general ?? 'No se pudo anular. Intenta de nuevo.')
     }
   }
 
@@ -44,7 +44,7 @@ export function DialogoAnular({ abierto, documento: d, onCancelar, onListo, onEr
       onConfirmar={() => void confirmar()}
     >
       <p>
-        Úselo solo si se registró por error o se anuló en la DIAN. No se borra: queda como anulada y deja de contar en lo
+        Úsalo solo si se registró por error o se anuló en la DIAN. No se borra: queda como anulada y deja de contar en lo
         que le deben.
       </p>
       {candidatos.length > 0 && (
@@ -55,7 +55,7 @@ export function DialogoAnular({ abierto, documento: d, onCancelar, onListo, onEr
             opciones={candidatos.map((x) => ({ valor: String(x.id), etiqueta: `${x.numero} · ${formatoPesos(x.total)}` }))}
             value={reemplazo}
             onChange={(e) => setReemplazo(e.target.value)}
-            ayuda="Si se emitió otra factura en lugar de esta, elíjala: queda anotado en el historial."
+            ayuda="Si se emitió otra factura en lugar de esta, elígela: queda anotado en el historial."
           />
         </div>
       )}

@@ -334,7 +334,7 @@ def _parece_xml(contenido: bytes) -> bool:
 
 def _abrir_zip(contenido: bytes, max_archivos: int) -> tuple[zipfile.ZipFile, list[zipfile.ZipInfo]]:
     if not zipfile.is_zipfile(io.BytesIO(contenido)):
-        raise ErrorArchivoDian("El archivo no es un .zip. Cargue el .zip que llegó con la factura.")
+        raise ErrorArchivoDian("El archivo no es un .zip. Carga el .zip que llegó con la factura.")
     comprimido = zipfile.ZipFile(io.BytesIO(contenido))
     entradas = [e for e in comprimido.infolist() if not e.is_dir() and not _es_basura(e.filename)]
     if len(entradas) > max_archivos:
@@ -388,7 +388,7 @@ def leer_archivo(contenido: bytes, nombre: str = "") -> dict:
         return leer_zip(contenido)
     if nombre.lower().endswith(".xml") or _parece_xml(contenido):
         return {**leer_xml(contenido), "archivo_xml": _base(nombre) or "factura.xml", "archivo_pdf": ""}
-    raise ErrorArchivoDian("El archivo no es un .zip ni un .xml de factura. Cargue el .zip o el .xml de la DIAN.")
+    raise ErrorArchivoDian("El archivo no es un .zip ni un .xml de factura. Carga el .zip o el .xml de la DIAN.")
 
 
 def leer_lote(contenido: bytes, nombre: str = "") -> dict:
@@ -419,10 +419,10 @@ def leer_lote(contenido: bytes, nombre: str = "") -> dict:
                     ignorados.append(ruta)
                     continue
                 if len(facturas) >= MAX_LOTE_ARCHIVOS:
-                    raise ErrorArchivoDian(f"El .zip trae más de {MAX_LOTE_ARCHIVOS} facturas. Divídalo en varios.")
+                    raise ErrorArchivoDian(f"El .zip trae más de {MAX_LOTE_ARCHIVOS} facturas. Divídelo en varios.")
                 descomprimido += e.file_size
                 if descomprimido > MAX_LOTE_DESCOMPRIMIDO:
-                    raise ErrorArchivoDian("El .zip es demasiado grande al descomprimirlo. Divídalo en varios.")
+                    raise ErrorArchivoDian("El .zip es demasiado grande al descomprimirlo. Divídelo en varios.")
                 interno = _leer_entrada(comprimido, e)
                 if bajo.endswith(".zip"):
                     if nivel >= 1:
@@ -447,9 +447,9 @@ def leer_varios(archivos: list[tuple[str, bytes]]) -> dict:
     archivo que no sirve queda como una fila con error y los demás siguen.
     """
     if not archivos:
-        raise ErrorArchivoDian("Elija al menos un archivo .zip o .xml de la DIAN.")
+        raise ErrorArchivoDian("Elige al menos un archivo .zip o .xml de la DIAN.")
     if sum(len(datos) for _, datos in archivos) > MAX_LOTE:
-        raise ErrorArchivoDian("Los archivos pesan más de 50 MB en total. Cárguelos en varias veces.")
+        raise ErrorArchivoDian("Los archivos pesan más de 50 MB en total. Cárgalos en varias veces.")
     if len(archivos) == 1:
         nombre, datos = archivos[0]
         return leer_lote(datos, nombre)
@@ -468,7 +468,7 @@ def leer_varios(archivos: list[tuple[str, bytes]]) -> dict:
         facturas += [{**f, "archivo": f"{prefijo}{f['archivo']}"} for f in lote["facturas"]]
         ignorados += [f"{prefijo}{i}" for i in lote["ignorados"]]
         if len(facturas) > MAX_LOTE_ARCHIVOS:
-            raise ErrorArchivoDian(f"Son más de {MAX_LOTE_ARCHIVOS} facturas. Cárguelas en varias veces.")
+            raise ErrorArchivoDian(f"Son más de {MAX_LOTE_ARCHIVOS} facturas. Cárgalas en varias veces.")
     return {"facturas": facturas, "ignorados": ignorados}
 
 

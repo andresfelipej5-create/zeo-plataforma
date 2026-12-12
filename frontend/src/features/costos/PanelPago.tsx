@@ -130,7 +130,7 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
       onListo(
         `Listo: se registró el pago de ${formatoPesos(total)} a ${proveedor.nombre}` +
           (aCentavos(retenido) > 0n ? ` (con ${formatoPesos(retenido)} de retenciones). ` : '. ') +
-          (aCentavos(queda) > 0n ? `Todavía le debe ${formatoPesos(queda)}.` : 'Quedó al día con este proveedor.'),
+          (aCentavos(queda) > 0n ? `Todavía le debes ${formatoPesos(queda)}.` : 'Quedó al día con este proveedor.'),
       )
     } catch (e) {
       setError(erroresDeApi(e).general)
@@ -141,7 +141,7 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
     <PanelLateral
       abierto
       titulo={`Pagarle a ${proveedor.nombre}`}
-      subtitulo="Marque lo que cubre este pago. Si es un abono, cambie el valor."
+      subtitulo="Marca lo que cubre este pago. Si es un abono, cambia el valor."
       onCerrar={onCerrar}
     >
       <div className="space-y-5">
@@ -209,7 +209,7 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
                         </span>
                         {otraEmpresa && (
                           <span className="block text-sm text-tinta-suave">
-                            Es de {NOMBRE_EMPRESA[c.empresa_codigo]}: páguelo en otro pago.
+                            Es de {NOMBRE_EMPRESA[c.empresa_codigo]}: págalo en otro pago.
                           </span>
                         )}
                       </span>
@@ -271,9 +271,9 @@ export function PanelPago({ proveedor, onCerrar, onListo }: Props) {
                 Se registrará un pago de <strong>{formatoPesos(total)}</strong> a {proveedor.nombre} desde{' '}
                 {empresaPago ? NOMBRE_EMPRESA[empresaPago] : ''}, que cubre{' '}
                 {elegidos.length === 1 ? '1 costo' : `${elegidos.length} costos`}
-                {aCentavos(retenido) > 0n ? ` y le retiene ${formatoPesos(retenido)}` : ''}.{' '}
+                {aCentavos(retenido) > 0n ? ` y le retienes ${formatoPesos(retenido)}` : ''}.{' '}
                 {pasados.length === 0 && vacios.length === 0 && aCentavos(queda) > 0n
-                  ? `Después le quedará debiendo ${formatoPesos(queda)}.`
+                  ? `Después le quedarás debiendo ${formatoPesos(queda)}.`
                   : ''}
                 {pasados.length === 0 && vacios.length === 0 && aCentavos(queda) === 0n
                   ? 'Con esto queda al día.'

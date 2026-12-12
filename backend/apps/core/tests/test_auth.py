@@ -49,7 +49,7 @@ def test_login_incorrecto(api, crear_usuario):
 def test_sin_sesion_responde_con_codigo_para_volver_a_ingresar(api):
     r = api.get(reverse("auth-yo"))
     assert r.status_code == 403
-    assert r.json() == {"detail": "Su sesión se cerró. Ingrese de nuevo para continuar.", "codigo": "sin_sesion"}
+    assert r.json() == {"detail": "Tu sesión se cerró. Ingresa de nuevo para continuar.", "codigo": "sin_sesion"}
 
 
 def test_csrf_fallido_responde_json_en_espanol(crear_usuario):
@@ -90,7 +90,7 @@ def test_limite_de_intentos_por_usuario(api, crear_usuario, settings):
     r = api.post(reverse("auth-login"), {"username": "mama", "password": "clave-segura-123"}, format="json")
     assert r.status_code == 429
     assert r.json()["codigo"] == "demasiados_intentos"
-    assert r.json()["detail"].startswith("Demasiados intentos seguidos. Espere ")
+    assert r.json()["detail"].startswith("Demasiados intentos seguidos. Espera ")
     # Otro usuario desde el mismo equipo todavía puede ingresar.
     crear_usuario("johan")
     r = api.post(reverse("auth-login"), {"username": "johan", "password": "clave-segura-123"}, format="json")

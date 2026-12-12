@@ -118,7 +118,7 @@ test('muestra lo vendido, la ganancia, la pérdida y filtra por cliente al tocar
 
 test('sin permiso de costos no consulta', async () => {
   const pedidos = montar(['proyectos.view_proyecto'])
-  expect(screen.getByText(/necesita permiso/)).toBeInTheDocument()
+  expect(screen.getByText(/necesitas permiso/)).toBeInTheDocument()
   expect(pedidos).toHaveLength(0)
 })
 

@@ -163,7 +163,7 @@ export function ItemsCotizacion({
                         cambiar(i, fila.descripcion.trim() ? { categoria } : { categoria, descripcion: nombre })
                       }}
                     >
-                      <option value="">Elija qué es…</option>
+                      <option value="">Elige qué es…</option>
                       {categorias.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.nombre}
@@ -215,7 +215,7 @@ export function ItemsCotizacion({
                   <div>
                     <Etiqueta
                       htmlFor={id('valor_unitario')}
-                      ayuda="En pesos colombianos. Escriba solo el número: los puntos se ponen solos."
+                      ayuda="En pesos colombianos. Escribe solo el número: los puntos se ponen solos."
                     >
                       Valor por unidad
                     </Etiqueta>
@@ -263,7 +263,7 @@ export function ItemsCotizacion({
                     <div>
                       <Etiqueta
                         htmlFor={id('fuente')}
-                        ayuda="Si lo presta un proveedor, elíjalo y ponga lo que cobra: así se calcula la ganancia."
+                        ayuda="Si lo presta un proveedor, elígelo y pon lo que cobra: así se calcula la ganancia."
                       >
                         ¿Quién lo presta?
                       </Etiqueta>
@@ -301,7 +301,7 @@ export function ItemsCotizacion({
                               cambiar(i, { proveedor: e.target.value ? Number(e.target.value) : null })
                             }
                           >
-                            <option value="">Elija el proveedor…</option>
+                            <option value="">Elige el proveedor…</option>
                             {fila.proveedor && !todos.some((p) => p.id === fila.proveedor) && (
                               <option value={fila.proveedor}>{fila.proveedor_nombre}</option>
                             )}
@@ -355,7 +355,7 @@ export function ItemsCotizacion({
       </ol>
       {filas.length === 0 && (
         <p className="rounded-xl border border-dashed border-borde p-6 text-center text-tinta-suave">
-          Todavía no hay ítems. Use «Agregar ítem» para empezar.
+          Todavía no hay ítems. Usa «Agregar ítem» para empezar.
         </p>
       )}
       {!soloLectura && (

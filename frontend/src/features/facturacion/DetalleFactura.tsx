@@ -105,7 +105,7 @@ export function DetalleFactura({ factura, modoInicial = 'detalle', puedeCobrar, 
         <div ref={arriba} className="scroll-mt-6 space-y-6">
           {aviso && <Aviso tono="exito">{aviso}</Aviso>}
           {error && <Aviso tono="peligro">{error}</Aviso>}
-          {estado === 'ANULADA' && <Aviso>Esta factura está anulada: no cuenta en lo que le deben.</Aviso>}
+          {estado === 'ANULADA' && <Aviso>Esta factura está anulada: no cuenta en lo que te deben.</Aviso>}
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <EtiquetaEstadoFactura estado={estado} />
@@ -168,7 +168,7 @@ export function DetalleFactura({ factura, modoInicial = 'detalle', puedeCobrar, 
             ) : !movimientos.data || movimientos.data.movimientos.length === 0 ? (
               <p className="rounded-lg border border-dashed border-borde-fuerte p-4 text-tinta-suave">
                 Todavía no tiene pagos.
-                {sePuedeCobrar && ' Use «Registrar pago» cuando el cliente pague.'}
+                {sePuedeCobrar && ' Usa «Registrar pago» cuando el cliente pague.'}
               </p>
             ) : (
               <ol className="divide-y divide-borde rounded-xl border border-borde">

@@ -165,7 +165,7 @@ export function CotizacionDocumentoPage() {
         <EnlaceVolver a={`/cotizaciones/${cotizacion.id}`} texto="Volver a la cotización" />
         <div className="flex items-center gap-3">
           <p className="hidden text-sm text-tinta-suave md:block">
-            Para PDF: en la ventana de imprimir elija «Guardar como PDF».
+            Para PDF: en la ventana de imprimir elige «Guardar como PDF».
           </p>
           <Boton icono="imprimir" onClick={() => window.print()}>
             Imprimir o guardar PDF
@@ -174,7 +174,7 @@ export function CotizacionDocumentoPage() {
       </div>
       {cotizacion.estado === 'ANULADA' && (
         <div className="mx-auto mb-4 max-w-4xl">
-          <Aviso tono="peligro">Esta cotización está anulada: no la envíe al cliente.</Aviso>
+          <Aviso tono="peligro">Esta cotización está anulada: no la envíes al cliente.</Aviso>
         </div>
       )}
       <Documento c={cotizacion} />

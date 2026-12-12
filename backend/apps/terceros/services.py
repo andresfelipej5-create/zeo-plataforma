@@ -52,10 +52,10 @@ def validar_documento(tipo: str, numero: str, dv: str) -> tuple[str, str]:
 
     if not numero:
         if dv:
-            raise DocumentoInvalido("digito_verificacion", "Escriba el número de documento antes del dígito.")
+            raise DocumentoInvalido("digito_verificacion", "Escribe el número de documento antes del dígito.")
         return "", ""
     if not tipo:
-        raise DocumentoInvalido("tipo_documento", "Indique el tipo de documento.")
+        raise DocumentoInvalido("tipo_documento", "Indica el tipo de documento.")
     if tipo in _TIPOS_NUMERICOS and not numero.isdigit():
         raise DocumentoInvalido("numero_documento", "El número de documento debe tener solo números.")
     if tipo != TipoDocumento.NIT:

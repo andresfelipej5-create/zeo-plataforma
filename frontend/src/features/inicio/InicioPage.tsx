@@ -109,11 +109,11 @@ export function InicioPage() {
         </h1>
       </header>
 
-      {!permitido && <Aviso tono="neutro">Su usuario no tiene acceso al calendario de trabajos.</Aviso>}
-      {error && <ErrorCarga error={errorCarga} que="su día" onReintentar={reintentar} />}
+      {!permitido && <Aviso tono="neutro">Tu usuario no tiene acceso al calendario de trabajos.</Aviso>}
+      {error && <ErrorCarga error={errorCarga} que="tu día" onReintentar={reintentar} />}
       {cargando && (
         <div className="space-y-3 rounded-2xl border border-borde bg-superficie p-6">
-          <CargandoAccesible texto="Revisando su calendario…" />
+          <CargandoAccesible texto="Revisando tu calendario…" />
           <Esqueleto className="h-5 w-3/4" />
           <Esqueleto className="h-5 w-1/2" />
         </div>
@@ -160,7 +160,7 @@ export function InicioPage() {
             <EstadoVacio
               icono="calendario"
               titulo="La semana está libre"
-              descripcion="Cuando agende un trabajo, aparecerá aquí con su hora."
+              descripcion="Cuando agendes un trabajo, aparecerá aquí con su hora."
             />
           )}
         </div>
@@ -169,7 +169,7 @@ export function InicioPage() {
           <RecordatorioCobros />
           <RecordatorioPagos />
           <section aria-label="Atajos" className="space-y-3">
-            <h2 className="text-lg font-semibold">¿Qué quiere hacer?</h2>
+            <h2 className="text-lg font-semibold">¿Qué quieres hacer?</h2>
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
               {puedeAgendar && agenda && (
                 <Atajo
@@ -266,7 +266,7 @@ function RecordatorioCobros() {
   if (aCentavos(t.vencido) === 0n && aCentavos(t.por_vencer) === 0n) return null
   return (
     <TarjetaRecordatorio
-      titulo="Lo que le deben"
+      titulo="Lo que te deben"
       frase={fraseLado('COBRAR', t, data.dias_por_vencer)}
       urgente={aCentavos(t.vencido) > 0n}
       enlace="/cartera?vista=cobrar&estado=VENCIDO"

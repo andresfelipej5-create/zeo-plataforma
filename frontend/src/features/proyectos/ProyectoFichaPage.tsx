@@ -67,13 +67,13 @@ export function ProyectoFichaPage() {
   })
 
   if (esNuevo) {
-    if (!puedeCrear) return <Aviso tono="peligro">No tiene permiso para crear proyectos.</Aviso>
+    if (!puedeCrear) return <Aviso tono="peligro">No tienes permiso para crear proyectos.</Aviso>
     return (
       <>
         <EncabezadoPagina
           titulo="Nuevo proyecto"
           volver={volver}
-          descripcion="Normalmente los proyectos se crean solos al aprobar una cotización. Use esto para un trabajo sin cotización."
+          descripcion="Normalmente los proyectos se crean solos al aprobar una cotización. Usa esto para un trabajo sin cotización."
         />
         <ProyectoForm
           esNuevo
@@ -126,7 +126,7 @@ export function ProyectoFichaPage() {
       )}
       {recienCreado && (
         <div className="mb-4">
-          <Aviso tono="exito">Proyecto creado. Ahora puede agendar sus días abajo.</Aviso>
+          <Aviso tono="exito">Proyecto creado. Ahora puedes agendar sus días abajo.</Aviso>
         </div>
       )}
 

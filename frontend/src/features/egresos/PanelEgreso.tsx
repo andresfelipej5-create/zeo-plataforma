@@ -225,7 +225,7 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
         <CampoSelect
           etiqueta="¿De qué empresa salió?"
           obligatorio
-          opcionVacia="Elija…"
+          opcionVacia="Elige…"
           opciones={(['ZEO', 'JB'] as const).map((e) => ({ valor: e, etiqueta: NOMBRE_EMPRESA[e] }))}
           value={datos.empresa}
           onChange={(e) =>
@@ -236,7 +236,7 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
         <CampoSelect
           etiqueta="¿Para qué fue?"
           obligatorio
-          opcionVacia="Elija la categoría…"
+          opcionVacia="Elige la categoría…"
           opciones={opcionesCategoria.map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))}
           value={datos.categoria === null ? '' : String(datos.categoria)}
           onChange={(e) => cambiarCategoria(e.target.value ? Number(e.target.value) : null)}
@@ -268,7 +268,7 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
             {costosPendientes > 0 && (
               <Aviso tono="alerta">
                 {proveedorNombre} tiene {costosPendientes === 1 ? 'un costo' : `${costosPendientes} costos`} de trabajos
-                por pagar. Si este pago es por un trabajo, regístrelo en Cartera › Por pagar, no aquí: así no se cuenta
+                por pagar. Si este pago es por un trabajo, regístralo en Cartera › Por pagar, no aquí: así no se cuenta
                 dos veces.
               </Aviso>
             )}
@@ -305,7 +305,7 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
             valor={datos.retencion ?? ''}
             onCambio={cambiarRetencion}
             error={errores.campos.retencion ?? (pasaSaldo ? 'El pago y la retención suman más de lo que falta pagar.' : undefined)}
-            ayuda="Si le retuvo (retención en la fuente), escríbala: el valor que sale se ajusta solo. La retención baja lo que se debe pero no es dinero que salió."
+            ayuda="Si le retuviste (retención en la fuente), escríbela: el valor que sale se ajusta solo. La retención baja lo que se debe pero no es dinero que salió."
           />
         )}
         <CampoFecha
@@ -366,7 +366,7 @@ export function PanelEgreso({ egreso, empresaInicial, inicial, conceptoGastoFijo
         onCancelar={() => setAnulando(false)}
         onConfirmar={() => void confirmarAnular()}
       >
-        Úselo solo si se registró por error. No se borra: queda en el historial como anulado.
+        Úsalo solo si se registró por error. No se borra: queda en el historial como anulado.
       </Dialogo>
     </PanelLateral>
   )

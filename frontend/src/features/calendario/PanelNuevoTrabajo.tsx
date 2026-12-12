@@ -48,7 +48,7 @@ export function PanelNuevoTrabajo({ fecha, proyecto, onCerrar, onListo }: Props)
     <PanelLateral
       abierto
       titulo="Agendar un trabajo"
-      subtitulo={`Empieza el ${formatoFecha(fecha)}. Puede cambiar los días abajo.`}
+      subtitulo={`Empieza el ${formatoFecha(fecha)}. Puedes cambiar los días abajo.`}
       onCerrar={onCerrar}
     >
       {!proyecto && puedeCrear && (
@@ -108,7 +108,7 @@ function TrabajoNuevo({ fecha, onListo }: { fecha: string; onListo: (m: string) 
   const [dias, setDias] = useState<Dias>(diasVacios(fecha))
   const [errores, setErrores] = useState<ErroresFormulario>({ campos: {}, general: null })
 
-  const falta = !cliente.id ? 'Elija o escriba el cliente.' : !contarDias(dias.desde, dias.hasta) ? 'Revise los días.' : null
+  const falta = !cliente.id ? 'Elige o escribe el cliente.' : !contarDias(dias.desde, dias.hasta) ? 'Revisa los días.' : null
 
   async function enviar() {
     setErrores({ campos: {}, general: null })
@@ -140,7 +140,7 @@ function TrabajoNuevo({ fecha, onListo }: { fecha: string; onListo: (m: string) 
     <div className="space-y-6">
       <p className="text-tinta-suave">
         Para trabajos que <strong>no necesitan cotización</strong>. Si el trabajo viene de una cotización, el proyecto se
-        crea solo al aprobarla: elija «Un proyecto que ya existe».
+        crea solo al aprobarla: elige «Un proyecto que ya existe».
       </p>
       {errores.general && <Aviso tono="peligro">{errores.general}</Aviso>}
 
@@ -191,13 +191,13 @@ function TrabajoNuevo({ fecha, onListo }: { fecha: string; onListo: (m: string) 
         <CamposDias valor={dias} onCambio={setDias} errores={errorDias} />
       </Paso>
 
-      <Paso numero={4} titulo="¿Cuánto vale? (si ya lo sabe)">
+      <Paso numero={4} titulo="¿Cuánto vale? (si ya lo sabes)">
         <CampoDinero
           etiqueta="Valor antes de IVA (COP)"
           valor={valor}
           onCambio={setValor}
           error={errores.campos.valor_neto}
-          ayuda="Si aún no lo sabe, déjelo vacío: lo puede poner después en el proyecto."
+          ayuda="Si aún no lo sabes, déjalo vacío: lo puedes poner después en el proyecto."
         />
       </Paso>
 
@@ -254,7 +254,7 @@ function DiasDeProyecto({
           <SelectorBuscable
             etiqueta="Proyecto"
             obligatorio
-            placeholder="Escriba el cliente, la marca o el mes"
+            placeholder="Escribe el cliente, la marca o el mes"
             opciones={(data?.results ?? []).map((p) => ({
               valor: p.id,
               etiqueta: [p.cliente_nombre, p.referencia].filter(Boolean).join(' · '),
@@ -274,7 +274,7 @@ function DiasDeProyecto({
         <CamposDias valor={dias} onCambio={setDias} errores={errores.campos} />
       </Paso>
       <div className="space-y-2 border-t border-borde pt-4">
-        {!elegido && <p className="text-sm text-alerta">Elija el proyecto.</p>}
+        {!elegido && <p className="text-sm text-alerta">Elige el proyecto.</p>}
         <Boton
           className="w-full"
           onClick={() => void enviar()}

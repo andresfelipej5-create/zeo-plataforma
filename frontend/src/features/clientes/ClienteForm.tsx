@@ -97,7 +97,7 @@ export function ClienteForm({ inicial, onGuardar, soloLectura = false, textoBoto
           type="number"
           min={0}
           inputMode="numeric"
-          ayuda="Cuántos días suele tardar en pagar. Déjelo vacío si no lo sabe."
+          ayuda="Cuántos días suele tardar en pagar. Déjalo vacío si no lo sabes."
           value={diasPago}
           onChange={(ev) => setDiasPago(ev.target.value)}
           error={e.dias_pago}

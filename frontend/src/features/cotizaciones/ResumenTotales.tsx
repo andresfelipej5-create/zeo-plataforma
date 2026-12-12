@@ -40,7 +40,7 @@ interface Props {
 /** Totales calculados por el servidor + costo y margen esperado (lado de costo de los ítems). */
 export function ResumenTotales({ datos, sumarRetenciones, calculando = false }: Props) {
   if (!datos) {
-    return <p className="text-tinta-suave">{calculando ? 'Calculando…' : 'Agregue ítems para ver los totales.'}</p>
+    return <p className="text-tinta-suave">{calculando ? 'Calculando…' : 'Agrega ítems para ver los totales.'}</p>
   }
   const margenPct =
     Number(datos.subtotal) > 0 ? `${Math.round((Number(datos.margen_esperado) / Number(datos.subtotal)) * 100)} %` : '—'

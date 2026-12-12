@@ -410,7 +410,7 @@ def test_otros_impuestos_y_varias_tarifas_bloquean_con_mensaje_propio(nit_zeo, c
 def test_cliente_desconocido_y_emisor_ajeno_bloquean(nit_zeo):
     r = revisar(zip_dian("111222333"))
     assert any("no una empresa de la plataforma" in b for b in r["bloqueos"])
-    assert any("Créelo primero" in b for b in r["bloqueos"])
+    assert any("Créalo primero" in b for b in r["bloqueos"])
 
 
 def test_no_validada_por_la_dian_bloquea(nit_zeo, cliente):
@@ -585,7 +585,7 @@ def test_lote_con_factura_repetida_y_ya_registrada(nit_zeo, cliente):
     filas = services.revisar_lote_dian([("lote.zip", contenido)], hoy=HOY)["filas"]
     estados = {f["archivo"]: f["estado"] for f in filas}
     assert estados == {"a.xml": "ELEGIR", "copia/a.xml": "BLOQUEADA", "b.xml": "YA_REGISTRADA"}
-    assert "repetida en lo que cargó" in next(f for f in filas if f["archivo"] == "copia/a.xml")["bloqueos"][0]
+    assert "repetida en lo que cargaste" in next(f for f in filas if f["archivo"] == "copia/a.xml")["bloqueos"][0]
 
 
 def test_lote_un_xml_suelto_tambien_sirve(nit_zeo, cliente):

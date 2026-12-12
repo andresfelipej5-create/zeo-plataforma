@@ -56,7 +56,7 @@ describe('textos', () => {
       vencidos: 1,
       terceros: 2,
     }
-    expect(fraseLado('COBRAR', t, 7)).toMatch(/^Le deben \$\s?1\.500\.000: 3 facturas de 2 clientes\. \$\s?500\.000 ya están vencidos/)
+    expect(fraseLado('COBRAR', t, 7)).toMatch(/^Te deben \$\s?1\.500\.000: 3 facturas de 2 clientes\. \$\s?500\.000 ya están vencidos/)
   })
 })
 

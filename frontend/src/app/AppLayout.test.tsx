@@ -113,8 +113,8 @@ describe('AppLayout', () => {
   it('el recordatorio diario aparece una vez al día y la campana cuenta los trabajos de hoy', async () => {
     const { unmount } = montar()
     const aviso = await screen.findByRole('region', { name: 'Recordatorio de hoy' })
-    expect(aviso).toHaveTextContent('Hoy tiene 1 trabajo: RIO, rodaje.')
-    expect(screen.getByRole('link', { name: 'Recordatorios. Hoy tiene 1 trabajo.' })).toHaveAttribute('href', '/')
+    expect(aviso).toHaveTextContent('Hoy tienes 1 trabajo: RIO, rodaje.')
+    expect(screen.getByRole('link', { name: 'Recordatorios. Hoy tienes 1 trabajo.' })).toHaveAttribute('href', '/')
 
     await userEvent.click(screen.getByRole('button', { name: 'Entendido' }))
     expect(screen.queryByRole('region', { name: 'Recordatorio de hoy' })).not.toBeInTheDocument()

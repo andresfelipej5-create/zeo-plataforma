@@ -121,7 +121,7 @@ export function CotizacionesPage() {
     <>
       <EncabezadoPagina
         titulo="Cotizaciones"
-        descripcion="Historial de todas las cotizaciones. Toque una para verla, imprimirla o marcar la respuesta del cliente."
+        descripcion="Historial de todas las cotizaciones. Toca una para verla, imprimirla o marcar la respuesta del cliente."
         acciones={
           puedeCrear && (
             <Boton
@@ -223,7 +223,7 @@ export function CotizacionesPage() {
             vacio={
               hayFiltros
                 ? 'No hay cotizaciones con esos filtros. Pruebe «Quitar filtros».'
-                : 'Todavía no hay cotizaciones. Empiece con «Nueva cotización».'
+                : 'Todavía no hay cotizaciones. Empieza con «Nueva cotización».'
             }
           />
           <Paginador

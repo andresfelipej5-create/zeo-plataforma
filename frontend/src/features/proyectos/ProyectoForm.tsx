@@ -135,7 +135,7 @@ export function ProyectoForm({
             valor={datos.fecha_inicio}
             onCambio={(v) => cambiar({ fecha_inicio: v })}
             error={error('fecha_inicio')}
-            ayuda="El mes del proyecto se toma de esta fecha. Si aún no sabe el día, déjela vacía y elija el mes."
+            ayuda="El mes del proyecto se toma de esta fecha. Si aún no sabes el día, déjala vacía y elige el mes."
           />
           <CampoFecha
             etiqueta="Termina el"
@@ -143,7 +143,7 @@ export function ProyectoForm({
             min={datos.fecha_inicio || undefined}
             onCambio={(v) => cambiar({ fecha_fin: v })}
             error={error('fecha_fin')}
-            ayuda="Opcional. Si es un solo día, déjela vacía."
+            ayuda="Opcional. Si es un solo día, déjala vacía."
           />
         </div>
         {!datos.fecha_inicio && (
@@ -151,7 +151,7 @@ export function ProyectoForm({
             <CampoSelect
               etiqueta="Mes del trabajo"
               obligatorio
-              opcionVacia="Elija el mes"
+              opcionVacia="Elige el mes"
               opciones={MESES}
               value={datos.mes}
               onChange={(e) => cambiar({ mes: e.target.value })}
@@ -160,7 +160,7 @@ export function ProyectoForm({
             <CampoSelect
               etiqueta="Año"
               obligatorio
-              opcionVacia="Elija el año"
+              opcionVacia="Elige el año"
               opciones={ANIOS}
               value={datos.anio}
               onChange={(e) => cambiar({ anio: e.target.value })}
@@ -175,8 +175,8 @@ export function ProyectoForm({
           <h2 className="text-lg font-semibold">¿Cuánto vale? (antes de IVA)</h2>
           <Ayuda sobre="Valor del proyecto">
             {deCotizacion
-              ? 'Viene de la cotización y no se cambia aquí. Si el trabajo cambió, abra la cotización y use «Ajustar»: al aprobar la nueva versión, este proyecto se actualiza solo.'
-              : 'Escriba cuánto se cobra por cada concepto. El valor del proyecto es la suma.'}
+              ? 'Viene de la cotización y no se cambia aquí. Si el trabajo cambió, abre la cotización y usa «Ajustar»: al aprobar la nueva versión, este proyecto se actualiza solo.'
+              : 'Escribe cuánto se cobra por cada concepto. El valor del proyecto es la suma.'}
           </Ayuda>
         </div>
         {deCotizacion ? (
@@ -202,7 +202,7 @@ export function ProyectoForm({
                       value={linea.categoria ?? ''}
                       onChange={(e) => cambiarLinea(i, { categoria: e.target.value ? Number(e.target.value) : null })}
                     >
-                      <option value="">Elija el concepto</option>
+                      <option value="">Elige el concepto</option>
                       {(categorias ?? [])
                         .filter((c) => c.id === linea.categoria || !usados.has(c.id))
                         .map((c) => (

@@ -63,7 +63,7 @@ export function RentabilidadPage() {
           <Contenido filtros={filtros} cambiar={cambiar} />
         </>
       ) : (
-        <Aviso tono="neutro">Para ver la rentabilidad necesita permiso para ver los proyectos y sus costos.</Aviso>
+        <Aviso tono="neutro">Para ver la rentabilidad necesitas permiso para ver los proyectos y sus costos.</Aviso>
       )}
     </>
   )
@@ -162,7 +162,7 @@ function Contenido({ filtros, cambiar }: { filtros: FiltrosRentabilidad; cambiar
         <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Por cliente">
           <div className="mb-3 flex items-center gap-1">
             <h2 className="font-semibold">Lo que deja cada cliente</h2>
-            <Ayuda sobre="Lo que deja cada cliente">Toque uno para ver solo sus trabajos.</Ayuda>
+            <Ayuda sobre="Lo que deja cada cliente">Toca uno para ver solo sus trabajos.</Ayuda>
           </div>
           <BarrasHorizontales
             titulo="Ganancia por cliente"
@@ -209,7 +209,7 @@ function Contenido({ filtros, cambiar }: { filtros: FiltrosRentabilidad; cambiar
         <h2 className="flex items-center gap-1 font-semibold">
           Trabajos
           <Ayuda sobre="Trabajos">
-            Toque un trabajo para abrir su ficha. Toque un título de columna para ordenar. Los trabajos cancelados no
+            Toca un trabajo para abrir su ficha. Toca un título de columna para ordenar. Los trabajos cancelados no
             cuentan.
           </Ayuda>
         </h2>

@@ -132,7 +132,7 @@ describe('CalendarioPage', () => {
     expect(within(panel).getByText(/^Se agendará el 15 .*2026\.$/)).toBeInTheDocument()
     // Sin cliente no deja agendar, y lo dice.
     expect(within(panel).getByRole('button', { name: 'Agendar trabajo' })).toBeDisabled()
-    expect(within(panel).getByText('Elija o escriba el cliente.')).toBeInTheDocument()
+    expect(within(panel).getByText('Elige o escribe el cliente.')).toBeInTheDocument()
 
     await userEvent.type(within(panel).getByRole('combobox', { name: /Cliente/ }), 'FUS')
     await userEvent.click(await within(panel).findByRole('option', { name: /FUSION/ }))

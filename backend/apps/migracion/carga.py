@@ -130,7 +130,7 @@ class Cargador:
         if (entidad, clave) not in self.cache:
             v = VinculoCarga.objects.filter(entidad=entidad, clave_natural=clave, revertido=False).first()
             if v is None:
-                raise ErrorCarga(f"Falta {entidad} {clave}: cárguelo primero (fase {FASES[entidad]}).")
+                raise ErrorCarga(f"Falta {entidad} {clave}: cárgalo primero (fase {FASES[entidad]}).")
             self.cache[(entidad, clave)] = MODELOS[entidad].objects.get(pk=v.object_id)
         return self.cache[(entidad, clave)]
 
@@ -389,7 +389,7 @@ def aprobar_ensayo(lote: Lote, usuario) -> Lote:
     if not usuario.has_perm(PERMISO):
         raise ErrorCarga("Solo un administrador con permiso de carga definitiva aprueba el ensayo.")
     if not lote.ensayo_ok:
-        raise ErrorCarga("El lote no tiene un ensayo correcto: corra el ensayo y revise el reporte.")
+        raise ErrorCarga("El lote no tiene un ensayo correcto: corre el ensayo y revisa el reporte.")
     lote.aprobado_por, lote.aprobado_en = usuario, timezone.now()
     lote.save(update_fields=["aprobado_por", "aprobado_en", "actualizado_en"])
     return lote

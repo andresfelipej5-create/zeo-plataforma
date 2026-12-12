@@ -17,8 +17,8 @@ SIN_SESION = "sin_sesion"
 CSRF = "csrf"
 DEMASIADOS_INTENTOS = "demasiados_intentos"
 
-MENSAJE_SIN_SESION = "Su sesión se cerró. Ingrese de nuevo para continuar."
-MENSAJE_CSRF = "La página llevaba mucho tiempo abierta. Recárguela e intente de nuevo."
+MENSAJE_SIN_SESION = "Tu sesión se cerró. Ingresa de nuevo para continuar."
+MENSAJE_CSRF = "La página llevaba mucho tiempo abierta. Recárgala e intenta de nuevo."
 
 
 def _espera(segundos: float | None) -> str:
@@ -39,7 +39,7 @@ def manejar_excepcion(exc, context):
         respuesta.data = {"detail": MENSAJE_CSRF, "codigo": CSRF}
     elif isinstance(exc, exceptions.Throttled):
         respuesta.data = {
-            "detail": f"Demasiados intentos seguidos. Espere {_espera(exc.wait)} e intente de nuevo.",
+            "detail": f"Demasiados intentos seguidos. Espera {_espera(exc.wait)} e intenta de nuevo.",
             "codigo": DEMASIADOS_INTENTOS,
         }
     return respuesta

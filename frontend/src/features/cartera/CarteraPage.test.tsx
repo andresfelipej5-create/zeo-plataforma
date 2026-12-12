@@ -245,7 +245,7 @@ afterEach(() => {
 describe('CarteraPage', () => {
   it('resumen: habla, muestra las cifras y una alerta lleva al detalle filtrado', async () => {
     const fetchFalso = montar(VER)
-    expect(await screen.findByText(/Le deben \$\s?1\.190\.000 y usted debe \$\s?200\.000/)).toBeInTheDocument()
+    expect(await screen.findByText(/Te deben \$\s?1\.190\.000 y debes \$\s?200\.000/)).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Diferencia' })).toHaveTextContent(/990\.000/)
     // El gráfico tiene su tabla con las cifras (no depende solo del color).
     expect(screen.getByText('Ver las cifras en tabla')).toBeInTheDocument()

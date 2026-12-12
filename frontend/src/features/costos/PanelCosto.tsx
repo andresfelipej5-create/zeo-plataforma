@@ -78,7 +78,7 @@ export function PanelCosto({ proyecto, costo, onCerrar, onListo }: Props) {
       onListo(
         costo
           ? 'Listo: el costo quedó corregido.'
-          : `Listo: se registró que le debe ${formatoPesos(datos.valor)} a ${proveedorNombre} por ${concepto.toLowerCase()}.`,
+          : `Listo: se registró que le debes ${formatoPesos(datos.valor)} a ${proveedorNombre} por ${concepto.toLowerCase()}.`,
       )
     } catch (e) {
       setErrores(erroresDeApi(e))
@@ -125,7 +125,7 @@ export function PanelCosto({ proyecto, costo, onCerrar, onListo }: Props) {
         <CampoSelect
           etiqueta="¿Por qué concepto?"
           obligatorio
-          opcionVacia="Elija…"
+          opcionVacia="Elige…"
           opciones={(categorias ?? []).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))}
           value={datos.categoria === null ? '' : String(datos.categoria)}
           onChange={(e) => cambiar('categoria', e.target.value ? Number(e.target.value) : null)}
@@ -175,7 +175,7 @@ export function PanelCosto({ proyecto, costo, onCerrar, onListo }: Props) {
                 ? `Lo paga ${NOMBRE_EMPRESA[paga]} aunque el trabajo es de ${NOMBRE_EMPRESA[proyecto.empresa]}.`
                 : undefined
             }
-            ayuda="Casi siempre paga la empresa del trabajo. Cámbiela solo si la otra empresa le paga a este proveedor."
+            ayuda="Casi siempre paga la empresa del trabajo. Cámbiala solo si la otra empresa le paga a este proveedor."
           />
         )}
         <AreaTexto etiqueta="Notas" rows={2} value={datos.notas} onChange={(e) => cambiar('notas', e.target.value)} />
@@ -183,7 +183,7 @@ export function PanelCosto({ proyecto, costo, onCerrar, onListo }: Props) {
         {listo && (
           <p className="rounded-lg bg-fondo p-3" aria-live="polite">
             {costo ? 'Quedará así: ' : 'Se registrará: '}
-            le debe <strong>{formatoPesos(datos.valor)}</strong> a <strong>{proveedorNombre}</strong> por{' '}
+            le debes <strong>{formatoPesos(datos.valor)}</strong> a <strong>{proveedorNombre}</strong> por{' '}
             {concepto.toLowerCase()}
             {paga !== proyecto.empresa ? ` (lo paga ${NOMBRE_EMPRESA[paga]})` : ''}.{fraseVence}
           </p>
@@ -210,7 +210,7 @@ export function PanelCosto({ proyecto, costo, onCerrar, onListo }: Props) {
       >
         {tienePagos
           ? 'Este costo ya tiene pagos: primero hay que anular el pago en «Costos y pagos».'
-          : 'Úselo solo si se registró por error. No se borra: queda en el historial como anulado.'}
+          : 'Úsalo solo si se registró por error. No se borra: queda en el historial como anulado.'}
       </Dialogo>
     </PanelLateral>
   )

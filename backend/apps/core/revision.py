@@ -58,7 +58,7 @@ def resolver(marca: MarcaRevision, *, usuario, resolucion: str) -> MarcaRevision
     if marca.resuelta:
         raise ErrorRevision("Esta revisión ya estaba resuelta.")
     if not (resolucion or "").strip():
-        raise ErrorRevision("Escriba qué se decidió al revisarlo.")
+        raise ErrorRevision("Escribe qué se decidió al revisarlo.")
     marca.resuelta = True
     marca.resuelta_por = usuario
     marca.resuelta_en = timezone.now()

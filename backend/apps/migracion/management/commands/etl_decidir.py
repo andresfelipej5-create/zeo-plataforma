@@ -32,4 +32,4 @@ class Command(BaseCommand):
             )
         except ErrorDecision as error:
             raise CommandError(str(error)) from error
-        self.stdout.write(self.style.SUCCESS(f"Decisión {d.pk} registrada. Vuelva a transformar para aplicarla."))
+        self.stdout.write(self.style.SUCCESS(f"Decisión {d.pk} registrada. Vuelve a transformar para aplicarla."))

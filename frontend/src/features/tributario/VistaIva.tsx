@@ -37,7 +37,7 @@ export function VistaIva({ empresa, rango }: { empresa: CodigoEmpresa; rango: Ra
   if (!data.aplica) {
     return (
       <Aviso tono="neutro" titulo="Esta empresa no es responsable de IVA">
-        Sus facturas no cobran IVA, así que no hay IVA que declarar. Si eso cambió, actualízalo en «Mi perfil».
+        Tus facturas no cobran IVA, así que no hay IVA que declarar. Si eso cambió, actualízalo en «Mi perfil».
       </Aviso>
     )
   }

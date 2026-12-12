@@ -195,7 +195,7 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
         >
           <p>
             El Excel los daba por pagados, pero no hay un pago que lo pruebe. No suman en lo que se debe hasta que los
-            revise.
+            revises.
           </p>
           <Boton variante="enlace" onClick={() => setSoloPorConfirmar((v) => !v)}>
             {soloPorConfirmar ? 'Ver todo' : 'Revisarlos'}
@@ -205,7 +205,7 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
 
       <div className={`grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 ${isFetching ? 'opacity-70' : ''}`}>
         <Tarjeta
-          titulo={lado === 'COBRAR' ? 'Le deben' : 'Usted debe'}
+          titulo={lado === 'COBRAR' ? 'Te deben' : 'Debes'}
           valor={formatoPesos(tot.saldo)}
           tono="acento"
           detalle={`${tot.cantidad} ${tot.cantidad === 1 ? t.documento : t.documentos} · ${tot.terceros} ${tot.terceros === 1 ? t.tercero.toLowerCase() : t.terceros}`}
@@ -243,7 +243,7 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
             <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Estado">
               <h2 className="mb-3 font-semibold">¿En qué estado está?</h2>
               <GraficoDona
-                titulo={`Estado de lo ${lado === 'COBRAR' ? 'que le deben' : 'que debe'}`}
+                titulo={`Estado de lo ${lado === 'COBRAR' ? 'que te deben' : 'que debes'}`}
                 porciones={porciones}
                 formato={formatoPesos}
                 centro={formatoPesos(tot.saldo)}
@@ -254,7 +254,7 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
             <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Edades">
               <div className="mb-3 flex items-center gap-1">
                 <h2 className="font-semibold">¿Hace cuánto está vencido?</h2>
-                <Ayuda sobre="¿Hace cuánto está vencido?">Toque un rango para ver solo esos.</Ayuda>
+                <Ayuda sobre="¿Hace cuánto está vencido?">Toca un rango para ver solo esos.</Ayuda>
               </div>
               <BarrasHorizontales
                 titulo="Saldo por días de mora"
@@ -432,7 +432,7 @@ function ElegirProveedor({
   onCerrar: () => void
 }) {
   return (
-    <PanelLateral abierto titulo="Pagar a un proveedor" subtitulo="¿A quién le va a pagar?" onCerrar={onCerrar}>
+    <PanelLateral abierto titulo="Pagar a un proveedor" subtitulo="¿A quién le vas a pagar?" onCerrar={onCerrar}>
       <SelectorProveedor valor={null} onCambio={(p) => p && onElegir({ id: p.id, nombre: p.nombre })} />
     </PanelLateral>
   )

@@ -165,7 +165,8 @@ parte de egresos que importa de costos/proyectos), proveedor creado solo, pago c
 nadie depende de ella), `/impuestos`. Tarifas, umbrales y UVT solo del motor de reglas `apps/tributario/reglas.py`
 (`ReglaTributaria` con vigencia, fuente y estado; lo no confirmado queda POR_VALIDAR y se muestra así); fechas del
 calendario oficial DIAN por NIT (`VencimientoOficial`, migración 0002). Dos llaves de seguridad: permiso del módulo y
-acceso por empresa (`acceso.py`); siempre una sola empresa. Esta pantalla habla de «tú».
+acceso por empresa (`acceso.py`); siempre una sola empresa.
+**Idioma**: toda la plataforma le habla a la persona de **«tú»** (T-68), también los mensajes del backend.
 **Rentabilidad** E7-1 ✅ (T-59): `apps/reportes/rentabilidad.py` (ganancia = `valor_neto` − costos vigentes; sin cancelados; mes del trabajo; 🔶 P-90 en `costo_que_cuenta`), `/rentabilidad` y tarjeta «Cuánto deja» en la ficha del trabajo.
 **ETL de migración** (diseño en `docs/etl/`, aprobado D-36/D-37): etapa 2 = E8-0 ✅ (brechas B-1…B-9: marca
 "por revisar" genérica `core.MarcaRevision` + `apps/core/revision.py`, cobro sin documento y medio del recaudo,

@@ -52,7 +52,7 @@ def test_la_base_sigue_impidiendo_facturas_repetidas():
 
 def test_cuenta_de_cobro_repetida_pide_confirmacion_y_con_ella_se_guarda():
     registrar(jb(), "1")
-    with pytest.raises(services.NumeroRepetido, match="confirme"):
+    with pytest.raises(services.NumeroRepetido, match="confirma"):
         registrar(jb(), "1")
     otra = registrar(jb(), "CC 001", confirmar_numero_repetido=True)
     assert otra.numero == "CC001"

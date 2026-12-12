@@ -46,7 +46,7 @@ export function FasesCotizacion({
   const actual = faseActual(estado)
   const puede = (a: AccionCotizacion) => acciones.includes(a)
   const deshabilitado = bloqueado || ocupado
-  const ayudaBloqueo = bloqueado ? 'Primero guarde los cambios.' : undefined
+  const ayudaBloqueo = bloqueado ? 'Primero guarda los cambios.' : undefined
 
   const textoRespuesta =
     estado === 'APROBADA' ? 'Aprobada' : estado === 'RECHAZADA' ? 'Rechazada' : 'Respuesta del cliente'
@@ -90,8 +90,8 @@ export function FasesCotizacion({
       {estado === 'BORRADOR' && (
         <div className="space-y-3">
           <p className="text-tinta">
-            <strong>Siguiente paso:</strong> cuando esté lista, imprímala o guárdela en PDF, envíesela al cliente y
-            márquela como enviada.
+            <strong>Siguiente paso:</strong> cuando esté lista, imprímela o guárdala en PDF, envíasela al cliente y
+            márcala como enviada.
           </p>
           <div className="flex flex-wrap gap-3">
             <Boton variante="secundario" onClick={onImprimir} disabled={bloqueado} title={ayudaBloqueo}>
@@ -105,7 +105,7 @@ export function FasesCotizacion({
               </Boton>
             )}
           </div>
-          {bloqueado && <p className="text-sm text-alerta">Tiene cambios sin guardar: guárdelos primero.</p>}
+          {bloqueado && <p className="text-sm text-alerta">Tienes cambios sin guardar: guárdalos primero.</p>}
         </div>
       )}
 
@@ -114,7 +114,7 @@ export function FasesCotizacion({
           <p className="flex items-center gap-1 text-lg font-medium">
             ¿Qué respondió el cliente?
             <Ayuda sobre="Si el cliente pide cambios">
-              Si el cliente pide cambios, use «Duplicar»: se crea una copia en borrador para corregirla y reenviarla.
+              Si el cliente pide cambios, usa «Duplicar»: se crea una copia en borrador para corregirla y reenviarla.
             </Ayuda>
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -183,7 +183,7 @@ export function FasesCotizacion({
 
       {estado === 'REEMPLAZADA' && (
         <p className="text-tinta-suave">
-          Esta versión fue <strong>reemplazada</strong> por una más nueva (vea «Versiones»). Se conserva en el
+          Esta versión fue <strong>reemplazada</strong> por una más nueva (mira «Versiones»). Se conserva en el
           historial y no cuenta en los totales.
         </p>
       )}
@@ -191,8 +191,8 @@ export function FasesCotizacion({
       {estado === 'RECHAZADA' && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-tinta">
-            El cliente <strong className="text-peligro">la rechazó</strong>. Queda guardada en el historial. Si quiere
-            hacer una nueva propuesta, duplíquela y ajuste los valores.
+            El cliente <strong className="text-peligro">la rechazó</strong>. Queda guardada en el historial. Si quieres
+            hacer una nueva propuesta, duplícala y ajusta los valores.
           </p>
           {onDuplicar && (
             <Boton variante="secundario" onClick={onDuplicar} disabled={ocupado}>

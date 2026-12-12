@@ -199,7 +199,7 @@ export function FacturacionPage() {
     <>
       <EncabezadoPagina
         titulo="Facturación"
-        descripcion="Las facturas (ZËO) y cuentas de cobro (JB), su estado y cuánto falta por cobrar. Toque una fila para ver todo el detalle."
+        descripcion="Las facturas (ZËO) y cuentas de cobro (JB), su estado y cuánto falta por cobrar. Toca una fila para ver todo el detalle."
         acciones={
           puedeRegistrar ? (
             <Boton icono="mas" onClick={() => setRegistrando(true)}>
@@ -286,7 +286,7 @@ export function FacturacionPage() {
           </div>
           {recortado && (
             <Aviso tono="alerta">
-              Se revisaron las {MAXIMO_EN_CLIENTE} facturas más recientes del periodo. Elija un periodo más corto para
+              Se revisaron las {MAXIMO_EN_CLIENTE} facturas más recientes del periodo. Elige un periodo más corto para
               ver todas.
             </Aviso>
           )}

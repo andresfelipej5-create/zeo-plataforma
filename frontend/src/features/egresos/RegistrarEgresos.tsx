@@ -212,10 +212,10 @@ export function RegistrarEgresos({ empresaInicial, onCerrar, onListo }: Props) {
             ) : (
               <>
                 <p className="text-lg font-semibold">
-                  {arrastrando ? 'Suéltelas aquí' : 'Arrastre aquí las facturas de los proveedores'}
+                  {arrastrando ? 'Suéltalas aquí' : 'Arrastra aquí las facturas de los proveedores'}
                 </p>
                 <p className="text-sm text-tinta-suave">
-                  o <span className="font-medium text-acento underline underline-offset-2">toque para elegirlas</span> ·
+                  o <span className="font-medium text-acento underline underline-offset-2">toca para elegirlas</span> ·
                   .zip o .xml, una o varias
                 </p>
               </>
@@ -223,7 +223,7 @@ export function RegistrarEgresos({ empresaInicial, onCerrar, onListo }: Props) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borde pt-4">
-            <p className="text-sm text-tinta-suave">¿No tiene factura (impuestos, nómina, un pago suelto)?</p>
+            <p className="text-sm text-tinta-suave">¿No tienes factura (impuestos, nómina, un pago suelto)?</p>
             <Boton variante="secundario" icono="editar" onClick={() => setAMano(true)}>
               Registrarlo a mano
             </Boton>
@@ -254,9 +254,9 @@ export function RegistrarEgresos({ empresaInicial, onCerrar, onListo }: Props) {
         <p className="flex-1 text-sm text-tinta-suave" role="status">
           {r.LISTA + r.ELEGIR === 0
             ? una
-              ? 'Todavía no se puede registrar: resuelva lo que dice el mensaje en rojo.'
-              : 'Ninguna se puede registrar todavía: resuelva lo que dicen los mensajes en rojo.'
-            : 'Elija a dónde va cada factura que quiere registrar.'}
+              ? 'Todavía no se puede registrar: resuelve lo que dice el mensaje en rojo.'
+              : 'Ninguna se puede registrar todavía: resuelve lo que dicen los mensajes en rojo.'
+            : 'Elige a dónde va cada factura que quieres registrar.'}
         </p>
       )}
       <Boton
@@ -275,7 +275,7 @@ export function RegistrarEgresos({ empresaInicial, onCerrar, onListo }: Props) {
     <PanelLateral
       abierto
       ancho="amplio"
-      titulo={una ? 'Revise la factura' : 'Revise las facturas'}
+      titulo={una ? 'Revisa la factura' : 'Revisa las facturas'}
       subtitulo={archivos.map((a) => a.name).join(', ')}
       onCerrar={onCerrar}
       pie={pie}
@@ -327,7 +327,7 @@ function Resumen({ lote }: { lote: LecturaCompras }) {
   const total = lote.filas.length
   const partes = [
     r.LISTA && `${r.LISTA} ${r.LISTA === 1 ? 'lista' : 'listas'} para registrar`,
-    r.ELEGIR && `${r.ELEGIR} ${r.ELEGIR === 1 ? 'necesita' : 'necesitan'} que elija la categoría`,
+    r.ELEGIR && `${r.ELEGIR} ${r.ELEGIR === 1 ? 'necesita' : 'necesitan'} que elijas la categoría`,
     r.YA_REGISTRADA && `${r.YA_REGISTRADA} ya ${r.YA_REGISTRADA === 1 ? 'estaba registrada' : 'estaban registradas'}`,
     r.BLOQUEADA + r.ERROR && `${r.BLOQUEADA + r.ERROR} con problemas`,
   ].filter(Boolean)
@@ -460,7 +460,7 @@ function ElegirDestino({
       {destino.tipo === EGRESO ? (
         <CampoSelect
           etiqueta={`Categoría de la factura ${numero}`}
-          opcionVacia="Elija la categoría…"
+          opcionVacia="Elige la categoría…"
           value={destino.categoria === null ? '' : String(destino.categoria)}
           onChange={(e) => onDestino({ tipo: EGRESO, categoria: e.target.value ? Number(e.target.value) : null })}
           opciones={(categoriasEgreso ?? []).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))}
@@ -479,7 +479,7 @@ function ElegirDestino({
           />
           <CampoSelect
             etiqueta={`Concepto del costo de la factura ${numero}`}
-            opcionVacia="Elija el concepto…"
+            opcionVacia="Elige el concepto…"
             value={destino.categoria === null ? '' : String(destino.categoria)}
             onChange={(e) => onDestino({ ...destino, categoria: e.target.value ? Number(e.target.value) : null })}
             opciones={(conceptos ?? []).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))}
@@ -518,7 +518,7 @@ function SelectorTrabajo({
       valor={valor}
       etiquetaValor={nombre}
       cargando={isFetching}
-      placeholder="Busque por cliente, trabajo o mes"
+      placeholder="Busca por cliente, trabajo o mes"
       onBuscar={setTexto}
       onCambio={(v, opcion) => {
         setNombre(opcion?.etiqueta ?? '')

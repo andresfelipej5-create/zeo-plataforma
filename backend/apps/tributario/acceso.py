@@ -58,7 +58,7 @@ def exigir_empresa(request, empresa_id: int) -> None:
 class PermisoTributario(BasePermission):
     """Leer exige `view_perfiltributario`; escribir, además, el permiso que la vista declare en `permiso_escritura`."""
 
-    message = "No tiene permiso para el control tributario."
+    message = "No tienes permiso para el control tributario."
 
     def has_permission(self, request, view):
         usuario = request.user

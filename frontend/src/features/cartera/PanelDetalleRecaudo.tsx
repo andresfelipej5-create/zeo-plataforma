@@ -89,7 +89,7 @@ export function PanelDetalleRecaudo({ recaudo: r, onCerrar, onListo }: Props) {
         onCancelar={() => setConfirmando(false)}
         onConfirmar={() => void confirmar()}
       >
-        Úselo solo si el pago se registró mal. Las facturas que cubría vuelven a quedar pendientes. No se borra: queda en
+        Úsalo solo si el pago se registró mal. Las facturas que cubría vuelven a quedar pendientes. No se borra: queda en
         el historial como anulado.
       </Dialogo>
     </PanelLateral>

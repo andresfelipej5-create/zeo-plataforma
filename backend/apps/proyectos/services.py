@@ -181,7 +181,7 @@ def guardar_proyecto(
     """
     if proyecto is None:
         if empresa is None:
-            raise ErrorProyecto("Indique la empresa.")
+            raise ErrorProyecto("Indica la empresa.")
         proyecto = Proyecto(empresa=empresa, creado_por=usuario)
     else:
         proyecto = Proyecto.objects.select_for_update().get(pk=proyecto.pk)
@@ -196,14 +196,14 @@ def guardar_proyecto(
     if proyecto.fecha_inicio:
         proyecto.anio, proyecto.mes = proyecto.fecha_inicio.year, proyecto.fecha_inicio.month
     if not proyecto.anio or not proyecto.mes:
-        raise ErrorProyecto("Indique la fecha de inicio o el mes del trabajo.")
+        raise ErrorProyecto("Indica la fecha de inicio o el mes del trabajo.")
     if proyecto.fecha_inicio and proyecto.fecha_fin and proyecto.fecha_fin < proyecto.fecha_inicio:
         raise ErrorProyecto("La fecha final no puede ser antes de la inicial.")
 
     viene_de_cotizacion = proyecto.cotizacion_id is not None
     if viene_de_cotizacion and (desglose is not None or "valor_neto" in datos):
         raise ErrorProyecto(
-            "El valor y el desglose de este proyecto vienen de su cotización aprobada. Para cambiarlos, use "
+            "El valor y el desglose de este proyecto vienen de su cotización aprobada. Para cambiarlos, usa "
             "«Ajustar» en la cotización: se crea una nueva versión y, al aprobarla, el proyecto se actualiza."
         )
     if not viene_de_cotizacion:

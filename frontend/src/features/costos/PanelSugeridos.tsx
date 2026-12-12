@@ -64,7 +64,7 @@ export function PanelSugeridos({ proyecto, sugeridos, onCerrar, onListo }: Props
     <PanelLateral
       abierto
       titulo="Traer los costos de la cotización"
-      subtitulo={`Lo que se planeó pagarle a cada proveedor en ${proyecto.nombre}. Revise los valores antes de registrar.`}
+      subtitulo={`Lo que se planeó pagarle a cada proveedor en ${proyecto.nombre}. Revisa los valores antes de registrar.`}
       onCerrar={onCerrar}
     >
       <div className="space-y-4">
@@ -100,7 +100,7 @@ export function PanelSugeridos({ proyecto, sugeridos, onCerrar, onListo }: Props
                   {f.items_sin_costo > 0 && (
                     <p className="mt-1 text-sm text-alerta">
                       La cotización no tenía el costo de {f.items_sin_costo === 1 ? '1 ítem' : `${f.items_sin_costo} ítems`}
-                      : escriba cuánto cobra.
+                      : escribe cuánto cobra.
                     </p>
                   )}
                   {bloqueada && <p className="mt-1 text-sm text-tinta-suave">El proveedor está desactivado.</p>}

@@ -102,7 +102,7 @@ function montar(lectura: LecturaDian, repetido = false) {
     if (url.includes('/documentos-cobro/leer-dian/')) return responder(lectura)
     // B-2: la primera vez la API avisa que el número se repite; con la confirmación, registra.
     if (repetido && url.endsWith('/documentos-cobro/') && opciones?.method === 'POST' && !String(opciones.body).includes('confirmar_numero_repetido'))
-      return responder({ detail: 'Ya hay una cuenta de cobro ZEO300 de otro cliente: confirme que el número es correcto.', codigo: 'numero_repetido' }, 400)
+      return responder({ detail: 'Ya hay una cuenta de cobro ZEO300 de otro cliente: confirma que el número es correcto.', codigo: 'numero_repetido' }, 400)
     if (url.includes('/documentos-cobro/calcular/')) return responder(CALCULO)
     if (url.includes('/documentos-cobro/') && opciones?.method === 'POST')
       return responder({ id: 1, numero: 'ZEO300', total: '1190000.00', fecha_vencimiento: '2026-10-31' }, 201)

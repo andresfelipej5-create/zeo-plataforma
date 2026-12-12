@@ -99,7 +99,7 @@ def normalizar_numero(texto: str, tipo: str) -> str:
     """'zeo 124' → 'ZEO124'; '124' → 'ZEO124' (factura); '5' → 'CC005' (cuenta de cobro); 'cc-5' → 'CC005'."""
     limpio = re.sub(r"[\s.\-_/]", "", texto or "").upper()
     if not limpio:
-        raise ErrorFacturacion("Escriba el número del documento.")
+        raise ErrorFacturacion("Escribe el número del documento.")
     coincide = re.fullmatch(r"([A-Z]*)(\d+)", limpio)
     if not coincide:
         return limpio[:30]
@@ -122,7 +122,7 @@ def validar_reparto(proyecto: Proyecto, reparto: list[tuple[Proyecto, Decimal]])
     vistos: set[int] = set()
     for otro, valor in reparto:
         if otro.pk in vistos:
-            raise ErrorFacturacion(f"El trabajo «{otro}» está dos veces. Déjelo una sola vez.")
+            raise ErrorFacturacion(f"El trabajo «{otro}» está dos veces. Déjalo una sola vez.")
         vistos.add(otro.pk)
         if otro.empresa_id != proyecto.empresa_id or otro.cliente_id != proyecto.cliente_id:
             raise ErrorFacturacion(
@@ -132,7 +132,7 @@ def validar_reparto(proyecto: Proyecto, reparto: list[tuple[Proyecto, Decimal]])
         if otro.estado == Proyecto.Estado.CANCELADO:
             raise ErrorFacturacion(f"El trabajo «{otro}» está cancelado: no se le registran facturas.")
         if valor is None or valor <= 0:
-            raise ErrorFacturacion(f"Escriba cuánto del documento corresponde a «{otro}» (mayor que cero).")
+            raise ErrorFacturacion(f"Escribe cuánto del documento corresponde a «{otro}» (mayor que cero).")
     if proyecto.pk not in vistos:
         raise ErrorFacturacion("El reparto debe incluir el trabajo principal del documento.")
     return sorted(reparto, key=lambda par: par[0].pk != proyecto.pk)
@@ -144,15 +144,15 @@ def revisar_numero(empresa: Empresa, tipo: str, numero: str, fecha_emision: date
     if not DocumentoCobro.objects.filter(empresa=empresa, tipo=tipo, numero=numero).exists():
         return
     if tipo == DocumentoCobro.Tipo.FACTURA:
-        raise ErrorFacturacion(f"Ya hay una factura {numero} registrada. Revise el número.")
+        raise ErrorFacturacion(f"Ya hay una factura {numero} registrada. Revisa el número.")
     if FECHA_CORTE_NUMERACION is not None and fecha_emision >= FECHA_CORTE_NUMERACION:
         raise ErrorFacturacion(
             f"Ya hay una cuenta de cobro {numero}. Desde el {FECHA_CORTE_NUMERACION:%d/%m/%Y} cada cuenta de cobro "
-            "lleva un número nuevo: use el siguiente."
+            "lleva un número nuevo: usa el siguiente."
         )
     if not confirmado:
         raise NumeroRepetido(
-            f"Ya hay una cuenta de cobro {numero} registrada. Si de verdad es otra con el mismo número, confirme "
+            f"Ya hay una cuenta de cobro {numero} registrada. Si de verdad es otra con el mismo número, confirma "
             "para guardarla."
         )
 
@@ -251,13 +251,13 @@ def valores_dian(empresa: Empresa, subtotal: Decimal, fecha: datetime.date, iva_
             raise ErrorFacturacion(
                 f"El IVA de la factura de la DIAN ({pesos(iva_dian)}) no coincide con el que calcula la plataforma "
                 f"({pesos(calculado)}): la diferencia pasa de los {pesos(TOLERANCIA_IVA_DIAN)} que permite la DIAN "
-                "por redondeo. Revise la factura antes de registrarla."
+                "por redondeo. Revisa la factura antes de registrarla."
             )
         iva = iva_dian
     if total_dian is not None and abs(redondear(total_dian) - (subtotal + iva)) > TOLERANCIA_TOTAL_DIAN:
         raise ErrorFacturacion(
             f"El total de la factura de la DIAN ({pesos(total_dian)}) no coincide con el valor antes de IVA más el "
-            f"IVA ({pesos(subtotal + iva)}). Revise la factura antes de registrarla."
+            f"IVA ({pesos(subtotal + iva)}). Revisa la factura antes de registrarla."
         )
     return iva
 
@@ -277,7 +277,7 @@ def no_facturar_de_mas(proyecto: Proyecto, nuevo_valor: Decimal) -> None:
     if nuevo_valor < facturado:
         raise ErrorProyecto(
             f"A este trabajo ya se le facturó {pesos(facturado)} antes de IVA y la nueva versión vale "
-            f"{pesos(nuevo_valor)}. Anule o corrija primero la factura (nota crédito) o revise el valor."
+            f"{pesos(nuevo_valor)}. Anula o corrige primero la factura (nota crédito) o revisa el valor."
         )
 
 
@@ -286,8 +286,8 @@ def no_cancelar_con_facturas(proyecto: Proyecto) -> None:
     """Un trabajo con facturas vigentes no se cancela: primero se anula la factura (o se hace la nota crédito)."""
     if facturado_del_proyecto(proyecto) > 0:
         raise ErrorProyecto(
-            "Este trabajo tiene facturas vigentes. Anule primero la factura (o registre la nota crédito) y luego "
-            "cancélelo."
+            "Este trabajo tiene facturas vigentes. Anula primero la factura (o registra la nota crédito) y luego "
+            "cancélalo."
         )
 
 
@@ -370,7 +370,7 @@ def revisar_lectura(
         else:
             bloqueos.append(
                 f"El cliente {factura['cliente']['nombre']} (NIT {nit_cliente or 'sin NIT'}) no está en la "
-                "plataforma. Créelo primero en Clientes con ese NIT."
+                "plataforma. Créalo primero en Clientes con ese NIT."
             )
     else:
         plataforma["cliente"] = {"id": cliente.pk, "nombre": cliente.nombre}
@@ -389,20 +389,20 @@ def _revisar_origen(factura: dict, bloqueos: list[str], avisos: list[str]) -> No
     if validacion["validada"] is False:
         bloqueos.append(f"La DIAN no validó esta factura ({validacion['mensaje'] or validacion['codigo']}).")
     elif validacion["validada"] is None:
-        avisos.append("El archivo no trae la validación de la DIAN. Confirme que la factura fue aceptada.")
+        avisos.append("El archivo no trae la validación de la DIAN. Confirma que la factura fue aceptada.")
     if factura.get("ambiente") and factura["ambiente"] != "1":
         bloqueos.append(
-            "La factura se hizo en el ambiente de pruebas de la DIAN: no tiene validez legal. Cargue la factura real."
+            "La factura se hizo en el ambiente de pruebas de la DIAN: no tiene validez legal. Carga la factura real."
         )
     cufe = factura["cufe"]
     otros = {c for c in factura.get("cufes_contenedor", []) if c and c != cufe}
     if otros:
         bloqueos.append(
             "El archivo está mezclado o alterado: la validación de la DIAN es de otra factura (el CUFE no coincide). "
-            "Descargue de nuevo el archivo de la DIAN."
+            "Descarga de nuevo el archivo de la DIAN."
         )
     if cufe and not re.fullmatch(r"[0-9a-fA-F]{96}", cufe):
-        avisos.append("El CUFE no tiene el formato de la DIAN (96 letras y números). Revise el archivo.")
+        avisos.append("El CUFE no tiene el formato de la DIAN (96 letras y números). Revisa el archivo.")
     if factura["moneda"] != "COP":
         bloqueos.append(f"La factura está en {factura['moneda']}: la plataforma solo registra facturas en pesos.")
     for quien, parte in (("de la empresa que factura", factura["emisor"]), ("del cliente", factura["cliente"])):
@@ -414,11 +414,11 @@ def _revisar_origen(factura: dict, bloqueos: list[str], avisos: list[str]) -> No
             if parte["dv"] != esperado:
                 avisos.append(
                     f"El dígito de verificación del NIT {quien} ({parte['nit']}-{parte['dv']}) no corresponde: "
-                    f"debería ser {esperado}. Revise la factura."
+                    f"debería ser {esperado}. Revisa la factura."
                 )
     if factura.get("tipo_factura") and factura["tipo_factura"] != "01":
         avisos.append(
-            f"Es una factura de tipo {factura['tipo_factura']} (no es una venta nacional normal, tipo 01). Revísela."
+            f"Es una factura de tipo {factura['tipo_factura']} (no es una venta nacional normal, tipo 01). Revísala."
         )
     for campo, texto in (("descuentos", "descuentos"), ("cargos", "cargos"), ("anticipos", "anticipos")):
         if factura.get(campo):
@@ -431,7 +431,7 @@ def _revisar_valores(empresa: Empresa, factura: dict, plataforma: dict, bloqueos
     for otro in factura.get("otros_impuestos", []):
         bloqueos.append(
             f"La factura cobra {otro['nombre']} ({pesos(otro['valor'])}). La plataforma solo registra facturas con "
-            "IVA: revísela con quien lleva las cuentas."
+            "IVA: revísala con quien lleva las cuentas."
         )
     tarifas = factura.get("tarifas_iva", [])
     if len(tarifas) > 1:
@@ -486,7 +486,7 @@ def avisos_resolucion(factura: dict, hoy: datetime.date) -> list[str]:
             )
         elif hasta - numero < AVISO_NUMEROS_RESTANTES:
             avisos.append(
-                f"Quedan {hasta - numero} números de la resolución de facturación (hasta el {hasta}). Pida a tiempo "
+                f"Quedan {hasta - numero} números de la resolución de facturación (hasta el {hasta}). Pide a tiempo "
                 "una resolución nueva a la DIAN."
             )
     if vence is not None:
@@ -495,7 +495,7 @@ def avisos_resolucion(factura: dict, hoy: datetime.date) -> list[str]:
                 f"La factura se emitió después de que venció la resolución de facturación ({vence:%d/%m/%Y})."
             )
         elif (vence - hoy).days < AVISO_DIAS_RESOLUCION:
-            avisos.append(f"La resolución de facturación vence el {vence:%d/%m/%Y}. Pida a tiempo una nueva a la DIAN.")
+            avisos.append(f"La resolución de facturación vence el {vence:%d/%m/%Y}. Pide a tiempo una nueva a la DIAN.")
     return avisos
 
 
@@ -568,12 +568,12 @@ def datos_cliente_nuevo(factura: dict) -> dict:
     except DocumentoInvalido as error:
         return {"error": f"No se puede crear el cliente de la factura: {error.mensaje}"}
     if not nombre:
-        return {"error": "La factura no trae el nombre del cliente: créelo primero en Clientes."}
+        return {"error": "La factura no trae el nombre del cliente: créalo primero en Clientes."}
     mismo_nombre = Cliente.objects.filter(nombre__iexact=nombre).first()
     if mismo_nombre is not None:
         return {
-            "error": f"Ya hay un cliente llamado «{mismo_nombre.nombre}» sin el NIT {numero}. Agréguele ese NIT en "
-            "Clientes y vuelva a cargar la factura."
+            "error": f"Ya hay un cliente llamado «{mismo_nombre.nombre}» sin el NIT {numero}. Agrégale ese NIT en "
+            "Clientes y vuelve a cargar la factura."
         }
     correo = next((c for c in re.split(r"[;,\s]+", parte.get("correo", "")) if _correo_valido(c)), "")
     return {
@@ -658,7 +658,7 @@ def revisar_lote_dian(archivos: list[tuple[str, bytes]], hoy: datetime.date | No
         clave = _clave_factura(factura, archivo)
         repetida_en = vistos.get(factura["cufe"] or factura["numero"])
         if repetida_en:
-            revision["bloqueos"].insert(0, f"Esta factura está repetida en lo que cargó (también en {repetida_en}).")
+            revision["bloqueos"].insert(0, f"Esta factura está repetida en lo que cargaste (también en {repetida_en}).")
         else:
             vistos[factura["cufe"] or factura["numero"]] = archivo
         sugerido: int | str | None = None
@@ -753,14 +753,14 @@ def _trabajo_para_registrar(factura: dict, eleccion: int | str, usuario, creados
     crear = plataforma["crear"] or {}
     if crear.get("cliente"):
         if not usuario.has_perm("terceros.add_cliente"):
-            raise _NoSeRegistra("No tiene permiso para crear clientes: pida que creen el cliente de esta factura.")
+            raise _NoSeRegistra("No tienes permiso para crear clientes: pide que creen el cliente de esta factura.")
         cliente = _crear_cliente(crear["cliente"], usuario)
         creados.append(f"el cliente {cliente.nombre}")
     else:
         cliente = Cliente.objects.get(pk=plataforma["cliente"]["id"])
     if eleccion == TRABAJO_NUEVO or crear.get("trabajo"):
         if not usuario.has_perm("proyectos.add_proyecto"):
-            raise _NoSeRegistra("No tiene permiso para crear trabajos: pida que creen el trabajo de esta factura.")
+            raise _NoSeRegistra("No tienes permiso para crear trabajos: pide que creen el trabajo de esta factura.")
         creados.append("el trabajo")
         return _crear_trabajo(empresa, cliente, factura, plataforma["numero"], usuario)
     proyecto = (
@@ -785,13 +785,13 @@ def anular_documento(
     if documento.estado == DocumentoCobro.Estado.ANULADO:
         raise ErrorFacturacion("Este documento ya estaba anulado.")
     if tiene_pagos:
-        raise ErrorFacturacion("Este documento ya tiene pagos del cliente. Anule primero el pago.")
+        raise ErrorFacturacion("Este documento ya tiene pagos del cliente. Anula primero el pago.")
     if reemplazado_por is not None:
         nuevo = DocumentoCobro.objects.select_related("proyecto").get(pk=reemplazado_por.pk)
         if nuevo.pk == documento.pk:
             raise ErrorFacturacion("Un documento no se reemplaza a sí mismo.")
         if nuevo.estado != DocumentoCobro.Estado.EMITIDO:
-            raise ErrorFacturacion(f"{nuevo.numero} está anulado: elija el documento vigente que lo reemplaza.")
+            raise ErrorFacturacion(f"{nuevo.numero} está anulado: elige el documento vigente que lo reemplaza.")
         if nuevo.empresa_id != documento.empresa_id or nuevo.proyecto.cliente_id != documento.proyecto.cliente_id:
             raise ErrorFacturacion(f"{nuevo.numero} es de otro cliente o de otra empresa.")
     documento.estado = DocumentoCobro.Estado.ANULADO

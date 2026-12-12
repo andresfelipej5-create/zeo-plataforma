@@ -82,7 +82,7 @@ def registrar_tarifa_ica(empresa, *, tarifa_por_mil: Decimal, vigente_desde: dat
 
     perfil = perfil_de(empresa)
     if not perfil.municipio_ica or not perfil.actividad_economica:
-        raise ValidationError("Primero indique el municipio y la actividad económica (CIIU) en el perfil.")
+        raise ValidationError("Primero indica el municipio y la actividad económica (CIIU) en el perfil.")
     if tarifa_por_mil <= 0 or tarifa_por_mil >= 100:
         raise ValidationError({"tarifa_por_mil": "Escribe la tarifa en «por mil», por ejemplo 9.66."})
     juris = jurisdiccion(perfil.municipio_ica)
@@ -268,7 +268,7 @@ def anular_pago(pago: PagoObligacion, usuario) -> PagoObligacion:
 def anular_obligacion(o: ObligacionTributaria, usuario) -> ObligacionTributaria:
     o = ObligacionTributaria.objects.select_for_update().get(pk=o.pk)
     if o.pagos.filter(activo=True).exists():
-        raise ValidationError("La obligación tiene pagos: anúlelos primero.")
+        raise ValidationError("La obligación tiene pagos: anúlalos primero.")
     o.activo = False
     _auditar(o, usuario)
     o.save(update_fields=["activo", "actualizado_por", "actualizado_en"])
@@ -297,7 +297,7 @@ def saldo_reserva(reserva: ReservaTributaria, hasta: datetime.date | None = None
 def crear_reserva(empresa, datos: dict, usuario) -> ReservaTributaria:
     tipo = datos["tipo"]
     if tipo != "OTRA" and ReservaTributaria.objects.filter(empresa=empresa, tipo=tipo, activo=True).exists():
-        raise ValidationError({"tipo": "Ya hay una reserva de este tipo: use esa para no contar el dinero dos veces."})
+        raise ValidationError({"tipo": "Ya hay una reserva de este tipo: usa esa para no contar el dinero dos veces."})
     r = ReservaTributaria(
         empresa=empresa,
         tipo=tipo,
@@ -355,9 +355,9 @@ def anular_movimiento(m: MovimientoReserva, motivo: str, usuario) -> MovimientoR
     if m.tipo in MovimientoReserva.ENTRADAS:
         saldo = saldo_reserva(m.reserva)["saldo"]
         if saldo - m.valor < 0:
-            raise ValidationError("Sin esta entrada la reserva quedaría en negativo: anule primero las salidas.")
+            raise ValidationError("Sin esta entrada la reserva quedaría en negativo: anula primero las salidas.")
     if hasattr(m, "pago_obligacion") and m.pago_obligacion.activo and motivo != "Se anuló el pago del impuesto.":
-        raise ValidationError("Este movimiento es el pago de un impuesto: anule el pago desde la obligación.")
+        raise ValidationError("Este movimiento es el pago de un impuesto: anula el pago desde la obligación.")
     m.activo = False
     m.motivo_anulacion = motivo.strip()[:200]
     _auditar(m, usuario)

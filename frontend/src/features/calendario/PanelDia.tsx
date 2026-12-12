@@ -121,7 +121,7 @@ function EsteDia({ dia, puedeEditar, onListo }: { dia: DiaAgendado; puedeEditar:
           valor={fecha}
           onCambio={setFecha}
           error={errores.campos.fecha}
-          ayuda="Para mover el trabajo a otro día, cambie la fecha."
+          ayuda="Para mover el trabajo a otro día, cambia la fecha."
         />
         <div className="grid grid-cols-2 gap-4">
           <CampoTexto
@@ -261,7 +261,7 @@ function DatosTrabajo({
             <span className="block text-sm text-tinta-suave">
               {proyecto.cotizacion
                 ? 'Viene de la cotización: no se cambia aquí.'
-                : 'Está repartido por concepto: cámbielo en el proyecto completo.'}
+                : 'Está repartido por concepto: cámbialo en el proyecto completo.'}
             </span>
           </p>
         )}

@@ -38,7 +38,7 @@ TOP = 10
 class PuedeVer(BasePermission):
     """Exige los permisos de lectura de los módulos que la vista reúne (`permisos` en la vista)."""
 
-    message = "No tiene permiso para ver esta información."
+    message = "No tienes permiso para ver esta información."
 
     def has_permission(self, request, view):
         return request.user.has_perms(view.permisos)
@@ -151,7 +151,7 @@ class MovimientosView(VistaCartera):
         lado = request.query_params.get("lado")
         pk = request.query_params.get("id", "")
         if lado not in (selectors.COBRAR, selectors.PAGAR) or not pk.isdigit():
-            raise serializers.ValidationError({"detail": "Indique `lado` (COBRAR o PAGAR) e `id`."})
+            raise serializers.ValidationError({"detail": "Indica `lado` (COBRAR o PAGAR) e `id`."})
         hoy = timezone.localdate()
         if lado == selectors.COBRAR:
             doc = get_object_or_404(

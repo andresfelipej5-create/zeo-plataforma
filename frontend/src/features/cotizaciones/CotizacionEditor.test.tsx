@@ -165,7 +165,7 @@ describe('CotizacionEditor', () => {
   it('envía los días con punto decimal y muestra el error del servidor en el ítem', async () => {
     const onGuardar = vi
       .fn()
-      .mockRejectedValue(new ApiError(400, { items: { '0': { proveedor: ['Elija el proveedor.'] } } }))
+      .mockRejectedValue(new ApiError(400, { items: { '0': { proveedor: ['Elige el proveedor.'] } } }))
     montar(onGuardar)
     await userEvent.click(screen.getByLabelText('Días de trabajo'))
     await userEvent.keyboard('1,5')
@@ -173,15 +173,15 @@ describe('CotizacionEditor', () => {
     expect(onGuardar).toHaveBeenCalledWith(
       expect.objectContaining({ empresa: 'ZEO', items: [expect.objectContaining({ dias: '1.5' })] }),
     )
-    expect(await screen.findByText('Elija el proveedor.')).toBeInTheDocument()
-    expect(screen.getByText('Revise los campos marcados.')).toBeInTheDocument()
+    expect(await screen.findByText('Elige el proveedor.')).toBeInTheDocument()
+    expect(screen.getByText('Revisa los campos marcados.')).toBeInTheDocument()
   })
 
   it('la guía de cada paso queda en su ⓘ, no a la vista', async () => {
     montar()
-    expect(screen.queryByText(/Agregue una línea por cada cosa que se cobra/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Agrega una línea por cada cosa que se cobra/)).not.toBeInTheDocument()
     const paso3 = screen.getByRole('heading', { name: /¿Qué se cobra\?/ }).parentElement!
     await userEvent.click(within(paso3).getByRole('button', { name: 'Ayuda' }))
-    expect(await screen.findByText(/Agregue una línea por cada cosa que se cobra/)).toBeInTheDocument()
+    expect(await screen.findByText(/Agrega una línea por cada cosa que se cobra/)).toBeInTheDocument()
   })
 })

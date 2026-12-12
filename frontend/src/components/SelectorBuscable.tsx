@@ -48,7 +48,7 @@ export function SelectorBuscable({
   error,
   obligatorio,
   disabled,
-  placeholder = 'Escriba para buscar…',
+  placeholder = 'Escribe para buscar…',
 }: Props) {
   const id = useId()
   const idLista = `${id}-lista`
@@ -153,7 +153,7 @@ export function SelectorBuscable({
           {cargando && <li className="px-3 py-2 text-sm text-tinta-suave">Buscando…</li>}
           {!cargando && visibles.length === 0 && !mostrarCrear && (
             <li className="px-3 py-2 text-sm text-tinta-suave">
-              {texto.trim() ? `Nada coincide con «${texto.trim()}». Revise cómo lo escribió.` : 'No hay opciones para elegir.'}
+              {texto.trim() ? `Nada coincide con «${texto.trim()}». Revisa cómo lo escribiste.` : 'No hay opciones para elegir.'}
             </li>
           )}
           {visibles.map((o, i) => (

@@ -5,12 +5,12 @@ describe('erroresDeApi', () => {
   it('toma el primer mensaje de cada campo', () => {
     const r = erroresDeApi(new ApiError(400, { nombre: ['Ya existe.', 'Otro'] }))
     expect(r.campos).toEqual({ nombre: 'Ya existe.' })
-    expect(r.general).toBe('Revise los campos marcados.')
+    expect(r.general).toBe('Revisa los campos marcados.')
   })
 
   it('aplana los errores de ítems que DRF indexa por posición', () => {
-    const r = erroresDeApi(new ApiError(400, { items: { '1': { proveedor: ['Elija el proveedor.'] } } }))
-    expect(r.campos).toEqual({ 'items.1.proveedor': 'Elija el proveedor.' })
+    const r = erroresDeApi(new ApiError(400, { items: { '1': { proveedor: ['Elige el proveedor.'] } } }))
+    expect(r.campos).toEqual({ 'items.1.proveedor': 'Elige el proveedor.' })
   })
 
   it('usa detail como mensaje general', () => {
@@ -40,9 +40,9 @@ describe('erroresDeApi', () => {
 
   it('no encontrado y códigos propios del backend', () => {
     expect(mensajeDeError(new ApiError(404, { detail: 'No encontrado.' }))).toBe(NO_EXISTE)
-    const sesion = new ApiError(403, { detail: 'Su sesión se cerró.', codigo: 'sin_sesion' })
+    const sesion = new ApiError(403, { detail: 'Tu sesión se cerró.', codigo: 'sin_sesion' })
     expect(sesion.codigo).toBe('sin_sesion')
-    expect(erroresDeApi(sesion).general).toBe('Su sesión se cerró.')
+    expect(erroresDeApi(sesion).general).toBe('Tu sesión se cerró.')
   })
 })
 

@@ -52,7 +52,7 @@ class ProyectoViewSet(FiltroEmpresaMixin, SinBorrarMixin, viewsets.ModelViewSet)
 
     def _cambiar_estado(self, request, accion):
         if not request.user.has_perm("proyectos.change_proyecto"):
-            return Response({"detail": "No tiene permiso para cambiar el estado."}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"detail": "No tienes permiso para cambiar el estado."}, status=status.HTTP_403_FORBIDDEN)
         try:
             proyecto = services.cambiar_estado(self.get_object(), accion, request.user)
         except services.ErrorProyecto as error:
@@ -84,7 +84,7 @@ class ProyectoViewSet(FiltroEmpresaMixin, SinBorrarMixin, viewsets.ModelViewSet)
         """Agenda un día por fecha entre `desde` y `hasta` (las ya agendadas se saltan)."""
         proyecto = self.get_object()
         if not request.user.has_perm("proyectos.add_programacion"):
-            return Response({"detail": "No tiene permiso para agendar."}, status=status.HTTP_403_FORBIDDEN)
+            return Response({"detail": "No tienes permiso para agendar."}, status=status.HTTP_403_FORBIDDEN)
         entrada = AgendarRangoSerializer(data=request.data)
         entrada.is_valid(raise_exception=True)
         try:
@@ -112,7 +112,7 @@ class ProgramacionViewSet(FiltroEmpresaMixin, AuditoriaMixin, SinBorrarMixin, vi
         if not (request.query_params.get("desde") and request.query_params.get("hasta")) and not (
             request.query_params.get("proyecto")
         ):
-            return Response({"detail": "Indique `desde` y `hasta` (o `proyecto`)."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Indica `desde` y `hasta` (o `proyecto`)."}, status=status.HTTP_400_BAD_REQUEST)
         return super().list(request, *args, **kwargs)
 
     @action(detail=False, methods=["get"])

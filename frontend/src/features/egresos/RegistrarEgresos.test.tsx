@@ -160,7 +160,7 @@ test('carga facturas de proveedores: propone la categoría, avisa el proveedor n
     new File(['<xml/>'], 'FP1.xml', { type: 'text/xml' }),
     new File(['<xml/>'], 'FP2.xml', { type: 'text/xml' }),
   ])
-  expect(await screen.findByText(/1 lista para registrar, 1 necesita que elija la categoría/)).toBeInTheDocument()
+  expect(await screen.findByText(/1 lista para registrar, 1 necesita que elijas la categoría/)).toBeInTheDocument()
   await waitFor(() => expect((screen.getByLabelText('Categoría de la factura FP1') as HTMLSelectElement).value).toBe('2'))
   expect(screen.getByText('La misma de la última vez con este proveedor.')).toBeInTheDocument()
   expect(screen.getByText(/Al registrar se crea el proveedor/)).toBeInTheDocument()

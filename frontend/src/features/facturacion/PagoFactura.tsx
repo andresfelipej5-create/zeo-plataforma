@@ -82,10 +82,10 @@ export function PagoFactura({ factura: d, onCancelar, onPagado, onVarias }: Prop
 
   function validar(): Errores {
     const e: Errores = {}
-    if (aCentavos(valor) <= 0n) e.valor = esCanje ? 'Escriba el valor del canje.' : 'Escriba cuánto dinero entró.'
+    if (aCentavos(valor) <= 0n) e.valor = esCanje ? 'Escribe el valor del canje.' : 'Escribe cuánto dinero entró.'
     else if (pasa) e.valor = `Suma ${formatoPesos(cubre)} y solo faltan ${formatoPesos(d.saldo)} por cobrar.`
-    if (!fecha) e.fecha = 'Elija la fecha.'
-    if (medio === 'BANCO' && !cuenta) e.cuenta = 'Elija a qué cuenta entró.'
+    if (!fecha) e.fecha = 'Elige la fecha.'
+    if (medio === 'BANCO' && !cuenta) e.cuenta = 'Elige a qué cuenta entró.'
     return e
   }
   const errores = intentado ? validar() : {}
@@ -159,7 +159,7 @@ export function PagoFactura({ factura: d, onCancelar, onPagado, onVarias }: Prop
           {errores.valor ??
             (aCentavos(sumarDecimales([sugerido.fuente, sugerido.ica])) > 0n
               ? 'Sugerido: lo que falta, menos las retenciones que este cliente suele descontar.'
-              : 'Sugerido: todo lo que falta. Cámbielo si fue un abono.')}
+              : 'Sugerido: todo lo que falta. Cámbialo si fue un abono.')}
         </p>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
           <Boton variante="enlace" onClick={usarSugerido}>
@@ -206,7 +206,7 @@ export function PagoFactura({ factura: d, onCancelar, onPagado, onVarias }: Prop
           ))}
         </div>
         {esCanje && (
-          <p className="mt-2 text-sm text-tinta-suave">Un canje salda lo que debe, pero no cuenta como dinero que entró.</p>
+          <p className="mt-2 text-sm text-tinta-suave">Un canje salda la deuda, pero no cuenta como dinero que entró.</p>
         )}
       </fieldset>
 
@@ -222,7 +222,7 @@ export function PagoFactura({ factura: d, onCancelar, onPagado, onVarias }: Prop
           <CampoSelect
             etiqueta="¿A qué cuenta entró?"
             obligatorio
-            opcionVacia="Elija la cuenta"
+            opcionVacia="Elige la cuenta"
             opciones={(cuentas ?? []).map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))}
             value={cuenta}
             onChange={(e) => setCuenta(e.target.value)}

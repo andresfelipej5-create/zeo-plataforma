@@ -105,7 +105,7 @@ describe('CostosProyecto', () => {
     const panel = await screen.findByRole('dialog', { name: 'Traer los costos de la cotización' })
 
     // El que no tenía costo estimado no viene marcado y pide escribir el valor.
-    expect(within(panel).getByText(/escriba cuánto cobra/)).toBeInTheDocument()
+    expect(within(panel).getByText(/escribe cuánto cobra/)).toBeInTheDocument()
     expect(within(panel).getByText(/Se registrará 1 costo por/)).toHaveTextContent(/850\.000/)
 
     await userEvent.type(within(panel).getByLabelText('Valor para ESTUDIO NORTE, Espacio'), '200000')

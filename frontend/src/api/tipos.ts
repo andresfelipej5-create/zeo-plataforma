@@ -44,10 +44,10 @@ function aplanar(valor: unknown, ruta: string, destino: Record<string, string>) 
   }
 }
 
-export const SIN_CONEXION = 'No hay conexión con la plataforma. Revise el internet e intente de nuevo.'
+export const SIN_CONEXION = 'No hay conexión con la plataforma. Revisa el internet e intenta de nuevo.'
 export const FALLA_SERVIDOR =
-  'Algo falló en la plataforma y no se guardó nada. Intente de nuevo en un momento; si sigue pasando, avise a soporte.'
-export const SIN_PERMISO = 'Su usuario no tiene permiso para hacer esto. Si lo necesita, pídaselo al administrador.'
+  'Algo falló en la plataforma y no se guardó nada. Intenta de nuevo en un momento; si sigue pasando, avisa a soporte.'
+export const SIN_PERMISO = 'Tu usuario no tiene permiso para hacer esto. Si lo necesitas, pídeselo al administrador.'
 export const NO_EXISTE = 'No se encontró. Puede que lo hayan anulado o que el enlace esté incompleto.'
 
 /** El 403 genérico de DRF se cambia por uno que dice qué hacer; uno propio («Solo el Administrador…») se respeta. */
@@ -89,7 +89,7 @@ export function erroresDeApi(error: unknown): ErroresFormulario {
   }
   if (error.status === 403) general = permisoConMotivo(general ?? '')
   if (error.status === 404) general = NO_EXISTE
-  if (!general && Object.keys(campos).length) general = 'Revise los campos marcados.'
+  if (!general && Object.keys(campos).length) general = 'Revisa los campos marcados.'
   if (!general && !Object.keys(campos).length) general = error.message
   return { campos, general }
 }

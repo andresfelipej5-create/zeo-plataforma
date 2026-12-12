@@ -27,7 +27,7 @@ export function LoginPage() {
     try {
       await iniciarSesion(username, password)
     } catch (err) {
-      setError(erroresDeApi(err).general ?? 'No se pudo ingresar. Intente de nuevo.')
+      setError(erroresDeApi(err).general ?? 'No se pudo ingresar. Intenta de nuevo.')
     } finally {
       setEnviando(false)
     }
@@ -46,10 +46,10 @@ export function LoginPage() {
             <h1>
               <Logo />
             </h1>
-            <p className="text-tinta-suave">Ingrese con su usuario y contraseña.</p>
+            <p className="text-tinta-suave">Ingresa con tu usuario y contraseña.</p>
           </div>
           {sesionVencida && !error && (
-            <Aviso tono="alerta">Su sesión se cerró por seguridad. Ingrese de nuevo y seguirá donde estaba.</Aviso>
+            <Aviso tono="alerta">Tu sesión se cerró por seguridad. Ingresa de nuevo y seguirás donde estabas.</Aviso>
           )}
           <CampoTexto
             etiqueta="Usuario"

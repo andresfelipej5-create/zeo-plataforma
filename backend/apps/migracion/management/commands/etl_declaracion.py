@@ -40,6 +40,6 @@ class Command(BaseCommand):
             raise CommandError(str(error)) from error
         self.stdout.write(
             self.style.SUCCESS(
-                f"{d.empresa.codigo} {d.periodo:%Y-%m} {d.concepto}: {d.valor}. Vuelva a transformar para aplicarlo."
+                f"{d.empresa.codigo} {d.periodo:%Y-%m} {d.concepto}: {d.valor}. Vuelve a transformar para aplicarlo."
             )
         )

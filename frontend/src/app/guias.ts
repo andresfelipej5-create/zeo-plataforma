@@ -14,9 +14,9 @@ export interface Guia {
 
 export const GUIAS: Record<string, Guia> = {
   '/': {
-    resumen: 'Su día: lo que está agendado hoy y lo que pide atención (facturas y pagos vencidos o por vencer).',
+    resumen: 'Tu día: lo que está agendado hoy y lo que pide atención (facturas y pagos vencidos o por vencer).',
     pasos: [
-      { titulo: 'Mire lo de hoy', texto: 'Arriba están los trabajos agendados para hoy y los próximos días.' },
+      { titulo: 'Mira lo de hoy', texto: 'Arriba están los trabajos agendados para hoy y los próximos días.' },
       { titulo: 'Atienda los avisos', texto: 'Los recordatorios llevan a la factura o al pago que hay que revisar.' },
     ],
     preguntas: [
@@ -29,9 +29,9 @@ export const GUIAS: Record<string, Guia> = {
   '/calendario': {
     resumen: 'Todos los días agendados de los trabajos, por mes, semana o día.',
     pasos: [
-      { titulo: 'Elija cómo verlo', texto: 'Mes, Semana o Día arriba; «Hoy» lo trae de vuelta a la fecha de hoy.' },
-      { titulo: 'Agende', texto: 'Toque «+» en un día para crear un trabajo nuevo o agendar uno que ya existe.' },
-      { titulo: 'Corrija', texto: 'Toque un trabajo para cambiar la hora, el lugar, lo que se hace o moverlo de fecha.' },
+      { titulo: 'Elige cómo verlo', texto: 'Mes, Semana o Día arriba; «Hoy» lo trae de vuelta a la fecha de hoy.' },
+      { titulo: 'Agenda', texto: 'Toca «+» en un día para crear un trabajo nuevo o agendar uno que ya existe.' },
+      { titulo: 'Corrige', texto: 'Toca un trabajo para cambiar la hora, el lugar, lo que se hace o moverlo de fecha.' },
     ],
     preguntas: [
       {
@@ -41,11 +41,11 @@ export const GUIAS: Record<string, Guia> = {
       },
       {
         pregunta: '¿Puedo agendar en un festivo?',
-        respuesta: 'Sí. El sistema solo le avisa que ese día es festivo, por si hay que confirmar con el cliente o el equipo.',
+        respuesta: 'Sí. El sistema solo te avisa que ese día es festivo, por si hay que confirmar con el cliente o el equipo.',
       },
       {
         pregunta: '¿Cómo veo el detalle de un trabajo?',
-        respuesta: 'Pase el mouse sobre él: muestra cliente, lugar, hora y estado. En el celular, tóquelo.',
+        respuesta: 'Pasa el mouse sobre él: muestra cliente, lugar, hora y estado. En el celular, tócalo.',
       },
       {
         pregunta: '¿Del 1 al 3 agenda tres días?',
@@ -57,9 +57,9 @@ export const GUIAS: Record<string, Guia> = {
   '/cotizaciones': {
     resumen: 'Cotizar un trabajo, enviarlo al cliente y, al aprobarlo, crear el proyecto solo.',
     pasos: [
-      { titulo: 'Cree la cotización', texto: 'Elija la empresa (ZËO o JB) y el cliente; si no está, se crea ahí mismo.' },
-      { titulo: 'Agregue lo que se cobra', texto: 'Una línea por cada cosa: cantidad, valor y días de viaje si hay.' },
-      { titulo: 'Envíela y apruébela', texto: 'Al aprobarla se crea el proyecto con su valor y desglose.' },
+      { titulo: 'Crea la cotización', texto: 'Elige la empresa (ZËO o JB) y el cliente; si no está, se crea ahí mismo.' },
+      { titulo: 'Agrega lo que se cobra', texto: 'Una línea por cada cosa: cantidad, valor y días de viaje si hay.' },
+      { titulo: 'Envíala y apruébala', texto: 'Al aprobarla se crea el proyecto con su valor y desglose.' },
     ],
     preguntas: [
       {
@@ -69,7 +69,7 @@ export const GUIAS: Record<string, Guia> = {
       {
         pregunta: 'El cliente cambió algo después de aprobar',
         respuesta:
-          'Use «Ajustar»: se crea la versión siguiente con los mismos ítems. Al aprobarla, el proyecto toma el valor nuevo.',
+          'Usa «Ajustar»: se crea la versión siguiente con los mismos ítems. Al aprobarla, el proyecto toma el valor nuevo.',
       },
     ],
   },
@@ -77,7 +77,7 @@ export const GUIAS: Record<string, Guia> = {
     resumen: 'Cada trabajo aprobado: cuándo es, cuánto vale, sus costos, sus facturas y lo que falta por cobrar.',
     pasos: [
       { titulo: 'Agende los días', texto: 'En la ficha del trabajo, «Agendar días» lo pone en el calendario.' },
-      { titulo: 'Registre los costos', texto: 'Lo que cobran los proveedores; se pueden traer de la cotización.' },
+      { titulo: 'Registra los costos', texto: 'Lo que cobran los proveedores; se pueden traer de la cotización.' },
       { titulo: 'Facture y cobre', texto: 'Desde la ficha se registran la factura y los pagos del cliente.' },
     ],
     preguntas: [
@@ -87,16 +87,16 @@ export const GUIAS: Record<string, Guia> = {
       },
       {
         pregunta: '¿Cómo busco un trabajo?',
-        respuesta: 'Escriba como hablaría: cliente, marca, mes o año (por ejemplo «rio septiembre»).',
+        respuesta: 'Escribe como hablarías: cliente, marca, mes o año (por ejemplo «rio septiembre»).',
       },
     ],
   },
   '/facturacion': {
     resumen: 'Las facturas (y las cuentas de cobro de JB), su estado y cuánto falta por cobrar de cada una.',
     pasos: [
-      { titulo: 'Registre las facturas', texto: '«Registrar facturas» y arrastre los archivos de la DIAN (.zip o .xml).' },
-      { titulo: 'Vea el detalle', texto: 'Toque una fila: al lado se abre todo (valores, impuestos, saldo y pagos).' },
-      { titulo: 'Registre el pago', texto: '«Registrar pago» en la fila o en el detalle: ya viene lleno con lo que falta.' },
+      { titulo: 'Registra las facturas', texto: '«Registrar facturas» y arrastra los archivos de la DIAN (.zip o .xml).' },
+      { titulo: 'Mira el detalle', texto: 'Toca una fila: al lado se abre todo (valores, impuestos, saldo y pagos).' },
+      { titulo: 'Registra el pago', texto: '«Registrar pago» en la fila o en el detalle: ya viene lleno con lo que falta.' },
     ],
     preguntas: [
       {
@@ -106,29 +106,29 @@ export const GUIAS: Record<string, Guia> = {
       },
       {
         pregunta: 'El cliente pagó menos (un abono)',
-        respuesta: 'Cambie el valor sugerido por lo que entró. La factura queda abonada y muestra lo que falta.',
+        respuesta: 'Cambia el valor sugerido por lo que entró. La factura queda abonada y muestra lo que falta.',
       },
       {
         pregunta: 'El cliente pagó varias facturas juntas',
-        respuesta: 'En el pago de una de ellas toque «¿Pagó varias facturas juntas?» y marque las que cubre.',
+        respuesta: 'En el pago de una de ellas toca «¿Pagó varias facturas juntas?» y marca las que cubre.',
       },
       {
         pregunta: '¿Y si no tengo el archivo?',
-        respuesta: 'Use «Escribirla a mano». Basta el número: el sistema le pone el prefijo (124 → ZEO124).',
+        respuesta: 'Usa «Escribirla a mano». Basta el número: el sistema le pone el prefijo (124 → ZEO124).',
       },
       {
         pregunta: '¿Por qué una factura no se puede registrar?',
         respuesta:
-          'El mensaje en rojo lo dice: la DIAN no la validó, ya estaba registrada, el IVA no cuadra… Corrija eso y vuelva a cargarla.',
+          'El mensaje en rojo lo dice: la DIAN no la validó, ya estaba registrada, el IVA no cuadra… Corrige eso y vuelve a cargarla.',
       },
       {
         pregunta: 'Una factura cubre varios trabajos',
-        respuesta: 'Ábrala con «Ajustar en el formulario» y reparta cuánto corresponde a cada trabajo.',
+        respuesta: 'Ábrela con «Ajustar en el formulario» y reparte cuánto corresponde a cada trabajo.',
       },
     ],
   },
   '/cartera': {
-    resumen: 'El centro de control del dinero: lo que le deben, lo que debe y lo que entró y salió.',
+    resumen: 'El centro de control del dinero: lo que te deben, lo que debes y lo que entró y salió.',
     pasos: [
       { titulo: 'Resumen', texto: 'Las cifras del momento, lo que vence pronto y las alertas.' },
       { titulo: 'Por cobrar', texto: 'Facturas con saldo; «Registrar pago» cuando el cliente paga.' },
@@ -146,25 +146,25 @@ export const GUIAS: Record<string, Guia> = {
       {
         pregunta: '¿Y si el cliente pagó en efectivo o con un canje?',
         respuesta:
-          'En «Registrar pago», elija cómo pagó. Si el trabajo no tiene factura, toque «Cobrar un trabajo sin factura». Un canje salda la deuda pero no cuenta como dinero que entró.',
+          'En «Registrar pago», elige cómo pagó. Si el trabajo no tiene factura, toca «Cobrar un trabajo sin factura». Un canje salda la deuda pero no cuenta como dinero que entró.',
       },
       {
         pregunta: '¿Qué es «Por confirmar»?',
         respuesta:
-          'Costos que el Excel daba por pagados sin un pago que lo pruebe. No suman en lo que se debe. Ábralo y diga si ya se pagó (registre el pago) o si se le sigue debiendo.',
+          'Costos que el Excel daba por pagados sin un pago que lo pruebe. No suman en lo que se debe. Ábrelo y di si ya se pagó (registra el pago) o si se le sigue debiendo.',
       },
       {
         pregunta: '¿Puedo retenerle al proveedor?',
-        respuesta: 'Sí: al pagar, toque «Le retuve algo» en el costo. La retención baja lo que se le debe y el dinero se ajusta solo.',
+        respuesta: 'Sí: al pagar, toca «Le retuve algo» en el costo. La retención baja lo que se le debe y el dinero se ajusta solo.',
       },
     ],
   },
   '/rentabilidad': {
     resumen: 'Cuánto deja cada trabajo y, sumado, cada mes, cada cliente y cada empresa.',
     pasos: [
-      { titulo: 'Elija el periodo', texto: 'Arriba, el año y el mes. Sin elegir nada se ve el año actual.' },
-      { titulo: 'Mire las cifras', texto: 'Lo vendido, los costos, la ganancia y cuántos trabajos dieron pérdida.' },
-      { titulo: 'Busque el detalle', texto: 'Toque un cliente para ver solo sus trabajos, o un trabajo para abrir su ficha.' },
+      { titulo: 'Elige el periodo', texto: 'Arriba, el año y el mes. Sin elegir nada se ve el año actual.' },
+      { titulo: 'Mira las cifras', texto: 'Lo vendido, los costos, la ganancia y cuántos trabajos dieron pérdida.' },
+      { titulo: 'Busca el detalle', texto: 'Toca un cliente para ver solo sus trabajos, o un trabajo para abrir su ficha.' },
     ],
     preguntas: [
       {
@@ -225,11 +225,11 @@ export const GUIAS: Record<string, Guia> = {
     resumen: 'Lo que sale de la empresa y no es el costo de un trabajo: impuestos, nómina, arriendo, servicios…',
     pasos: [
       {
-        titulo: 'Toque «Registrar egresos»',
-        texto: 'Arrastre las facturas de los proveedores (.zip o .xml), o «Registrarlo a mano» si no hay factura.',
+        titulo: 'Toca «Registrar egresos»',
+        texto: 'Arrastra las facturas de los proveedores (.zip o .xml), o «Registrarlo a mano» si no hay factura.',
       },
-      { titulo: 'Elija a dónde va', texto: 'Gasto de la empresa (queda por pagar) o costo de un trabajo.' },
-      { titulo: 'Pague', texto: 'En «Facturas por pagar», toque la factura y registre el pago.' },
+      { titulo: 'Elige a dónde va', texto: 'Gasto de la empresa (queda por pagar) o costo de un trabajo.' },
+      { titulo: 'Paga', texto: 'En «Facturas por pagar», toca la factura y registra el pago.' },
     ],
     preguntas: [
       {
@@ -249,8 +249,8 @@ export const GUIAS: Record<string, Guia> = {
   '/clientes': {
     resumen: 'Los clientes con su NIT, contactos y plazo de pago.',
     pasos: [
-      { titulo: 'Cree el cliente', texto: 'Nombre, documento y, si lo sabe, en cuántos días suele pagar.' },
-      { titulo: 'Agregue contactos', texto: 'Las personas a quienes se les envían cotizaciones y facturas.' },
+      { titulo: 'Crea el cliente', texto: 'Nombre, documento y, si lo sabes, en cuántos días suele pagar.' },
+      { titulo: 'Agrega contactos', texto: 'Las personas a quienes se les envían cotizaciones y facturas.' },
     ],
     preguntas: [
       { pregunta: '¿El dígito de verificación?', respuesta: 'Con NIT se calcula solo.' },
@@ -260,8 +260,8 @@ export const GUIAS: Record<string, Guia> = {
   '/proveedores': {
     resumen: 'Las personas y empresas que prestan servicios o equipos.',
     pasos: [
-      { titulo: 'Cree el proveedor', texto: 'Con solo el nombre basta; el resto se completa después.' },
-      { titulo: 'Ponga los días de crédito', texto: 'Con eso se sabe cuándo vence lo que se le debe.' },
+      { titulo: 'Crea el proveedor', texto: 'Con solo el nombre basta; el resto se completa después.' },
+      { titulo: 'Pon los días de crédito', texto: 'Con eso se sabe cuándo vence lo que se le debe.' },
     ],
     preguntas: [
       {

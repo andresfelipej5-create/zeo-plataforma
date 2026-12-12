@@ -124,7 +124,7 @@ def test_documentos_de_dos_empresas_no_van_en_un_pago(cuenta):
 def test_anular_pago_devuelve_saldo_y_permite_anular_documento(cuenta):
     doc = documento(subtotal="100000")
     recaudo = pagar(doc, cuenta, valor_aplicado="119000")
-    with pytest.raises(services.ErrorRecaudo, match="Anule primero el pago"):
+    with pytest.raises(services.ErrorRecaudo, match="Anula primero el pago"):
         services.anular_documento(doc, None)
     services.anular_recaudo(recaudo, None)
     assert saldo(doc) == D("119000.00")

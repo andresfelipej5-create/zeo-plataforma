@@ -40,7 +40,7 @@ def cobrar_trabajo(trabajo, valor, *, medio=EFECTIVO, **extra):
 def test_banco_exige_cuenta_salvo_en_la_migracion():
     doc = documento(subtotal="100000")
     aplicaciones = [{"documento": doc, "valor_aplicado": D("119000")}]
-    with pytest.raises(services.ErrorRecaudo, match="Elija la cuenta"):
+    with pytest.raises(services.ErrorRecaudo, match="Elige la cuenta"):
         services.registrar_recaudo(cliente=doc.proyecto.cliente, fecha=FECHA, aplicaciones=aplicaciones, usuario=None)
     recaudo = services.registrar_recaudo(
         cliente=doc.proyecto.cliente, fecha=FECHA, aplicaciones=aplicaciones, usuario=None, exigir_cuenta=False,
@@ -79,7 +79,7 @@ def test_un_cobro_anulado_devuelve_lo_por_cobrar_del_trabajo():
 
 def test_trabajo_con_documento_no_recibe_cobro_directo():
     doc = documento(subtotal="100000")
-    with pytest.raises(services.ErrorRecaudo, match="aplique el pago a ese documento"):
+    with pytest.raises(services.ErrorRecaudo, match="aplica el pago a ese documento"):
         cobrar_trabajo(doc.proyecto, "1000")
 
 

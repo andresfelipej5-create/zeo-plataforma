@@ -12,7 +12,8 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
 2. **Nunca escribir lo que el sistema ya sabe.** Totales, IVA, retenciones, vencimientos y saldos se calculan.
    Clientes y proveedores se eligen de una lista con búsqueda (y se pueden crear desde ahí mismo).
 3. **Lenguaje del negocio**, en español de Colombia: "cartera", "por cobrar", "radicado", "cuenta de cobro",
-   "asistencia", "equipo". Nada de términos técnicos.
+   "asistencia", "equipo". Nada de términos técnicos. **Toda la plataforma le habla a la persona de «tú»** (T-68):
+   «Elige el cliente», «Te deben», «Tu sesión se cerró», «No tienes permiso…»; también los mensajes del backend.
 4. **Color con significado** (reemplaza los colores del Excel), siempre acompañado de texto o ícono:
    - Verde `exito`: pagado / al día. · Ámbar `alerta`: por vencer (≤ 7 días, umbral por confirmar).
    - Rojo `peligro`: vencido. · Gris: borrador / anulado.
@@ -95,8 +96,8 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
   aproximadamente?», «¿Cuánto tengo reservado?», «¿Qué debo hacer próximamente?»); debajo, alertas que se pueden
   marcar como revisadas, las cifras del periodo con su variación y los gráficos (solo si el periodo tiene dos meses o
   más). Toda cifra estimada se puede abrir para ver de dónde sale (desglose con signo y origen) y lo no confirmado
-  lleva «Por validar». Las pestañas internas (IVA, Retenciones…) usan chips para el detalle. Este módulo le habla de
-  **tú**, con los textos del encargo (🔶 P-91 decide si se unifica con el «usted» del resto).
+  lleva «Por validar». Las pestañas internas (IVA, Retenciones…) usan chips para el detalle. Como toda la
+  plataforma, habla de **tú** (T-68).
 - **Tablero (Inicio)**: tarjetas con: por cobrar (y vencido), por pagar (y vencido), IVA a reservar del mes,
   ingresos facturados del mes, recaudado del mes, margen del mes; lista "requiere atención" (vencidos y por vencer).
 

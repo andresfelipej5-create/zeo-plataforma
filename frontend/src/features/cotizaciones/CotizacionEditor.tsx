@@ -180,8 +180,8 @@ export function CotizacionEditor({
             titulo="¿Para quién es?"
             guia={
               esNueva
-                ? 'Elija quién cotiza y busque el cliente escribiendo parte de su nombre. Si es nuevo, escriba el nombre completo y toque «Crear».'
-                : 'La empresa no se cambia después de crear la cotización. Si se equivocó, duplíquela.'
+                ? 'Elige quién cotiza y busca el cliente escribiendo parte de su nombre. Si es nuevo, escribe el nombre completo y toca «Crear».'
+                : 'La empresa no se cambia después de crear la cotización. Si te equivocaste, duplícala.'
             }
           >
             <div role="radiogroup" aria-label="Empresa que cotiza" className="grid gap-3 sm:grid-cols-2">
@@ -225,7 +225,7 @@ export function CotizacionEditor({
               />
               <CampoSelect
                 etiqueta="Contacto (quién la recibe)"
-                opcionVacia={encabezado.cliente ? 'Sin contacto' : 'Primero elija el cliente'}
+                opcionVacia={encabezado.cliente ? 'Sin contacto' : 'Primero elige el cliente'}
                 opciones={contactos.map((c) => ({
                   valor: String(c.id),
                   etiqueta: c.cargo ? `${c.nombre} · ${c.cargo}` : c.nombre,
@@ -250,7 +250,7 @@ export function CotizacionEditor({
           <Paso
             numero={2}
             titulo="¿Qué trabajo es?"
-            guia="Escriba la marca o proyecto del cliente y en pocas palabras qué se va a hacer. Lo demás es opcional."
+            guia="Escribe la marca o proyecto del cliente y en pocas palabras qué se va a hacer. Lo demás es opcional."
           >
             <div className="grid gap-5 sm:grid-cols-2">
               <CampoTexto
@@ -323,7 +323,7 @@ export function CotizacionEditor({
           titulo="¿Qué se cobra?"
           guia={
             <>
-              Agregue una línea por cada cosa que se cobra. El total de cada línea es <strong>cantidad × valor</strong>.
+              Agrega una línea por cada cosa que se cobra. El total de cada línea es <strong>cantidad × valor</strong>.
               Ejemplo: 2 asistentes × $ 500.000 = $ 1.000.000. Los días de trabajo solo le informan al cliente cuánto
               dura el trabajo; cada día de viaje suma el 50 % del valor.
             </>
@@ -369,7 +369,7 @@ export function CotizacionEditor({
                 onChange={(ev) => cambiar('sumar_retenciones', ev.target.checked)}
               />
               <Ayuda sobre="Sumar las retenciones al precio">
-                Márquela solo si el cliente pide que, después de sus retenciones, a ZËO le llegue el valor completo.
+                Márcala solo si el cliente pide que, después de sus retenciones, a ZËO le llegue el valor completo.
                 (Regla por confirmar, P-08.)
               </Ayuda>
             </div>
@@ -395,7 +395,7 @@ export function CotizacionEditor({
         <div className="space-y-4 rounded-xl border border-borde bg-superficie p-5 shadow-sm">
           <h2 className="text-lg font-semibold">Totales (COP)</h2>
           {previa.isError && !soloLectura && (
-            <p className="text-sm text-alerta">Revise los números de los ítems para ver los totales.</p>
+            <p className="text-sm text-alerta">Revisa los números de los ítems para ver los totales.</p>
           )}
           <ResumenTotales
             datos={datosResumen}

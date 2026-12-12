@@ -29,7 +29,7 @@ export function CamposDias({ valor, onCambio, errores = {} }: Props) {
           min={valor.desde || undefined}
           onCambio={(v) => cambiar({ hasta: v })}
           error={errores.hasta}
-          ayuda="Si es un solo día, deje la misma fecha."
+          ayuda="Si es un solo día, deja la misma fecha."
         />
       </div>
       <div className="grid gap-4 sm:grid-cols-2">

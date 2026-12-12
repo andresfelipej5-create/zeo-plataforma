@@ -18,7 +18,7 @@ def filtrar_por_empresa(queryset, codigo: str | None, campo: str = "empresa"):
     if codigo in VALORES_AMBAS:
         return queryset
     if not Empresa.objects.filter(codigo=codigo).exists():
-        raise ValidationError({PARAMETRO_EMPRESA: [f"Empresa desconocida: «{codigo}». Use ZEO, JB o AMBAS."]})
+        raise ValidationError({PARAMETRO_EMPRESA: [f"Empresa desconocida: «{codigo}». Usa ZEO, JB o AMBAS."]})
     return queryset.filter(**{f"{campo}__codigo": codigo})
 
 

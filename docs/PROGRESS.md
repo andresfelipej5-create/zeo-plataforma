@@ -5,6 +5,17 @@ fecha, tarea (código del roadmap), qué se hizo, verificación ejecutada, pendi
 
 ---
 
+## 2026-12-11 — Toda la plataforma habla de «tú» (T-68)
+
+- Pedido de Andrés: unificar el trato. Textos de pantalla, guías (`app/guias.ts`), avisos, errores
+  (`api/tipos.ts`, `PaginaError`) y mensajes del backend (validaciones de serializers y errores de servicios en
+  core, costos, cotizaciones, egresos, facturación, migración, proyectos, recaudos, reportes, terceros y
+  tributario) pasan de «usted» a «tú». Se conserva la tercera persona para clientes y proveedores («su saldo»,
+  «se le debe»). El texto por defecto de DRF «Usted no tiene permiso…» se sigue reemplazando en `tipos.ts`.
+- Pruebas que comprueban textos actualizadas (frontend y backend). Docs: `DECISIONS.md` T-68 (resuelve P-91(e)),
+  `UX_UI.md` §2, `CLAUDE.md`.
+- Verificación: `scripts\check.ps1` pasa (617 backend, 194 frontend).
+
 ## 2026-12-11 — Control tributario (T-67, cubre E7-2)
 
 **Hecho** (detalle en `DECISIONS.md` T-67, fórmulas en `BUSINESS_PROCESSES.md` P7, módulo en `MODULES.md`)

@@ -71,12 +71,12 @@ def datos_proveedor_nuevo(factura: dict) -> dict:
     except DocumentoInvalido as error:
         return {"error": f"No se puede crear el proveedor de la factura: {error.mensaje}"}
     if not nombre:
-        return {"error": "La factura no trae el nombre del proveedor: créelo primero en Proveedores."}
+        return {"error": "La factura no trae el nombre del proveedor: créalo primero en Proveedores."}
     mismo = Proveedor.objects.filter(nombre__iexact=nombre).first()
     if mismo is not None:
         return {
-            "error": f"Ya hay un proveedor llamado «{mismo.nombre}» sin el NIT {numero}. Agréguele ese NIT en "
-            "Proveedores y vuelva a cargar la factura."
+            "error": f"Ya hay un proveedor llamado «{mismo.nombre}» sin el NIT {numero}. Agrégale ese NIT en "
+            "Proveedores y vuelve a cargar la factura."
         }
     correo, telefono = _correo(parte.get("correo", "")), (parte.get("telefono") or "")[:30]
     contacto = " · ".join(x for x in (correo, telefono) if x)
@@ -119,7 +119,7 @@ def revisar_compra(factura: dict) -> dict:
     empresas = list(Empresa.objects.filter(activo=True))
     nit_emisor, nit_adquiriente = _digitos(factura["emisor"]["nit"]), _digitos(factura["cliente"]["nit"])
     if any(_digitos(e.numero_documento) == nit_emisor for e in empresas if e.numero_documento):
-        bloqueos.append("Esta factura la emitió una empresa de la plataforma: es una venta. Cárguela en Facturación.")
+        bloqueos.append("Esta factura la emitió una empresa de la plataforma: es una venta. Cárgala en Facturación.")
     empresa = next(
         (e for e in empresas if e.numero_documento and _digitos(e.numero_documento) == nit_adquiriente), None
     )
@@ -226,7 +226,7 @@ def revisar_compras(archivos: list[tuple[str, bytes]]) -> dict:
         llave = factura["cufe"] or f"{factura['emisor']['nit']}#{factura['numero']}"
         repetida_en = vistos.get(llave)
         if repetida_en:
-            revision["bloqueos"].insert(0, f"Esta factura está repetida en lo que cargó (también en {repetida_en}).")
+            revision["bloqueos"].insert(0, f"Esta factura está repetida en lo que cargaste (también en {repetida_en}).")
         else:
             vistos[llave] = archivo
         sugerida = revision["plataforma"]["categoria_sugerida"]
@@ -303,7 +303,7 @@ def _proveedor(factura: dict, plataforma: dict, usuario, creados: list[str]) -> 
     if plataforma["proveedor"]:
         return Proveedor.objects.get(pk=plataforma["proveedor"]["id"])
     if not usuario.has_perm("terceros.add_proveedor"):
-        raise _NoSeRegistra("No tiene permiso para crear proveedores: pida que creen el proveedor de esta factura.")
+        raise _NoSeRegistra("No tienes permiso para crear proveedores: pide que creen el proveedor de esta factura.")
     datos = datos_proveedor_nuevo(factura)
     proveedor = Proveedor.objects.create(**datos, creado_por=usuario, actualizado_por=usuario)
     creados.append(f"el proveedor {proveedor.nombre}")
@@ -320,10 +320,10 @@ def _notas(factura: dict) -> str:
 
 def _como_factura_egreso(factura, plataforma, empresa, proveedor, destino, usuario) -> FacturaEgreso:
     if not usuario.has_perm("egresos.add_facturaegreso"):
-        raise _NoSeRegistra("No tiene permiso para registrar facturas de egreso.")
+        raise _NoSeRegistra("No tienes permiso para registrar facturas de egreso.")
     categoria = CategoriaEgreso.objects.filter(pk=destino.get("categoria"), activo=True).first()
     if categoria is None:
-        raise _NoSeRegistra("Elija la categoría del gasto.")
+        raise _NoSeRegistra("Elige la categoría del gasto.")
     return FacturaEgreso.objects.create(
         empresa=empresa,
         proveedor=proveedor,
@@ -344,15 +344,15 @@ def _como_factura_egreso(factura, plataforma, empresa, proveedor, destino, usuar
 
 def _como_costo(factura, plataforma, empresa, proveedor, destino, usuario) -> CostoProyecto:
     if not usuario.has_perm("costos.add_costoproyecto"):
-        raise _NoSeRegistra("No tiene permiso para registrar costos de trabajos.")
+        raise _NoSeRegistra("No tienes permiso para registrar costos de trabajos.")
     proyecto = Proyecto.objects.filter(pk=destino.get("proyecto")).first()
     if proyecto is None:
-        raise _NoSeRegistra("Elija el trabajo del costo.")
+        raise _NoSeRegistra("Elige el trabajo del costo.")
     if proyecto.estado == Proyecto.Estado.CANCELADO:
         raise _NoSeRegistra(f"El trabajo {proyecto} está cancelado.")
     categoria = CategoriaConcepto.objects.filter(pk=destino.get("categoria")).first()
     if categoria is None:
-        raise _NoSeRegistra("Elija el concepto del costo (asistencia, equipo, transporte…).")
+        raise _NoSeRegistra("Elige el concepto del costo (asistencia, equipo, transporte…).")
     return guardar_costo(
         datos={
             "proyecto": proyecto,

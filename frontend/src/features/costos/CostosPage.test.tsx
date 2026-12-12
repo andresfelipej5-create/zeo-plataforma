@@ -99,7 +99,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('fraseDeuda', () => {
   it('dice cuánto se debe y qué está vencido', () => {
-    expect(fraseDeuda(POR_PAGAR)).toMatch(/^Usted le debe \$\s?800\.000 a 1 proveedor\. \$\s?500\.000 ya están vencidos/)
+    expect(fraseDeuda(POR_PAGAR)).toMatch(/^Le debes \$\s?800\.000 a 1 proveedor\. \$\s?500\.000 ya están vencidos/)
   })
   it('al día', () => {
     expect(fraseDeuda({ saldo: '0.00', vencido: '0.00', por_vencer: '0.00', proveedores: [] })).toBe(
@@ -206,7 +206,7 @@ describe('PanelPago', () => {
     await userEvent.type(fuente, '20000')
     // El dinero cubría todo: se ajusta a saldo − retención.
     expect(within(panel).getByLabelText('Valor a pagar de Equipo · Luces 1')).toHaveValue('480.000')
-    expect(within(panel).getByText(/Se registrará un pago de/)).toHaveTextContent(/le retiene \$\s?20\.000/)
+    expect(within(panel).getByText(/Se registrará un pago de/)).toHaveTextContent(/le retienes \$\s?20\.000/)
     await userEvent.click(within(panel).getByRole('button', { name: 'Registrar el pago' }))
     await waitFor(() => expect(onListo).toHaveBeenCalled())
     const llamada = fetchFalso.mock.calls.find(([u, o]) => u.includes('/pagos-proveedor/') && o?.method === 'POST')!

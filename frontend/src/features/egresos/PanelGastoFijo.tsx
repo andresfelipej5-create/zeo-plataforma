@@ -112,7 +112,7 @@ export function PanelGastoFijo({ gasto, mes, planeadoMes = null, empresaInicial,
         <CampoSelect
           etiqueta="¿De qué empresa sale?"
           obligatorio
-          opcionVacia="Elija…"
+          opcionVacia="Elige…"
           opciones={(['ZEO', 'JB'] as const).map((e) => ({ valor: e, etiqueta: NOMBRE_EMPRESA[e] }))}
           value={datos.empresa}
           onChange={(e) => cambiar('empresa', e.target.value as CodigoEmpresa | '')}
@@ -121,7 +121,7 @@ export function PanelGastoFijo({ gasto, mes, planeadoMes = null, empresaInicial,
         <CampoSelect
           etiqueta="Categoría"
           obligatorio
-          opcionVacia="Elija la categoría…"
+          opcionVacia="Elige la categoría…"
           opciones={opciones.map((c) => ({ valor: String(c.id), etiqueta: c.nombre }))}
           value={datos.categoria === null ? '' : String(datos.categoria)}
           onChange={(e) => cambiar('categoria', e.target.value ? Number(e.target.value) : null)}
@@ -152,11 +152,11 @@ export function PanelGastoFijo({ gasto, mes, planeadoMes = null, empresaInicial,
             etiqueta={`Planeado para ${nombre} (COP)`}
             valor={planeado}
             onCambio={setPlaneado}
-            nota={planeadoMes === null ? `Todavía no está en el plan de ${nombre}. Si escribe un valor, se agrega.` : undefined}
+            nota={planeadoMes === null ? `Todavía no está en el plan de ${nombre}. Si escribes un valor, se agrega.` : undefined}
             ayuda={
               planeadoMes === null
                 ? undefined
-                : 'Cámbielo solo si este mes llega distinto (p. ej. un recibo más alto). Los otros meses no cambian.'
+                : 'Cámbialo solo si este mes llega distinto (p. ej. un recibo más alto). Los otros meses no cambian.'
             }
           />
         )}

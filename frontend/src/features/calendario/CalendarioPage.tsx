@@ -138,7 +138,7 @@ export function CalendarioPage() {
     <>
       <EncabezadoPagina
         titulo="Calendario"
-        descripcion="Aquí se programan todos los trabajos, tengan o no cotización. Toque un día para agendar, o un trabajo para verlo, moverlo o cambiarlo. Los festivos de Colombia salen marcados."
+        descripcion="Aquí se programan todos los trabajos, tengan o no cotización. Toca un día para agendar, o un trabajo para verlo, moverlo o cambiarlo. Los festivos de Colombia salen marcados."
         acciones={
           puedeAgendar && (
             <Boton onClick={() => abrirNuevo(fecha)}>
@@ -356,7 +356,7 @@ export function CalendarioPage() {
       {!isPending && vista !== 'dia' && delPeriodo.length === 0 && !angosta && (
         <p className="mt-4 text-tinta-suave">
           No hay trabajos agendados {vista === 'mes' ? `en ${textoMes(anio, mes).toLowerCase()}` : 'esta semana'}.
-          {puedeAgendar && ' Toque «Agendar un trabajo» o el «+» de cualquier día.'}
+          {puedeAgendar && ' Toca «Agendar un trabajo» o el «+» de cualquier día.'}
         </p>
       )}
 

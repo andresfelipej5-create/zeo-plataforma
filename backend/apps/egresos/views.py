@@ -130,7 +130,7 @@ class GastoFijoViewSet(FiltroEmpresaMixin, SinBorrarMixin, viewsets.ModelViewSet
         )
 
 
-MENSAJE_PESO = "Los archivos pesan más de 50 MB en total. Cárguelos en varias veces."
+MENSAJE_PESO = "Los archivos pesan más de 50 MB en total. Cárgalos en varias veces."
 
 
 def _leer_archivos(subidos) -> list[tuple[str, bytes]] | None:

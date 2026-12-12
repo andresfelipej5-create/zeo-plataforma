@@ -29,7 +29,7 @@ const TEXTOS_ACCION: Record<
   enviar: {
     titulo: '¿Ya se la envió al cliente?',
     confirmar: 'Sí, ya la envié',
-    listo: 'Marcada como enviada. Cuando el cliente responda, márquela como aprobada o rechazada.',
+    listo: 'Marcada como enviada. Cuando el cliente responda, márcala como aprobada o rechazada.',
     detalle: (c) =>
       `La cotización N.º ${c.numero} por ${formatoPesos(c.total)} quedará como enviada y ya no se podrá editar. ` +
       'Si luego hay que cambiarla, se duplica.',
@@ -85,13 +85,13 @@ export function CotizacionFichaPage() {
   })
 
   if (esNueva) {
-    if (!puedeCrear) return <Aviso tono="peligro">No tiene permiso para crear cotizaciones.</Aviso>
+    if (!puedeCrear) return <Aviso tono="peligro">No tienes permiso para crear cotizaciones.</Aviso>
     return (
       <>
         <EncabezadoPagina
           titulo="Nueva cotización"
           volver={volver}
-          descripcion="Llene los 4 pasos. Los totales se calculan solos a la derecha."
+          descripcion="Llena los 4 pasos. Los totales se calculan solos a la derecha."
         />
         <CotizacionEditor
           inicial={nueva}
@@ -175,7 +175,7 @@ export function CotizacionFichaPage() {
       {recienCreada && (
         <div className="mb-4">
           <Aviso tono="exito">
-            Cotización N.º {cotizacion.numero} guardada. Revísela y, cuando esté lista, siga el paso de abajo.
+            Cotización N.º {cotizacion.numero} guardada. Revísala y, cuando esté lista, sigue el paso de abajo.
           </Aviso>
         </div>
       )}
@@ -267,7 +267,7 @@ export function CotizacionFichaPage() {
               etiqueta="¿Cuándo empieza el trabajo?"
               valor={inicioTrabajo}
               onCambio={setInicioTrabajo}
-              ayuda="Opcional. Si aún no lo sabe, déjela vacía: la puede poner después en el proyecto."
+              ayuda="Opcional. Si aún no lo sabes, déjala vacía: la puedes poner después en el proyecto."
             />
           </div>
         )}

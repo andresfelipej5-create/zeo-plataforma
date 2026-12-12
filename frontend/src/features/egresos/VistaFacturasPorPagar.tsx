@@ -157,7 +157,7 @@ export function VistaFacturasPorPagar({
         vacio="No hay facturas de proveedores por pagar. Se agregan con «Registrar egresos» › cargar la factura."
       />
       {puedePagar && facturas.length > 0 && (
-        <p className="text-sm text-tinta-suave">Toque una factura para registrar su pago.</p>
+        <p className="text-sm text-tinta-suave">Toca una factura para registrar su pago.</p>
       )}
       {pagando && (
         <PanelEgreso
@@ -179,8 +179,8 @@ export function VistaFacturasPorPagar({
         onCancelar={() => setAnulando(null)}
         onConfirmar={() => void confirmarAnular()}
       >
-        Úselo solo si se registró por error. No se borra: queda en el historial como anulada. Si ya tiene pagos, primero
-        anule los pagos.
+        Úsalo solo si se registró por error. No se borra: queda en el historial como anulada. Si ya tiene pagos, primero
+        anula los pagos.
       </Dialogo>
     </div>
   )

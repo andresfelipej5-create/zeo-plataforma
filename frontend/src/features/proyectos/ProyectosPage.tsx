@@ -121,7 +121,7 @@ export function ProyectosPage() {
     <>
       <EncabezadoPagina
         titulo="Proyectos"
-        descripcion="Los trabajos aprobados. Se crean solos al aprobar una cotización. Toque uno para ver sus datos y agendar sus días."
+        descripcion="Los trabajos aprobados. Se crean solos al aprobar una cotización. Toca uno para ver sus datos y agendar sus días."
         acciones={
           puedeCrear && (
             <Boton variante="secundario" icono="mas" onClick={() => navegar('/proyectos/nuevo')}>
@@ -180,7 +180,7 @@ export function ProyectosPage() {
           etiqueta="Buscar"
           type="search"
           placeholder="Ej.: rio septiembre"
-          ayuda="Escriba como hablaría: cliente, marca, mes o año."
+          ayuda="Escribe como hablarías: cliente, marca, mes o año."
           value={busqueda}
           onChange={(e) => filtrar({ q: e.target.value })}
         />

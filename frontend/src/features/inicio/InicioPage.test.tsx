@@ -62,15 +62,15 @@ function montar() {
   )
 }
 
-describe('InicioPage («Su día»)', () => {
+describe('InicioPage («Tu día»)', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('saluda por el nombre y le cuenta su día en frases', async () => {
     montar()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Ana/)
     expect(await screen.findByText('Hoy es lunes 7 de diciembre.')).toBeInTheDocument()
-    expect(screen.getByText('Hoy tiene 1 trabajo: RIO, fotos, a las 8:00 a. m.')).toBeInTheDocument()
-    expect(screen.getByText('Mañana tiene 1 trabajo: FUSION.')).toBeInTheDocument()
+    expect(screen.getByText('Hoy tienes 1 trabajo: RIO, fotos, a las 8:00 a. m.')).toBeInTheDocument()
+    expect(screen.getByText('Mañana tienes 1 trabajo: FUSION.')).toBeInTheDocument()
     expect(screen.getByText(/Hay 3 proyectos que todavía no tienen día/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Ver los que faltan por agendar' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Agendar un trabajo/ })).toHaveAttribute(
@@ -79,7 +79,7 @@ describe('InicioPage («Su día»)', () => {
     )
   })
 
-  it('abrir «Su día» cuenta como haber visto el recordatorio', async () => {
+  it('abrir «Tu día» cuenta como haber visto el recordatorio', async () => {
     montar()
     await waitFor(() => expect(localStorage.getItem(CLAVE_RECORDATORIO)).toBe('2026-12-07'))
   })

@@ -8,7 +8,7 @@ test('«Guía» abre la guía del módulo donde está la persona', async () => {
   render(<GuiaModulo modulo={egresos} />)
   await userEvent.click(screen.getByRole('button', { name: 'Guía de Egresos' }))
   const panel = screen.getByRole('dialog', { name: 'Guía de Egresos' })
-  expect(within(panel).getByText('Toque «Registrar egresos»')).toBeInTheDocument()
+  expect(within(panel).getByText('Toca «Registrar egresos»')).toBeInTheDocument()
   expect(within(panel).getByText('¿El pago a un proveedor por un trabajo va aquí?')).toBeInTheDocument()
 })
 

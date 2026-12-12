@@ -152,7 +152,7 @@ export function PanelDocumento({ proyecto: fijo, lecturaInicial, sinDian, subtit
       abierto
       titulo={esFactura ? 'Registrar una factura' : 'Registrar una cuenta de cobro'}
       subtitulo={
-        subtitulo ?? 'La factura se hace en la DIAN (o la cuenta de cobro aparte). Aquí se anota para saber cuánto le deben.'
+        subtitulo ?? 'La factura se hace en la DIAN (o la cuenta de cobro aparte). Aquí se anota para saber cuánto te deben.'
       }
       onCerrar={onCerrar}
     >
@@ -161,7 +161,7 @@ export function PanelDocumento({ proyecto: fijo, lecturaInicial, sinDian, subtit
         {fijo?.empresa !== 'JB' && !sinDian && <CargaDian lectura={dian} onLeida={usarDian} onQuitar={quitarDian} />}
         {otroTrabajo && (
           <Aviso tono="peligro">
-            Esta factura de la DIAN es de {dian?.plataforma.cliente?.nombre ?? 'otro cliente'}, no de este trabajo. Revise el
+            Esta factura de la DIAN es de {dian?.plataforma.cliente?.nombre ?? 'otro cliente'}, no de este trabajo. Revisa el
             archivo.
           </Aviso>
         )}
@@ -173,7 +173,7 @@ export function PanelDocumento({ proyecto: fijo, lecturaInicial, sinDian, subtit
           <CampoSelect
             etiqueta={`Trabajo de ${dian.plataforma.cliente.nombre} que cubre esta factura`}
             obligatorio
-            opcionVacia="Elija el trabajo…"
+            opcionVacia="Elige el trabajo…"
             ayuda="Primero salen los trabajos a los que les falta por facturar justo el valor de la factura."
             opciones={dian.plataforma.proyectos.map((p) => ({
               valor: String(p.id),
@@ -197,7 +197,7 @@ export function PanelDocumento({ proyecto: fijo, lecturaInicial, sinDian, subtit
           etiqueta={esFactura ? 'Número de la factura' : 'Número de la cuenta de cobro'}
           obligatorio
           placeholder={esFactura ? 'Ej.: ZEO124 o solo 124' : 'Ej.: 5'}
-          ayuda="Puede escribir solo el número: el sistema le pone el prefijo."
+          ayuda="Puedes escribir solo el número: el sistema le pone el prefijo."
           value={numero}
           onChange={(e) => setNumero(e.target.value)}
         />
@@ -223,7 +223,7 @@ export function PanelDocumento({ proyecto: fijo, lecturaInicial, sinDian, subtit
               <span>
                 Esta factura cubre también otros trabajos de este cliente
                 <span className="block text-sm text-tinta-suave">
-                  Por ejemplo, una factura del mes con varios trabajos. Ponga cuánto le corresponde a cada uno.
+                  Por ejemplo, una factura del mes con varios trabajos. Pon cuánto le corresponde a cada uno.
                 </span>
               </span>
             </label>
@@ -274,13 +274,13 @@ export function PanelDocumento({ proyecto: fijo, lecturaInicial, sinDian, subtit
           min={0}
           max={365}
           placeholder="Los del cliente"
-          ayuda="Déjelo vacío para usar el plazo del cliente."
+          ayuda="Déjalo vacío para usar el plazo del cliente."
           value={plazo}
           onChange={(e) => setPlazo(e.target.value)}
         />
         <CampoTexto etiqueta="Notas" value={notas} onChange={(e) => setNotas(e.target.value)} />
 
-        {errorCalculo && <Aviso tono="alerta">No se pudo calcular el IVA. Revise los datos.</Aviso>}
+        {errorCalculo && <Aviso tono="alerta">No se pudo calcular el IVA. Revisa los datos.</Aviso>}
         {calculo && listoParaCalcular && (
           <div className="space-y-1 rounded-lg bg-fondo p-4" aria-live="polite">
             <p className="font-medium">{calculo.tipo_nombre}</p>
@@ -321,7 +321,7 @@ export function PanelDocumento({ proyecto: fijo, lecturaInicial, sinDian, subtit
       >
         <p>{repetido}</p>
         <p className="mt-2">
-          En las cuentas de cobro viejas pasaba (CC001 para varios clientes). Si es una nueva, mejor cámbiele el número.
+          En las cuentas de cobro viejas pasaba (CC001 para varios clientes). Si es una nueva, mejor cámbiale el número.
         </p>
       </Dialogo>
     </PanelLateral>

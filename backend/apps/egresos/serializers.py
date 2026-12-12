@@ -25,7 +25,7 @@ class PeriodoField(serializers.CharField):
         try:
             return datetime.datetime.strptime(texto, "%Y-%m").date()
         except ValueError as error:
-            raise serializers.ValidationError("Use el mes como AAAA-MM, p. ej. 2026-10.") from error
+            raise serializers.ValidationError("Usa el mes como AAAA-MM, p. ej. 2026-10.") from error
 
 
 class CategoriaEgresoSerializer(serializers.ModelSerializer):
@@ -217,7 +217,7 @@ class RegistrarComprasSerializer(ArchivosCompraSerializer):
 
     def validate_elecciones(self, valor):
         if not isinstance(valor, dict) or not valor:
-            raise serializers.ValidationError("Elija al menos una factura para registrar.")
+            raise serializers.ValidationError("Elige al menos una factura para registrar.")
         for destino in valor.values():
             if not isinstance(destino, dict) or destino.get("tipo") not in (compras.EGRESO, compras.COSTO):
                 raise serializers.ValidationError("Cada factura debe decir si es un egreso o el costo de un trabajo.")

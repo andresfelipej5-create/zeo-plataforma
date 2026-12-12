@@ -99,7 +99,7 @@ export function PanelDetallePago({ pago, onCerrar, onListo }: Props) {
         onCancelar={() => setConfirmando(false)}
         onConfirmar={() => void confirmar()}
       >
-        Úselo solo si el pago se registró mal. Los {pago.aplicaciones.length} costos que cubría vuelven a quedar por
+        Úsalo solo si el pago se registró mal. Los {pago.aplicaciones.length} costos que cubría vuelven a quedar por
         pagar. No se borra: queda en el historial como anulado.
       </Dialogo>
     </PanelLateral>

@@ -68,7 +68,7 @@ export function VistaResumen({ filtros, ir }: Props) {
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
         <Tarjeta
-          titulo="Le deben (por cobrar)"
+          titulo="Te deben (por cobrar)"
           valor={formatoPesos(cobrar.saldo)}
           tono="acento"
           detalle={
@@ -78,7 +78,7 @@ export function VistaResumen({ filtros, ir }: Props) {
           }
         />
         <Tarjeta
-          titulo="Usted debe (por pagar)"
+          titulo="Debes (por pagar)"
           valor={formatoPesos(pagar.saldo)}
           tono={aCentavos(pagar.vencido) > 0n ? 'peligro' : 'neutro'}
           detalle={
@@ -93,10 +93,10 @@ export function VistaResumen({ filtros, ir }: Props) {
           tono={signoDecimal(neto) >= 0 ? 'exito' : 'alerta'}
           detalle={
             signoDecimal(neto) > 0
-              ? 'Le deben más de lo que usted debe.'
+              ? 'Te deben más de lo que debes.'
               : signoDecimal(neto) < 0
-                ? 'Usted debe más de lo que le deben.'
-                : 'Lo que le deben y lo que usted debe son iguales.'
+                ? 'Debes más de lo que te deben.'
+                : 'Lo que te deben y lo que debes son iguales.'
           }
         />
       </div>
@@ -167,7 +167,7 @@ export function VistaResumen({ filtros, ir }: Props) {
         <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Clientes que más deben">
           <div className="mb-3 flex items-center gap-1">
             <h2 className="font-semibold">Los clientes que más deben</h2>
-            <Ayuda sobre="Los clientes que más deben">Toque uno para ver sus facturas.</Ayuda>
+            <Ayuda sobre="Los clientes que más deben">Toca uno para ver sus facturas.</Ayuda>
           </div>
           <BarrasHorizontales
             titulo="Clientes que más deben"
@@ -179,7 +179,7 @@ export function VistaResumen({ filtros, ir }: Props) {
         <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Proveedores a los que más se les debe">
           <div className="mb-3 flex items-center gap-1">
             <h2 className="font-semibold">A quién se le debe más</h2>
-            <Ayuda sobre="A quién se le debe más">Toque uno para ver lo que se le debe y pagarle.</Ayuda>
+            <Ayuda sobre="A quién se le debe más">Toca uno para ver lo que se le debe y pagarle.</Ayuda>
           </div>
           <BarrasHorizontales
             titulo="Proveedores a los que más se les debe"

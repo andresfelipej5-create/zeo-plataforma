@@ -70,7 +70,7 @@ class CostoViewSet(FiltroEmpresaMixin, SinBorrarMixin, viewsets.ModelViewSet):
     def sugeridos(self, request):
         pk = request.query_params.get("proyecto")
         if not pk or not pk.isdigit():
-            return Response({"detail": "Indique el `proyecto`."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Indica el `proyecto`."}, status=status.HTTP_400_BAD_REQUEST)
         proyecto = get_object_or_404(Proyecto.objects.select_related("cotizacion"), pk=pk)
         return Response(_texto(services.sugerencias_de_cotizacion(proyecto)))
 
@@ -92,7 +92,7 @@ class CostoViewSet(FiltroEmpresaMixin, SinBorrarMixin, viewsets.ModelViewSet):
     def confirmar_deuda(self, request, pk=None):
         """Un costo «por confirmar» (B-9) que no se ha pagado: vuelve a lo que se debe (T-60)."""
         if not request.user.has_perm("costos.change_costoproyecto"):
-            raise PermissionDenied("No tiene permiso para cambiar costos.")
+            raise PermissionDenied("No tienes permiso para cambiar costos.")
         try:
             services.confirmar_deuda(self.get_object(), request.user)
         except services.ErrorCosto as error:

@@ -14,7 +14,7 @@ Facturas de egreso por pagar (T-56)
   factura pagan. Ese egreso toma la empresa, el proveedor y la categoría de la factura.
 - La retención que ZËO le practica al proveedor baja el saldo de la factura pero no es dinero que salió (B-4).
 - Dinero + retención de un pago no pueden pasar el saldo de la factura (se bloquea con `select_for_update`).
-- Una factura con pagos vigentes no se anula (anule primero el pago).
+- Una factura con pagos vigentes no se anula (se anula primero el pago).
 
 Gastos fijos (T-52)
 - Un gasto fijo tiene un valor mensual. «Preparar el mes» copia ese valor al plan del mes de cada gasto activo que
@@ -103,7 +103,7 @@ def guardar_egreso(*, datos: dict, usuario, egreso: Egreso | None = None) -> Egr
         raise ErrorEgreso("El valor debe ser mayor que cero.")
     if (datos.get("retencion") or CERO) < 0:
         raise ErrorEgreso("La retención no puede ser negativa.")
-    datos = _texto_obligatorio(datos, "concepto", "Escriba qué se pagó.")
+    datos = _texto_obligatorio(datos, "concepto", "Escribe qué se pagó.")
 
     for campo in CAMPOS:
         if campo in datos:
@@ -116,9 +116,9 @@ def guardar_egreso(*, datos: dict, usuario, egreso: Egreso | None = None) -> Egr
     if gasto is not None and egreso.categoria_id is None:
         egreso.categoria = gasto.categoria
     if egreso.empresa_id is None:
-        raise ErrorEgreso("Indique de qué empresa salió el dinero.")
+        raise ErrorEgreso("Indica de qué empresa salió el dinero.")
     if egreso.categoria_id is None:
-        raise ErrorEgreso("Elija la categoría del egreso.")
+        raise ErrorEgreso("Elige la categoría del egreso.")
     if gasto is not None:
         if gasto.empresa_id != egreso.empresa_id:
             raise ErrorEgreso(f"El gasto fijo «{gasto.concepto}» es de otra empresa: el pago debe salir de la misma.")
@@ -156,7 +156,7 @@ def anular_factura_egreso(factura: FacturaEgreso, usuario) -> FacturaEgreso:
     if not factura.activo:
         raise ErrorEgreso("Esta factura ya estaba anulada.")
     if factura.pagos.filter(activo=True).exists():
-        raise ErrorEgreso("Esta factura ya tiene pagos. Anule primero el pago.")
+        raise ErrorEgreso("Esta factura ya tiene pagos. Anula primero el pago.")
     factura.activo = False
     factura.actualizado_por = usuario
     factura.save(update_fields=["activo", "actualizado_por", "actualizado_en"])
@@ -194,7 +194,7 @@ def guardar_gasto_fijo(*, datos: dict, usuario, gasto: GastoFijo | None = None) 
                 raise ErrorEgreso("Este gasto fijo ya tiene pagos: no se cambia de categoría.")
 
     _revisar_desactivados(datos, gasto, nuevo, _DESACTIVADOS[:2])
-    datos = _texto_obligatorio(datos, "concepto", "Escriba el nombre del gasto fijo.")
+    datos = _texto_obligatorio(datos, "concepto", "Escribe el nombre del gasto fijo.")
     if "valor" in datos and datos["valor"] < 0:
         raise ErrorEgreso("El valor mensual no puede ser negativo.")
     dia = datos.get("dia_pago")
@@ -205,7 +205,7 @@ def guardar_gasto_fijo(*, datos: dict, usuario, gasto: GastoFijo | None = None) 
         if campo in datos:
             setattr(gasto, campo, datos[campo])
     if gasto.empresa_id is None or gasto.categoria_id is None:
-        raise ErrorEgreso("Indique la empresa y la categoría del gasto fijo.")
+        raise ErrorEgreso("Indica la empresa y la categoría del gasto fijo.")
     repetido = GastoFijo.objects.filter(empresa_id=gasto.empresa_id, concepto__iexact=gasto.concepto).exclude(
         pk=gasto.pk
     )

@@ -10,7 +10,7 @@ export function PendientePage() {
     <EstadoVacio
       icono="reloj"
       titulo={`${modulo?.nombre ?? 'Esta sección'} todavía no está disponible`}
-      descripcion="Estará lista en una próxima versión de la plataforma. Mientras tanto, siga usando la forma de siempre."
+      descripcion="Estará lista en una próxima versión de la plataforma. Mientras tanto, sigue usando la forma de siempre."
     />
   )
 }

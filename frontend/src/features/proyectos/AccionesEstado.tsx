@@ -73,7 +73,7 @@ export function AccionesEstado({ proyecto, onListo }: Props) {
         onConfirmar={() => void aplicar('cancelar')}
       >
         «{proyecto.nombre}» deja de contar en lo programado y no se le podrán registrar facturas. Sus datos se conservan
-        y puede volver a programarlo.
+        y puedes volver a programarlo.
       </Dialogo>
     </div>
   )

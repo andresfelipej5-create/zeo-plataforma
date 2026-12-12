@@ -161,7 +161,7 @@ export function VistaGastosFijos({ empresa, onListo }: Props) {
       {isError ? (
         <ErrorCarga error={errorCarga} que="los gastos fijos" onReintentar={refetch} />
       ) : !mes ? (
-        <Aviso tono="neutro">Elija un mes para ver sus gastos fijos.</Aviso>
+        <Aviso tono="neutro">Elige un mes para ver sus gastos fijos.</Aviso>
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
@@ -199,7 +199,7 @@ export function VistaGastosFijos({ empresa, onListo }: Props) {
             <Aviso tono="neutro">
               {data.sin_asociar.cantidad === 1 ? 'Hay 1 egreso' : `Hay ${data.sin_asociar.cantidad} egresos`} de este mes
               ({formatoPesos(data.sin_asociar.total)}) en categorías de gasto fijo que no dicen qué gasto pagan. Ábralos en
-              la pestaña «Egresos» y elija el gasto fijo para que cuenten aquí.
+              la pestaña «Egresos» y elige el gasto fijo para que cuenten aquí.
             </Aviso>
           )}
           <Tabla
@@ -218,7 +218,7 @@ export function VistaGastosFijos({ empresa, onListo }: Props) {
             }
             vacio={
               (gastos ?? []).length === 0
-                ? 'Todavía no hay gastos fijos. Agregue el arriendo, los servicios y lo demás que se paga cada mes.'
+                ? 'Todavía no hay gastos fijos. Agrega el arriendo, los servicios y lo demás que se paga cada mes.'
                 : `No hay gastos fijos planeados para ${nombre}.`
             }
           />

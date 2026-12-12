@@ -32,7 +32,7 @@ export function ClienteFichaPage() {
   const guardar = useGuardarCliente()
   const [confirmando, setConfirmando] = useState(false)
 
-  if (esNuevo && !puedeCrear) return <Aviso tono="peligro">No tiene permiso para crear clientes.</Aviso>
+  if (esNuevo && !puedeCrear) return <Aviso tono="peligro">No tienes permiso para crear clientes.</Aviso>
 
   if (esNuevo) {
     return (
@@ -116,7 +116,7 @@ export function ClienteFichaPage() {
         onConfirmar={() => void cambiarActivo()}
       >
         {cliente.activo
-          ? `«${cliente.nombre}» dejará de aparecer al crear cotizaciones. Su historial se conserva y puede activarlo de nuevo.`
+          ? `«${cliente.nombre}» dejará de aparecer al crear cotizaciones. Su historial se conserva y puedes activarlo de nuevo.`
           : `«${cliente.nombre}» volverá a aparecer al crear cotizaciones.`}
       </Dialogo>
     </>
