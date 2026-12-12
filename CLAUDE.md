@@ -28,7 +28,8 @@ Contexto completo: `docs/BUSINESS_CONTEXT.md` y `docs/BUSINESS_PROCESSES.md`.
 ```text
 backend/config/settings/{base,dev,test,prod}.py   configuración por entorno
 backend/apps/<modulo>/                            core, catalogos, terceros, cotizaciones, proyectos,
-                                                  costos, facturacion, recaudos, egresos, reportes, migracion
+                                                  costos, facturacion, recaudos, egresos, reportes, tributario,
+                                                  migracion
    models.py · services.py · selectors.py · serializers.py · views.py · urls.py · admin.py · tests/
 frontend/src/{api,app,components,features/<modulo>,lib,pages}
 docs/            documentación (actualizar siempre)
@@ -153,13 +154,18 @@ principal, notificaciones con `notificar()`, `Pestanas`, esqueletos y menú agru
 Identidad «blanco y negro» con fuente Archivo (T-61); menú lateral blanco con el activo en negro (T-63,
 `app/Navegacion.tsx`). Patrones y componentes en `docs/UX_UI.md` §3–§6.
 **Calendario** (T-62): Mes/Semana/Día, color por estado, `Programacion.lugar`, festivos de Colombia por código en
-`frontend/src/lib/festivos.ts` (solo avisan). **Facturación** (T-64): detalle en panel amplio y pago de una factura en el mismo panel (`DetalleFactura`, `PagoFactura`), estado en blanco y negro (`estadoFactura.ts`). **Auditoría** (T-65): errores de sesión con `codigo` y regreso a la misma pantalla, límite de ingresos (D-24), `ErrorCarga` en toda carga, módulos con carga diferida y `signoDecimal` para montos con signo. **Revisión UX** (T-66): estado a la vista (`resumen` del encabezado), filtros plegables en el celular. (`check.ps1` pasa: 576 backend, 185 frontend). **Ayuda contextual** (T-57, `docs/UX_UI.md` §7): explicaciones en un ⓘ (`components/Ayuda.tsx`, `ayuda` de los campos, `descripcion` del encabezado) o en la «Guía» del módulo (`app/guias.ts`); solo `nota` y los avisos quedan visibles. Todo módulo nuevo agrega su guía.
+`frontend/src/lib/festivos.ts` (solo avisan). **Facturación** (T-64): detalle en panel amplio y pago de una factura en el mismo panel (`DetalleFactura`, `PagoFactura`), estado en blanco y negro (`estadoFactura.ts`). **Auditoría** (T-65): errores de sesión con `codigo` y regreso a la misma pantalla, límite de ingresos (D-24), `ErrorCarga` en toda carga, módulos con carga diferida y `signoDecimal` para montos con signo. **Revisión UX** (T-66): estado a la vista (`resumen` del encabezado), filtros plegables en el celular. (`check.ps1` pasa: 617 backend, 194 frontend, T-67). **Ayuda contextual** (T-57, `docs/UX_UI.md` §7): explicaciones en un ⓘ (`components/Ayuda.tsx`, `ayuda` de los campos, `descripcion` del encabezado) o en la «Guía» del módulo (`app/guias.ts`); solo `nota` y los avisos quedan visibles. Todo módulo nuevo agrega su guía.
 **Etapa 10** (egresos, D-21): E10-1 ✅ app `egresos` (`CategoriaEgreso`, `Egreso`, `/egresos`, T-51; depende de core,
 catalogos y terceros, no de costos: los pagos de costos de trabajos siguen en costos). E10-2 ✅ gastos fijos
 (`GastoFijo`, `GastoFijoMes`, `Egreso.gasto_fijo`; lo pagado se calcula, T-52). T-56 ✅: «Registrar egresos» carga
 XML de proveedores (o a mano): `FacturaEgreso` por pagar o costo de un trabajo (`apps/egresos/compras.py`, única
 parte de egresos que importa de costos/proyectos), proveedor creado solo, pago con `Egreso.factura` y `retencion`
 (🔶 P-89, P-90). E10-4 ✅ (T-58): Cartera › Por pagar suma las facturas de Egresos (`origen`) y «Salió» suma los egresos. Falta E10-3 (tesorería). 🔶 P-48 solo afecta la categoría «Retiros personales».
+**Control tributario** (T-67, cubre E7-2, 🔶 P-91): app `tributario` (solo lee facturación, recaudos, costos y egresos;
+nadie depende de ella), `/impuestos`. Tarifas, umbrales y UVT solo del motor de reglas `apps/tributario/reglas.py`
+(`ReglaTributaria` con vigencia, fuente y estado; lo no confirmado queda POR_VALIDAR y se muestra así); fechas del
+calendario oficial DIAN por NIT (`VencimientoOficial`, migración 0002). Dos llaves de seguridad: permiso del módulo y
+acceso por empresa (`acceso.py`); siempre una sola empresa. Esta pantalla habla de «tú».
 **Rentabilidad** E7-1 ✅ (T-59): `apps/reportes/rentabilidad.py` (ganancia = `valor_neto` − costos vigentes; sin cancelados; mes del trabajo; 🔶 P-90 en `costo_que_cuenta`), `/rentabilidad` y tarjeta «Cuánto deja» en la ficha del trabajo.
 **ETL de migración** (diseño en `docs/etl/`, aprobado D-36/D-37): etapa 2 = E8-0 ✅ (brechas B-1…B-9: marca
 "por revisar" genérica `core.MarcaRevision` + `apps/core/revision.py`, cobro sin documento y medio del recaudo,

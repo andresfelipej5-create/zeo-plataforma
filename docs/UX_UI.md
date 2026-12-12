@@ -58,7 +58,7 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
 ## 4. Estructura de pantallas
 
 - **Menú lateral agrupado** (T-54, `app/modulos.ts`): *Día a día* (Inicio, Calendario), *Ventas*
-  (Cotizaciones, Proyectos, Facturación), *Dinero* (Cartera, Egresos, Rentabilidad) y *Terceros* (Clientes, Proveedores).
+  (Cotizaciones, Proyectos, Facturación), *Dinero* (Cartera, Egresos, Rentabilidad, Control tributario) y *Terceros* (Clientes, Proveedores).
   Cada módulo con su icono y la marca "Pronto" si aún no está construido. El botón de la barra superior **oculta el
   menú** (queda solo con iconos); la preferencia se recuerda (`app/useMenuColapsado.ts`).
   **En el celular** (< 768 px) el menú es un cajón que se abre con «Abrir menú» y se cierra al elegir un módulo,
@@ -91,6 +91,12 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
   grandes («La aprobó» / «La rechazó»). Lo destructivo (anular) va abajo y discreto, con confirmación.
 - **Historial**: tarjetas de resumen, pestañas por estado con conteo, filtros que se aplican solos (sin botón
   "Buscar"), períodos rápidos (este mes, año pasado…) y «Quitar filtros». Los filtros quedan en la dirección.
+- **Control tributario** (T-67, `/impuestos`): la primera pantalla responde solo tres preguntas («¿Cuánto debo
+  aproximadamente?», «¿Cuánto tengo reservado?», «¿Qué debo hacer próximamente?»); debajo, alertas que se pueden
+  marcar como revisadas, las cifras del periodo con su variación y los gráficos (solo si el periodo tiene dos meses o
+  más). Toda cifra estimada se puede abrir para ver de dónde sale (desglose con signo y origen) y lo no confirmado
+  lleva «Por validar». Las pestañas internas (IVA, Retenciones…) usan chips para el detalle. Este módulo le habla de
+  **tú**, con los textos del encargo (🔶 P-91 decide si se unifica con el «usted» del resto).
 - **Tablero (Inicio)**: tarjetas con: por cobrar (y vencido), por pagar (y vencido), IVA a reservar del mes,
   ingresos facturados del mes, recaudado del mes, margen del mes; lista "requiere atención" (vencidos y por vencer).
 

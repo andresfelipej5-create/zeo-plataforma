@@ -6,6 +6,9 @@ Matriz PROPUESTA (pendiente de validar con Johan, ver docs/SECURITY.md y DECISIO
 - Administrador: todo, incluidos datos sensibles de proveedores.
 - Operación: crear/editar/ver todo lo operativo; no borra; no ve datos sensibles.
 - Contabilidad: solo lectura de lo operativo; no ve datos sensibles.
+- Control tributario (T-67, P-91): Administrador todo; Contabilidad ver, registrar y cambiar (no borra);
+  Operación nada (es información sensible). Además, cada usuario que no sea Administrador necesita acceso a la
+  empresa (`tributario.AccesoTributario`).
 """
 
 from django.contrib.auth.models import Group, Permission
@@ -43,6 +46,15 @@ def _permisos(acciones, incluir_sensibles=False):
     return resultado
 
 
+def _tributario(acciones):
+    """Permisos del control tributario (app aparte: no entra en APPS_NEGOCIO para que Operación no los reciba)."""
+    return [
+        p
+        for p in Permission.objects.filter(content_type__app_label="tributario")
+        if p.codename.partition("_")[0] in acciones and p.content_type.model != "accesotributario"
+    ]
+
+
 class Command(BaseCommand):
     help = "Crea los grupos de roles (Administrador, Operación, Contabilidad) con sus permisos."
 
@@ -51,9 +63,10 @@ class Command(BaseCommand):
             ROL_ADMINISTRADOR: _permisos({"view", "add", "change", "delete"}, incluir_sensibles=True)
             + list(Permission.objects.filter(content_type__app_label="core", content_type__model="usuario"))
             # ETL (ETL_ARCHITECTURE.md §8, aprobado en D-36): ver, homologar, decidir y cargar en definitivo.
-            + list(Permission.objects.filter(content_type__app_label="migracion")),
+            + list(Permission.objects.filter(content_type__app_label="migracion"))
+            + list(Permission.objects.filter(content_type__app_label="tributario")),
             ROL_OPERACION: _permisos({"view", "add", "change"}),
-            ROL_CONTABILIDAD: _permisos({"view"}),
+            ROL_CONTABILIDAD: _permisos({"view"}) + _tributario({"view", "add", "change"}),
         }
         for nombre, permisos in matriz.items():
             grupo, _ = Group.objects.get_or_create(name=nombre)

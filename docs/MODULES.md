@@ -24,6 +24,7 @@ flowchart TD
 | `facturacion` | API + pantallas (🔶 P-07) | Documentos de cobro (factura / cuenta de cobro), IVA, vencimientos, retenciones esperadas | RF-50..54 | 5 |
 | `recaudos` | API + pantallas (🔶 P-07) | Pagos recibidos, aplicación a documentos con retenciones, cuentas por cobrar con saldo | RF-60..65 | 6 |
 | `reportes` | Cartera y rentabilidad construidas (🔶 P-34, P-90) | **Cartera** (centro de control, T-40): por cobrar, por pagar, resumen, flujo, alertas. **Rentabilidad** (T-59): por trabajo, mes, cliente y empresa. Luego: IVA, tablero. Sin tablas propias | RF-66..71, RF-74, RF-75 (RF-72, RF-73 después) | 6–7 |
+| `tributario` | Control tributario construido (🔶 P-91) | IVA, retenciones, otros impuestos, reservas, calendario oficial, histórico, simulador, Excel/PDF, perfil (T-67) | E7-2 | 7 |
 | `migracion` | ETL construido (sin pantallas; falta el piloto) | Importación de los Excel 2026 por capas (cruda, staging, operativa): homologaciones, decisiones, ensayo, carga con compuertas y reversión. Solo comandos `etl_*` y admin (`docs/etl/`). Depende de todas las apps; ninguna depende de ella | RF-84 | 8 |
 | `egresos` | E10-1, E10-2 y facturas de proveedores por XML (T-56) construidos | Egresos generales con categoría (E10-1), gastos fijos planeados vs pagados por mes (E10-2) y facturas de proveedores por pagar cargadas desde el XML de la DIAN (T-56). Luego: tesorería (E10-3) | RF-80 | 10 |
 | `inventario` | No creado | Equipos propios, checklist por cotización | RF-81 | 12 |
@@ -250,6 +251,24 @@ flowchart TD
   Pantalla: botón «Registrar egresos» (`RegistrarEgresos.tsx`: soltar archivos o «Registrarlo a mano») y pestaña
   «Facturas por pagar» (`/egresos?vista=por-pagar`, `VistaFacturasPorPagar.tsx`; tocar una abre `PanelEgreso` con la
   factura: valor = saldo y retención que ajusta el valor).
+
+### tributario — Control tributario (T-67, cubre E7-2; 🔶 P-91)
+- **Depende de** core, catalogos, facturacion, recaudos, costos, egresos (solo lee); nadie depende de ella.
+- **Tablas**: `PerfilTributario`, `AccesoTributario`, `ReglaTributaria`, `VencimientoOficial`, `ObligacionTributaria`,
+  `PagoObligacion`, `ReservaTributaria`, `MovimientoReserva`, `RevisionIvaCompra`, `VerificacionRetencion`,
+  `AsignacionIvaRecaudo`, `AlertaRevisada`.
+- **Código**: `reglas.py` (motor de reglas con vigencia y fuente), `periodos.py`, `calculos.py` (IVA, retenciones,
+  estados), `perfil.py` (qué impuestos aplican), `obligaciones.py` (cuenta de IVA, estimados, generar del año),
+  `services.py` (escritura), `analisis.py` (tablero, histórico, simulador, alertas), `acceso.py` (permiso + empresa),
+  `exportar.py` (Excel).
+- **API** `/api/v1/tributario/`: `empresas`, `tablero`, `iva`, `retenciones`, `otros`, `calendario`, `historico`,
+  `reglas`, `alertas` (+ `revisar`), `simulacion`, `egresos-impuestos`, `exportar`, `perfil` (+ `tarifa-ica`),
+  `obligaciones` (+ `generar`, `{id}`, `declarar`, `pagos`, `por-verificar`, `anular`), `pagos/{id}/anular`, `reservas`
+  (+ `movimientos`), `movimientos/{id}/anular`, `compras/{id}/revisar`, `retenciones-recibidas/{id}/verificar`,
+  `pagos-recibidos/{id}/reparto-iva`. Todo con `?empresa=ZEO|JB` (una sola).
+- **Frontend** `features/tributario/`: `ControlTributarioPage` (`/impuestos`: Resumen, IVA, Retenciones, Otros
+  impuestos, Mi dinero reservado, Calendario, Histórico, Simulador, Mi perfil), `PanelObligacion` (declarar, pagar,
+  ajustar), `InformeTributarioPage` (`/impuestos/informe`, para imprimir o guardar PDF).
 
 ### reportes — Cartera y rentabilidad (E6-5 y E7-1 construidos; IVA y tablero en la etapa 7)
 - Sin tablas. Lee `costos`, `facturacion`, `recaudos` y `egresos` (T-40, T-58). Reglas comunes de vencimiento en

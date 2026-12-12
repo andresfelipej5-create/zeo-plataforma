@@ -30,6 +30,8 @@ export const MODULOS: Modulo[] = [
   // Egresos generales (impuestos, nómina, arriendo…): primera versión (D-21), etapa 10.
   { ruta: '/egresos', nombre: 'Egresos', icono: 'egresos', grupo: 'Dinero', etapa: 10, construido: true },
   { ruta: '/rentabilidad', nombre: 'Rentabilidad', icono: 'rentabilidad', grupo: 'Dinero', etapa: 7, construido: true },
+  // Control tributario (T-67, E7-2): IVA, retenciones, reservas y calendario. Solo con permiso y acceso por empresa.
+  { ruta: '/impuestos', nombre: 'Control tributario', icono: 'impuestos', grupo: 'Dinero', etapa: 7, construido: true },
   { ruta: '/clientes', nombre: 'Clientes', icono: 'clientes', grupo: 'Directorio', etapa: 1, construido: true },
   { ruta: '/proveedores', nombre: 'Proveedores', icono: 'proveedores', grupo: 'Directorio', etapa: 1, construido: true },
 ]

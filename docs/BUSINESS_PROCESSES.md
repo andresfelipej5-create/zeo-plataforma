@@ -191,6 +191,27 @@ La contadora calcula el IVA real a pagar (ventas − compras). La plataforma **n
 IVA recibido en pagos parciales (D-28): depende del pago. A veces se aparta todo el IVA con el primer pago; si el
 pago financia el proyecto, el IVA se recibe al final. Se elige al registrar el pago.
 
+**Hecho (T-67, módulo `tributario`, pantalla «Control tributario»).** Todo son **estimados** para saber cuánto
+reservar; el valor que se declara lo confirma la contadora (la plataforma guarda lo declarado y una foto del cálculo).
+
+| Cifra | Fórmula | De dónde sale |
+|---|---|---|
+| IVA generado | Σ IVA de documentos **emitidos** por fecha de emisión (los anulados no suman; se listan) | `DocumentoCobro` |
+| IVA recibido | por pago: `cubierto = valor aplicado + retenciones + otras deducciones`; IVA del pago según el modo (D-28): proporcional (`cubierto × IVA / total`), primero el IVA, o al final; el último pago completa el IVA exacto | `RecaudoAplicacion`, `AsignacionIvaRecaudo` |
+| IVA por cobrar | IVA de las facturas con saldo − IVA ya asignado a sus pagos | facturas con saldo |
+| IVA descontable | solo compras **validadas** por el contador; con factura electrónica = «podría descontarse»; sin ella = «falta soporte»; se puede mover a un periodo posterior | `FacturaEgreso` + `RevisionIvaCompra` |
+| IVA estimado por pagar | generado − descontable validado − retención de IVA verificada ± ajuste (con nota); si da negativo es saldo a favor | por periodo legal (bimestral/cuatrimestral del perfil) |
+| Retenciones a favor | las que los clientes descuentan al pagar (fuente, ICA y la parte de «otras deducciones» que se marque como reteIVA); base = `cubierto × subtotal / total` | `RecaudoAplicacion` + `VerificacionRetencion` |
+| Retenciones por pagar | las que la empresa practica a proveedores (pagos de costos y egresos con retención); + autorretención si aplica | `PagoProveedorAplicacion`, `Egreso` |
+| ICA | ventas del periodo × tarifa por mil registrada (por validar) | `ReglaTributaria` ICA |
+| Renta (solo sociedades) | (ventas − costos y gastos sin impuestos, retiros ni créditos) × tarifa, repartida en las cuotas; aproximación gruesa | `ReglaTributaria` RENTA |
+| Debo aproximadamente | Σ saldo (estimado o declarado − pagado) de las obligaciones ya iniciadas y no pagadas | `ObligacionTributaria` |
+| Recomendado reservar | lo mismo, agrupado por reserva (IVA, retenciones, renta, ICA); diferencia = recomendado − saldo de la reserva | `ReservaTributaria`, `MovimientoReserva` |
+
+Estados de una obligación (calculados): pagada (pagos ≥ valor), declarada (falta pagar), por verificar, vencida
+(fecha pasada), vence pronto (15 días o menos), pendiente, sin fecha oficial. Las fechas salen del calendario oficial
+por el último dígito del NIT (`VencimientoOficial`). Detalle de reglas y fuentes en `DECISIONS.md` T-67; dudas en P-91.
+
 ## P8. Medir rentabilidad
 
 **Hoy.** No existe un reporte; Johan lo sabe porque negocia tarifas.

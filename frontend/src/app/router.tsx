@@ -59,6 +59,12 @@ const RUTAS_MODULOS: RouteObject[] = [
   { path: '/cartera', lazy: pagina(() => import('../features/cartera/CarteraPage'), 'CarteraPage') },
   // Etapa 7 - rentabilidad por trabajo y agregada (E7-1)
   { path: '/rentabilidad', lazy: pagina(() => import('../features/rentabilidad/RentabilidadPage'), 'RentabilidadPage') },
+  // Control tributario (T-67)
+  { path: '/impuestos', lazy: pagina(() => import('../features/tributario/ControlTributarioPage'), 'ControlTributarioPage') },
+  {
+    path: '/impuestos/informe',
+    lazy: pagina(() => import('../features/tributario/InformeTributarioPage'), 'InformeTributarioPage'),
+  },
   // Etapa 10 — egresos generales (D-21)
   { path: '/egresos', lazy: pagina(() => import('../features/egresos/EgresosPage'), 'EgresosPage') },
 ]

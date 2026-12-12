@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.recaudos",
     "apps.egresos",
     "apps.reportes",
+    "apps.tributario",
     "apps.migracion",
 ]
 

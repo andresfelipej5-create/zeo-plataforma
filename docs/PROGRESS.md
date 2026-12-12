@@ -5,6 +5,29 @@ fecha, tarea (código del roadmap), qué se hizo, verificación ejecutada, pendi
 
 ---
 
+## 2026-12-11 — Control tributario (T-67, cubre E7-2)
+
+**Hecho** (detalle en `DECISIONS.md` T-67, fórmulas en `BUSINESS_PROCESSES.md` P7, módulo en `MODULES.md`)
+- App `tributario` con 12 tablas (migraciones 0001 y 0002), motor de reglas con vigencia y fuente (`reglas.py`), calendario
+  oficial DIAN 2026 por último dígito del NIT (317 vencimientos) y 7 reglas; lo no confirmado queda «por validar».
+- Cálculos: IVA generado, recibido (reparto D-28), por cobrar, descontable (estados potencial / falta soporte /
+  validado / no descontable / rechazado) y estimado por periodo legal; retenciones a favor (con verificación) y
+  practicadas; ICA, renta, autorretención y reteICA según el perfil; obligaciones del año en un clic; declarar con foto
+  del cálculo; pagos (desde una reserva o enlazando un egreso); reservas con apartado vs transferencia; alertas sin
+  duplicar que se marcan como revisadas; histórico con variación; simulador (conservador, moderado, crecimiento;
+  3, 6, 12 meses) marcado como proyección; Excel con origen de cada fila e informe imprimible (PDF).
+- Seguridad: permiso propio + acceso por empresa (`AccesoTributario`); Operación sin acceso; una sola empresa por
+  consulta. Roles en `configurar_roles` (Administrador todo; Contabilidad ver, crear y cambiar).
+- Pantalla `/impuestos` (Dinero › Control tributario) con 9 pestañas; el resumen responde primero «cuánto debo»,
+  «cuánto tengo reservado» y «qué debo hacer». Guía del módulo, iconos nuevos, en «tú» (P-91).
+- Pruebas: casos 1–10 del encargo en `apps/tributario/tests/` (41) y `features/tributario/*.test.ts(x)` (9).
+
+**Verificación**: `scripts\check.ps1` pasa (617 backend, 194 frontend). Capturas en escritorio y celular sin errores de consola.
+
+**Pendiente** (P-91): datos del perfil que confirma la contadora (periodicidad del IVA, retenedor, CIIU, tarifa ICA),
+reglas por validar, calendario 2027 oficial, notas crédito (P-88), IVA de compras cargadas como costo (P-90), avisos
+por correo o WhatsApp (no incluidos), quién recibe acceso a cada empresa.
+
 ## 2026-12-11 — Revisión de experiencia de uso: claridad, celular y consistencia (T-66)
 
 **Hecho** (recorrido con capturas de todas las pantallas en escritorio y celular; detalle en `DECISIONS.md` T-66)

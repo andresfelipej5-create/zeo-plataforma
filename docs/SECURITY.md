@@ -46,10 +46,18 @@
 | Borrar / anular | Sí | No | No |
 | Ver datos sensibles de proveedores | Sí | **Por decidir** (¿la mamá los necesita para pagar?) | No |
 | Administrar usuarios y catálogos tributarios | Sí | No | No |
+| Control tributario (`/impuestos`, T-67) | Sí, todas las empresas | **No** | Ver, declarar, pagar, reservar y anular con motivo, solo en las empresas de su `AccesoTributario` |
 
 Persona prevista por rol: Administrador = Johan (y Andrés como soporte técnico); Operación = mamá de Johan;
 Contabilidad = contadora, **si** se decide darle acceso. Se configuran con `python manage.py configurar_roles`
 (idempotente) y se asignan desde `/admin/`.
+
+**Control tributario (T-67)**: dos llaves. (1) El permiso `tributario.view_perfiltributario` (y los de escritura de
+cada acción). (2) Un `AccesoTributario` (usuario + empresa) por cada contribuyente que la persona puede ver; el
+Administrador y el superusuario ven todos. Sin acceso a una empresa, la API responde 403 igual si la empresa existe o no; los objetos
+pedidos por id (obligación, reserva, pago, compra) se validan contra la empresa. Las consultas son siempre de una sola
+empresa: ZËO y JB son contribuyentes distintos y nunca se mezclan. Nada se borra (anulaciones con motivo). Los
+accesos se dan desde `/admin/` (quién los recibe: P-91). El Excel se descarga con `Cache-Control: no-store`.
 
 ## 4. Pendientes de seguridad
 

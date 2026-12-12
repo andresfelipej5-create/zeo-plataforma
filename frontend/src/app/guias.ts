@@ -185,6 +185,42 @@ export const GUIAS: Record<string, Guia> = {
       },
     ],
   },
+  '/impuestos': {
+    resumen:
+      'Cuánto has generado en impuestos, cuánto debes reservar y qué obligaciones vienen. Son estimados: el valor que se declara lo confirma tu contador.',
+    pasos: [
+      { titulo: 'Completa «Mi perfil»', texto: 'Con el NIT, la periodicidad del IVA y si eres agente retenedor, la plataforma sabe qué impuestos te tocan.' },
+      { titulo: 'Crea las obligaciones del año', texto: 'En «Calendario», un clic crea cada obligación con su fecha oficial de la DIAN.' },
+      { titulo: 'Aparta el dinero', texto: 'En «Mi dinero reservado», anota lo que apartas o registra la transferencia a otra cuenta.' },
+      { titulo: 'Declara y paga', texto: 'Abre la obligación y toca «Ya la declaré» y «Registrar pago». Puedes pagar desde la reserva.' },
+    ],
+    preguntas: [
+      {
+        pregunta: '¿Por qué debo IVA de facturas que no me han pagado?',
+        respuesta: 'Porque el IVA se declara cuando se factura, no cuando se cobra. Por eso conviene reservarlo desde que facturas.',
+      },
+      {
+        pregunta: '¿Qué es el IVA descontable?',
+        respuesta: 'El IVA que pagaste en compras de la empresa con factura electrónica. Solo baja tu IVA cuando tu contador lo valida.',
+      },
+      {
+        pregunta: '¿Las retenciones que me hacen son una deuda?',
+        respuesta: 'No: son anticipos a tu favor. Las que tú les haces a tus proveedores sí son dinero de la DIAN que debes pagar cada mes.',
+      },
+      {
+        pregunta: '¿Qué significa «por validar»?',
+        respuesta: 'Que el dato no se confirmó con una fuente oficial vigente o depende de algo que tu contador debe confirmar.',
+      },
+      {
+        pregunta: '¿El filtro de fechas cambia cuándo declaro?',
+        respuesta: 'No. Solo cambia lo que ves. Los periodos para declarar los fija tu perfil tributario.',
+      },
+      {
+        pregunta: '¿Apartar dinero lo mueve del banco?',
+        respuesta: 'No. «Apartar» solo lo anota. Si de verdad lo pasas a otra cuenta, usa «Transferí» con la referencia del banco.',
+      },
+    ],
+  },
   '/egresos': {
     resumen: 'Lo que sale de la empresa y no es el costo de un trabajo: impuestos, nómina, arriendo, servicios…',
     pasos: [

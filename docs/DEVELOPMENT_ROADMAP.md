@@ -283,11 +283,15 @@ imprimible con logo y N.º (adelanta parte de E9-1, T-25) e historial con resume
 - **Pruebas**: margen con y sin costos; agregados.
 - **Hecho (2026-12-11)**: `apps/reportes/rentabilidad.py`, `/api/v1/rentabilidad/` y `/api/v1/rentabilidad/proyectos/{id}/`, pantalla `/rentabilidad` y tarjeta «Cuánto deja» en la ficha del trabajo. 🔶 P-90 (IVA de compras) aislado en `costo_que_cuenta()`.
 
-### E7-2 Control de IVA
+### E7-2 Control de IVA 🔶 (cubierto por T-67, control tributario; espera P-91)
 - **Prioridad**: P1 · **Depende de**: E6-1 · P-17 resuelta (D-28)
 - **Descripción**: por mes de emisión: IVA facturado, recibido, por recibir. Solo ZËO. El reparto del IVA en un pago
   parcial se elige al registrar el pago: todo al primer pago o al final (pago que financia el proyecto).
 - **Pruebas**: documentos de varios meses; pagos parciales según la regla acordada.
+- **Hecho (2026-12-11, T-67)**: app `tributario` y pantalla `/impuestos` (Control tributario): IVA generado, recibido,
+  por cobrar, descontable y estimado por periodo legal; retenciones a favor y por pagar; otros impuestos según el
+  perfil; reservas; calendario oficial DIAN 2026 por NIT; histórico; simulador; Excel e informe PDF. Queda 🔶 por los
+  datos que debe confirmar la contadora y las reglas «por validar» (P-91).
 
 ### E7-3 Tablero de inicio
 - **Prioridad**: P1 · **Depende de**: E4-3, E6-2, E7-1, E7-2

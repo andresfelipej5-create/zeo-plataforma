@@ -14,6 +14,7 @@ API_V1 = [
     path("", include("apps.recaudos.urls")),
     path("", include("apps.egresos.urls")),
     path("", include("apps.reportes.urls")),
+    path("", include("apps.tributario.urls")),
 ]
 
 urlpatterns = [
