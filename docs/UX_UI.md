@@ -109,28 +109,35 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
 | `Boton` | Variantes `principal` (índigo), `secundario`, `fantasma`, `peligro`, `enlace`; `tamano` md/sm; `icono`; `cargando` muestra un indicador y "Guardando…" |
 | `CampoTexto`, `AreaTexto` | Texto con etiqueta, ayuda y error accesibles (`aria-invalid`, `aria-describedby`) |
 | `CampoSelect` | Pocas opciones fijas (con `opcionVacia` opcional) |
+| `Desplegable` | Lista nativa con el estilo de la plataforma y su flecha, para usar dentro de tablas y filas (la usa `CampoSelect`, T-65) |
 | `CampoDinero` | Muestra `$ 1.234.567` y entrega `"1234567.00"`; coma para centavos; nunca usa float |
 | `CampoFecha` | Selector nativo; entrega `AAAA-MM-DD` |
 | `SelectorBuscable` | Listas largas con búsqueda (sin tildes), teclado y "Crear «…»" |
 | `Tabla` | Columnas tipadas, orden por encabezado, totales al pie, fila clicable (también con Enter); filas esqueleto al cargar, estado vacío y tarjetas en el celular |
 | `Paginador` | "Mostrando 51–100 de 230" con Anterior/Siguiente |
-| `Insignia`, `Aviso`, `Tarjeta` | Estado con color + texto; mensajes; indicadores del tablero |
+| `Insignia`, `Aviso`, `Tarjeta` | Estado con color + texto; mensajes; indicadores del tablero (en el celular, dos tarjetas por fila y cifra más pequeña; la última sola ocupa todo el ancho) |
 | `Dialogo` | Confirmación antes de lo importante; foco en "Cancelar" y Escape para cerrar |
 | `PanelLateral` | Panel que entra por la derecha (crear/editar sin salir de la lista); `pie` para los botones; `ancho` normal, amplio o extra (detalles con mucha información, T-64) |
 | `useCapaModal` | Lo comparten `Dialogo`, `PanelLateral` y el cajón del celular: foco atrapado, Escape solo en la capa de arriba, sin scroll de fondo, devuelve el foco al cerrar |
 | `Casilla`, `EncabezadoPagina` | Casilla con área amplia; título + descripción + acciones |
 | `EnlaceVolver`, `EnlaceIr` | Regresar a la lista; ir a otra página (con su flecha de icono) |
-| `Pestanas` | Variante `vistas` (subrayado, cambia de vista) y `filtro` (chips con conteo); flechas del teclado |
-| `BarraFiltros` | Fila de filtros con «Quitar filtros» |
+| `Pestanas` | Variante `vistas` (subrayado, cambia de vista) y `filtro` (chips con conteo; en el celular, una sola fila que se desliza de lado); flechas del teclado |
+| `BarraFiltros` | Fila de filtros con «Quitar filtros». La búsqueda por texto se aplica sola al dejar de escribir (`useDebounce`, 400 ms), sin botón (T-65) |
 | `notificar()` + `ZonaNotificaciones` | Mensajes de «Listo» flotantes (`components/notificar.ts`) |
 | `Esqueleto`, `CargandoBloque`, `CargandoFicha` | Mientras llegan datos (con texto «Cargando…» para lector de pantalla) |
 | `EstadoVacio` | Lista vacía con icono, explicación y acción sugerida |
+| `ErrorCarga` | Cuando algo no carga: «No se pudieron cargar los clientes.», la causa en palabras sencillas (`mensajeDeError`: sin conexión, falla del servidor, sin permiso…) y «Intentar de nuevo». Toda lista, ficha y vista lo usa en vez de un aviso suelto (T-65) |
 | `MenuDesplegable` | Menú pequeño de acciones (menú del usuario) |
 | `SelectorEmpresa` | En `features/empresa/`: ZËO / JB / Ambas en la barra superior (control segmentado) |
 
 Patrón de pantalla de un módulo (ver `features/clientes/`): `types.ts`, `api.ts` (hooks de TanStack Query),
 `<Modulo>sPage.tsx` (lista), `<Modulo>FichaPage.tsx` (crear/ver/editar) y `<Modulo>Form.tsx` (formulario con
 errores del servidor por campo vía `erroresDeApi()`).
+
+Estados que toda pantalla cubre (T-65): **cargando** (esqueleto; al cambiar de módulo, barra fina arriba), **vacío**
+(`EstadoVacio`), **error** (`ErrorCarga` con reintentar; si la página entera falla, `app/PaginaError.tsx`; una
+dirección que no existe muestra «Esta página no existe») y **sesión vencida** (lleva al ingreso con un aviso y, al
+volver a entrar, regresa a la misma pantalla). El título de la pestaña del navegador dice el módulo.
 
 ## 7. Ayuda contextual y divulgación progresiva (pedido de Andrés, 9-dic-2026)
 

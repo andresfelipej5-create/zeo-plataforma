@@ -5,6 +5,29 @@ fecha, tarea (código del roadmap), qué se hizo, verificación ejecutada, pendi
 
 ---
 
+## 2026-12-11 — Auditoría integral: sesión, errores, celular, rendimiento y seguridad (T-65)
+
+**Hecho** (sin cambiar el stack ni quitar funciones; decisiones en `DECISIONS.md` T-65)
+- Sesión: si vence, la plataforma lleva al ingreso con un aviso y luego regresa a la misma pantalla; si cambió el
+  token CSRF, reintenta sola una vez. La API marca estos errores con `codigo` (`apps/core/errores.py`).
+- Seguridad: límite de ingresos (D-24: más de 6 fallidos bloquean al usuario 1 hora; 30 por hora por equipo; P-28
+  hecho en código), cerrar sesión nunca falla, la documentación de la API exige sesión.
+- Errores: `ErrorCarga` con «Intentar de nuevo» y la causa en palabras sencillas en todas las listas, fichas y
+  vistas; página de error propia (también para «hay una versión nueva») y página «Esta página no existe».
+- Rendimiento: cada módulo se descarga al abrirlo (JS inicial 747 → 430 KB; 217 → 136 KB comprimido), barra de
+  carga al cambiar de módulo; sin reintentos inútiles ante errores 4xx. Prueba nueva que vigila consultas N+1 en
+  23 pantallas de la API (`apps/reportes/tests/test_consultas.py`): ninguna crece con los datos.
+- Errores de cálculo corregidos: el aviso «Ojo…» de Cartera nunca salía y «Diferencia» del resumen siempre decía
+  «Le deben más» (`aCentavos` no lee negativos; nuevo `signoDecimal`).
+- Celular: tarjetas de dos en fila, filtros en una fila deslizable, gráfico de columnas angosto, tarjetas de la
+  tabla sin campos vacíos. Consistencia: `Desplegable`, `SelectorBuscable` igual a los demás campos, búsqueda que
+  se aplica sola, filtros de Clientes y Proveedores en `BarraFiltros`. Icono de la pestaña y título por módulo.
+
+**Verificación**: `scripts\check.ps1` pasa (576 backend, 180 frontend, lint y build). Capturas en escritorio y
+celular sin errores de consola; título de la pestaña comprobado en la app. `npm audit`: 0 avisos.
+
+**Pendiente**: `pip-audit` no está instalado (no se corrió); caché compartida para el límite de ingresos al
+desplegar con varios procesos; encabezados CSP; doble factor para Administrador.
 ## 2026-12-11 — Facturación: detalle al lado, pago en un paso y estados de un vistazo (T-64)
 
 **Hecho** (sin cambiar API ni reglas de negocio)

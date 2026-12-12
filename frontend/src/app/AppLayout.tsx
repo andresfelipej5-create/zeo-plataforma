@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, Outlet, useLocation, useNavigation } from 'react-router'
 import { Icono } from '../components/Icono'
 import { MenuDesplegable } from '../components/MenuDesplegable'
@@ -28,6 +28,11 @@ export function AppLayout() {
   const { pathname, search } = useLocation()
   const modulo = moduloDeRuta(pathname)
   const navegando = useNavigation().state === 'loading'
+
+  // El título de la pestaña dice en qué módulo está (útil con varias pestañas y para lectores de pantalla).
+  useEffect(() => {
+    document.title = modulo ? `${modulo.nombre} · ZËO` : 'ZËO · Control'
+  }, [modulo])
 
   if (cargando) return <PantallaCargando />
   if (!usuario) return <Navigate to="/ingresar" replace state={{ desde: pathname + search }} />

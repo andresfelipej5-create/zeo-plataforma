@@ -129,7 +129,7 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "apps.core.errores.manejar_excepcion",
     # Límite de intentos de ingreso (P-28). Se cuentan todos los intentos, buenos o malos.
     "DEFAULT_THROTTLE_RATES": {
-        "login_usuario": env("DJANGO_LIMITE_INGRESO_USUARIO", default="10/hour"),
+        "login_usuario": env("DJANGO_LIMITE_INGRESO_USUARIO", default="6/hour"),  # D-24: más de 6 fallidos bloquea
         "login_equipo": env("DJANGO_LIMITE_INGRESO_EQUIPO", default="30/hour"),
     },
 }

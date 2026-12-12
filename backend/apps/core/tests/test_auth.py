@@ -75,7 +75,16 @@ def test_salir_con_la_sesion_vencida_no_falla(api):
 
 def test_limite_de_intentos_por_usuario(api, crear_usuario, settings):
     crear_usuario("mama")
-    for _ in range(10):
+    # Los ingresos correctos no cuentan y borran los fallos anteriores.
+    for _ in range(5):
+        api.post(reverse("auth-login"), {"username": "mama", "password": "mala"}, format="json")
+    assert (
+        api.post(reverse("auth-login"), {"username": "mama", "password": "clave-segura-123"}, format="json").status_code
+        == 200
+    )
+    api.post(reverse("auth-logout"))
+    # D-24: más de 6 intentos fallidos bloquea.
+    for _ in range(6):
         r = api.post(reverse("auth-login"), {"username": "Mama", "password": "mala"}, format="json")
         assert r.status_code == 400
     r = api.post(reverse("auth-login"), {"username": "mama", "password": "clave-segura-123"}, format="json")
