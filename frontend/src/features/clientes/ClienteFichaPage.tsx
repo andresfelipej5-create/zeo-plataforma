@@ -15,9 +15,7 @@ import { ClienteForm } from './ClienteForm'
 import { ContactosCliente } from './ContactosCliente'
 import { CLIENTE_VACIO, type DatosCliente } from './types'
 
-const volver = (
-  <EnlaceVolver a="/clientes" texto="Clientes" />
-)
+const volver = <EnlaceVolver a="/clientes" texto="Clientes" />
 
 /** Crear (/clientes/nuevo) o ver/editar (/clientes/:id) un cliente, con sus contactos. */
 export function ClienteFichaPage() {
@@ -78,9 +76,14 @@ export function ClienteFichaPage() {
       <EncabezadoPagina
         titulo={cliente.nombre}
         volver={volver}
-        descripcion={cliente.activo ? <Insignia tono="exito">Activo</Insignia> : <Insignia>Inactivo</Insignia>}
+        resumen={cliente.activo ? <Insignia tono="exito">Activo</Insignia> : <Insignia>Inactivo</Insignia>}
         acciones={
           <>
+            {puedeEditar && (
+              <Boton variante={cliente.activo ? 'fantasma' : 'secundario'} onClick={() => setConfirmando(true)}>
+                {cliente.activo ? 'Desactivar cliente' : 'Activar cliente'}
+              </Boton>
+            )}
             {puedeVerCotizaciones && (
               <Boton variante="secundario" onClick={() => navegar(`/cotizaciones?cliente=${cliente.id}`)}>
                 Ver sus cotizaciones
@@ -88,11 +91,6 @@ export function ClienteFichaPage() {
             )}
             {puedeCotizar && cliente.activo && (
               <Boton onClick={() => navegar(`/cotizaciones/nueva?cliente=${cliente.id}`)}>Nueva cotización</Boton>
-            )}
-            {puedeEditar && (
-              <Boton variante="secundario" onClick={() => setConfirmando(true)}>
-                {cliente.activo ? 'Desactivar cliente' : 'Activar cliente'}
-              </Boton>
             )}
           </>
         }

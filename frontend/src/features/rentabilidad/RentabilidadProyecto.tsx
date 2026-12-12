@@ -14,7 +14,7 @@ export function RentabilidadProyecto({ proyectoId }: { proyectoId: number }) {
 
   return (
     <section aria-label="Rentabilidad del trabajo" className="rounded-xl border border-borde bg-superficie p-5 shadow-tarjeta">
-      <h2 className="mb-3 flex items-center gap-1 font-semibold">
+      <h2 className="mb-3 flex items-center gap-1 text-lg font-semibold">
         Cuánto deja
         <Ayuda sobre="Cuánto deja">
           Valor del trabajo antes de IVA menos los costos de proveedores registrados. Hasta que el trabajo esté

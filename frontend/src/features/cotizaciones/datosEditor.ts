@@ -69,6 +69,11 @@ export function editorVacio(empresa: FiltroEmpresa, cliente: number | null = nul
   }
 }
 
+/** «10.00» → «10» y «1.50» → «1.5»: las cantidades y los días se muestran como los escribe una persona. */
+export function sinCerosDecimales(valor: string): string {
+  return /^-?\d+\.\d+$/.test(valor) ? valor.replace(/\.?0+$/, '') : valor
+}
+
 export function editorDesdeCotizacion(c: Cotizacion): DatosEditor {
   return {
     encabezado: {
@@ -88,7 +93,13 @@ export function editorDesdeCotizacion(c: Cotizacion): DatosEditor {
       condiciones: c.condiciones,
       notas: c.notas,
     },
-    filas: c.items.map((i) => ({ ...i, clave: nuevaClave() })),
+    filas: c.items.map((i) => ({
+      ...i,
+      cantidad: sinCerosDecimales(i.cantidad),
+      dias: sinCerosDecimales(i.dias),
+      dias_viaje: sinCerosDecimales(i.dias_viaje),
+      clave: nuevaClave(),
+    })),
     clienteNombre: c.cliente_nombre,
   }
 }

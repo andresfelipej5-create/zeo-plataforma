@@ -100,7 +100,7 @@ export function ProyectoFichaPage() {
       <EncabezadoPagina
         titulo={[proyecto.cliente_nombre, proyecto.referencia].filter(Boolean).join(' · ')}
         volver={volver}
-        descripcion={
+        resumen={
           <span className="flex flex-wrap items-center gap-2">
             <Insignia tono={estado.tono}>{estado.etiqueta}</Insignia>
             <span>

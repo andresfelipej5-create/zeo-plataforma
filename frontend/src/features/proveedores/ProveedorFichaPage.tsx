@@ -14,9 +14,7 @@ import { useGuardarProveedor, useProveedor } from './api'
 import { ProveedorForm } from './ProveedorForm'
 import { PROVEEDOR_VACIO, type DatosProveedor } from './types'
 
-const volver = (
-  <EnlaceVolver a="/proveedores" texto="Proveedores" />
-)
+const volver = <EnlaceVolver a="/proveedores" texto="Proveedores" />
 
 /** Crear (/proveedores/nuevo) o ver/editar (/proveedores/:id) un proveedor. */
 export function ProveedorFichaPage() {
@@ -73,10 +71,10 @@ export function ProveedorFichaPage() {
       <EncabezadoPagina
         titulo={proveedor.nombre}
         volver={volver}
-        descripcion={proveedor.activo ? <Insignia tono="exito">Activo</Insignia> : <Insignia>Inactivo</Insignia>}
+        resumen={proveedor.activo ? <Insignia tono="exito">Activo</Insignia> : <Insignia>Inactivo</Insignia>}
         acciones={
           puedeEditar && (
-            <Boton variante="secundario" onClick={() => setConfirmando(true)}>
+            <Boton variante={proveedor.activo ? 'fantasma' : 'secundario'} onClick={() => setConfirmando(true)}>
               {proveedor.activo ? 'Desactivar proveedor' : 'Activar proveedor'}
             </Boton>
           )

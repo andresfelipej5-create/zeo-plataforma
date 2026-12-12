@@ -43,9 +43,7 @@ export function ResumenTotales({ datos, sumarRetenciones, calculando = false }: 
     return <p className="text-tinta-suave">{calculando ? 'Calculando…' : 'Agregue ítems para ver los totales.'}</p>
   }
   const margenPct =
-    Number(datos.subtotal) > 0
-      ? `${Math.round((Number(datos.margen_esperado) / Number(datos.subtotal)) * 100)} %`
-      : '—'
+    Number(datos.subtotal) > 0 ? `${Math.round((Number(datos.margen_esperado) / Number(datos.subtotal)) * 100)} %` : '—'
   const iva = Number(datos.pct_iva) > 0
   return (
     <div aria-live="polite" className={calculando ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
@@ -73,11 +71,11 @@ export function ResumenTotales({ datos, sumarRetenciones, calculando = false }: 
             {formatoPesos(datos.margen_esperado)} · {margenPct}
           </span>
         </div>
-        {datos.items_sin_costo > 0 && (
+        {datos.items_sin_costo > 0 && Number(datos.total) > 0 && (
           <p className="mt-1 text-alerta">
             {datos.items_sin_costo === 1
-              ? '1 ítem de proveedor no tiene costo: el margen puede ser menor.'
-              : `${datos.items_sin_costo} ítems de proveedor no tienen costo: el margen puede ser menor.`}
+              ? '1 ítem todavía no tiene costo: la ganancia puede ser menor.'
+              : `${datos.items_sin_costo} ítems todavía no tienen costo: la ganancia puede ser menor.`}
           </p>
         )}
       </div>

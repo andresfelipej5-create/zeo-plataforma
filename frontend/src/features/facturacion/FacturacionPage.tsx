@@ -9,6 +9,7 @@ import { CampoTexto } from '../../components/CampoTexto'
 import { EncabezadoPagina } from '../../components/EncabezadoPagina'
 import { notificar } from '../../components/notificar'
 import { Paginador } from '../../components/Paginador'
+import { Pestanas } from '../../components/Pestanas'
 import { SelectorBuscable } from '../../components/SelectorBuscable'
 import { Tabla, type Columna } from '../../components/Tabla'
 import { Tarjeta } from '../../components/Tarjeta'
@@ -63,7 +64,13 @@ export function FacturacionPage() {
 
   const [desde, hasta] = periodo === 'personalizado' ? [fechas.desde, fechas.hasta] : rangoPeriodo(periodo, hoy)
   const consulta = consultaDeFiltro(filtro)
-  const { data, isPending, isError, error: errorCarga, refetch } = useDocumentos({
+  const {
+    data,
+    isPending,
+    isError,
+    error: errorCarga,
+    refetch,
+  } = useDocumentos({
     empresa,
     desde,
     hasta,
@@ -120,7 +127,12 @@ export function FacturacionPage() {
       ),
       valorOrden: (d) => d.cliente_nombre,
     },
-    { clave: 'fecha', titulo: 'Emitida', render: (d) => formatoFecha(d.fecha_emision), valorOrden: (d) => d.fecha_emision },
+    {
+      clave: 'fecha',
+      titulo: 'Emitida',
+      render: (d) => formatoFecha(d.fecha_emision),
+      valorOrden: (d) => d.fecha_emision,
+    },
     {
       clave: 'estado',
       titulo: 'Estado',
@@ -140,7 +152,8 @@ export function FacturacionPage() {
       clave: 'total',
       titulo: 'Total',
       alinear: 'derecha',
-      render: (d) => (d.estado === 'ANULADO' ? <s className="text-tinta-suave">{formatoPesos(d.total)}</s> : formatoPesos(d.total)),
+      render: (d) =>
+        d.estado === 'ANULADO' ? <s className="text-tinta-suave">{formatoPesos(d.total)}</s> : formatoPesos(d.total),
       valorOrden: (d) => Number(d.total),
     },
     {
@@ -196,31 +209,31 @@ export function FacturacionPage() {
         }
       />
 
-      <div role="group" aria-label="Estado de las facturas" className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1">
-        {FILTROS_ESTADO.map((f) => (
-          <button
-            key={f.valor}
-            type="button"
-            aria-pressed={filtro === f.valor}
-            onClick={() => filtrar(() => setFiltro(f.valor))}
-            className={`min-h-10 shrink-0 rounded-full border px-4 text-[0.9375rem] font-medium whitespace-nowrap transition-colors duration-150 ${
-              filtro === f.valor
-                ? 'border-tinta bg-tinta text-sobre-acento'
-                : 'border-borde bg-superficie text-tinta-suave hover:border-tinta hover:text-tinta'
-            }`}
-          >
-            {f.etiqueta}
-          </button>
-        ))}
-      </div>
+      <Pestanas
+        variante="filtro"
+        etiqueta="Estado de las facturas"
+        className="mb-4"
+        opciones={FILTROS_ESTADO.map((f) => ({ valor: f.valor, etiqueta: f.etiqueta }))}
+        valor={filtro}
+        onCambio={(v) => filtrar(() => setFiltro(v))}
+      />
 
       <BarraFiltros
         className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        activos={[periodo !== 'mes', cliente, texto.trim()].filter(Boolean).length}
         pie={
           periodo === 'personalizado' ? (
             <div className="grid gap-3 sm:grid-cols-2 lg:max-w-xl">
-              <CampoFecha etiqueta="Desde" valor={fechas.desde} onCambio={(v) => filtrar(() => setFechas((x) => ({ ...x, desde: v })))} />
-              <CampoFecha etiqueta="Hasta" valor={fechas.hasta} onCambio={(v) => filtrar(() => setFechas((x) => ({ ...x, hasta: v })))} />
+              <CampoFecha
+                etiqueta="Desde"
+                valor={fechas.desde}
+                onCambio={(v) => filtrar(() => setFechas((x) => ({ ...x, desde: v })))}
+              />
+              <CampoFecha
+                etiqueta="Hasta"
+                valor={fechas.hasta}
+                onCambio={(v) => filtrar(() => setFechas((x) => ({ ...x, hasta: v })))}
+              />
             </div>
           ) : undefined
         }
@@ -256,17 +269,25 @@ export function FacturacionPage() {
               valor={formatoPesos(facturado)}
               detalle={`${vigentes.length} ${vigentes.length === 1 ? 'documento' : 'documentos'}${parcial ? ' en esta página' : ''}`}
             />
-            <Tarjeta titulo="Falta por cobrar" valor={formatoPesos(porCobrar)} tono={aCentavos(porCobrar) > 0n ? 'acento' : 'exito'} />
+            <Tarjeta
+              titulo="Falta por cobrar"
+              valor={formatoPesos(porCobrar)}
+              tono={aCentavos(porCobrar) > 0n ? 'acento' : 'exito'}
+            />
             <Tarjeta
               titulo="Vencido"
               valor={formatoPesos(vencido)}
-              detalle={vencidas.length === 0 ? 'Nada vencido' : `${vencidas.length} ${vencidas.length === 1 ? 'factura' : 'facturas'}`}
+              detalle={
+                vencidas.length === 0
+                  ? 'Nada vencido'
+                  : `${vencidas.length} ${vencidas.length === 1 ? 'factura' : 'facturas'}`
+              }
             />
           </div>
           {recortado && (
             <Aviso tono="alerta">
-              Se revisaron las {MAXIMO_EN_CLIENTE} facturas más recientes del periodo. Elija un periodo más corto para ver
-              todas.
+              Se revisaron las {MAXIMO_EN_CLIENTE} facturas más recientes del periodo. Elija un periodo más corto para
+              ver todas.
             </Aviso>
           )}
           <Tabla

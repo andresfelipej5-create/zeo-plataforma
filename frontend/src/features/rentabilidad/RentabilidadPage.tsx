@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
 import { ErrorCarga } from '../../components/ErrorCarga'
 import { Ayuda } from '../../components/Ayuda'
+import { BarraFiltros as Barra } from '../../components/BarraFiltros'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
 import { CampoTexto } from '../../components/CampoTexto'
@@ -101,7 +102,11 @@ function Contenido({ filtros, cambiar }: { filtros: FiltrosRentabilidad; cambiar
           valor={formatoPesos(t.costos)}
           tono="neutro"
           icono="costos"
-          detalle={t.sin_costos > 0 ? `${t.sin_costos} ${t.sin_costos === 1 ? 'trabajo' : 'trabajos'} sin costos registrados` : 'Todos con costos registrados'}
+          detalle={
+            t.sin_costos > 0
+              ? `${t.sin_costos} ${t.sin_costos === 1 ? 'trabajo' : 'trabajos'} sin costos registrados`
+              : 'Todos con costos registrados'
+          }
         />
         <Tarjeta
           titulo="Ganancia"
@@ -132,8 +137,18 @@ function Contenido({ filtros, cambiar }: { filtros: FiltrosRentabilidad; cambiar
             categorias={data.por_mes.map((m) => NOMBRES_MES[mesDe(m) - 1].slice(0, 3))}
             categoriasLargas={data.por_mes.map((m) => `${NOMBRES_MES[mesDe(m) - 1]} ${String(m.clave).slice(0, 4)}`)}
             series={[
-              { clave: 'valor', nombre: 'Vendido', color: COLOR_VENTA, valores: data.por_mes.map((m) => Number(m.valor)) },
-              { clave: 'costos', nombre: 'Costos', color: COLOR_COSTO, valores: data.por_mes.map((m) => Number(m.costos)) },
+              {
+                clave: 'valor',
+                nombre: 'Vendido',
+                color: COLOR_VENTA,
+                valores: data.por_mes.map((m) => Number(m.valor)),
+              },
+              {
+                clave: 'costos',
+                nombre: 'Costos',
+                color: COLOR_COSTO,
+                valores: data.por_mes.map((m) => Number(m.costos)),
+              },
             ]}
             extraTabla={[{ nombre: 'Ganancia', valores: data.por_mes.map((m) => Number(m.margen)) }]}
             formato={formatoPesos}
@@ -156,7 +171,10 @@ function Contenido({ filtros, cambiar }: { filtros: FiltrosRentabilidad; cambiar
             onElegir={(x) => cambiar({ cliente: x.clave, cliente_nombre: x.etiqueta })}
           />
         </section>
-        <section className="space-y-6 rounded-xl border border-borde bg-superficie p-5" aria-label="Costos por concepto">
+        <section
+          className="space-y-6 rounded-xl border border-borde bg-superficie p-5"
+          aria-label="Costos por concepto"
+        >
           <div>
             <h2 className="mb-3 font-semibold">En qué se van los costos</h2>
             <BarrasHorizontales
@@ -168,7 +186,10 @@ function Contenido({ filtros, cambiar }: { filtros: FiltrosRentabilidad; cambiar
                 valor: Number(c.costos),
                 texto: formatoPesos(c.costos),
                 color: COLOR_COSTO,
-                detalle: Number(t.costos) > 0 ? `${Math.round((Number(c.costos) / Number(t.costos)) * 100)} % de los costos` : undefined,
+                detalle:
+                  Number(t.costos) > 0
+                    ? `${Math.round((Number(c.costos) / Number(t.costos)) * 100)} % de los costos`
+                    : undefined,
               }))}
             />
           </div>
@@ -222,7 +243,8 @@ function barraGrupo(g: GrupoRentabilidad) {
 
 function frase(d: Rentabilidad, f: FiltrosRentabilidad): string {
   const t = d.totales
-  const cuando = f.anio === null ? 'En total' : f.mes ? `En ${NOMBRES_MES[f.mes - 1].toLowerCase()} de ${f.anio}` : `En ${f.anio}`
+  const cuando =
+    f.anio === null ? 'En total' : f.mes ? `En ${NOMBRES_MES[f.mes - 1].toLowerCase()} de ${f.anio}` : `En ${f.anio}`
   const trabajos = t.cantidad === 1 ? 'el trabajo dejó' : `los ${t.cantidad} trabajos dejaron`
   const base = `${cuando}, ${trabajos} ${formatoPesos(t.margen)}: el ${textoPorcentaje(t.porcentaje)} de lo vendido.`
   const mejor = d.por_cliente[0]
@@ -243,14 +265,28 @@ const COLUMNAS: Columna<FilaRentabilidad>[] = [
         <span className="flex flex-wrap items-center gap-2 text-sm text-tinta-suave">
           {NOMBRES_MES[f.mes - 1]} {f.anio}
           {f.empresa === 'JB' && <span>· JB</span>}
-          {!f.completo && <Insignia tono={ESTADOS_PROYECTO[f.estado].tono}>{ESTADOS_PROYECTO[f.estado].etiqueta}</Insignia>}
+          {!f.completo && (
+            <Insignia tono={ESTADOS_PROYECTO[f.estado].tono}>{ESTADOS_PROYECTO[f.estado].etiqueta}</Insignia>
+          )}
           {f.sin_costos && <Insignia tono="neutro">Sin costos</Insignia>}
         </span>
       </span>
     ),
   },
-  { clave: 'valor', titulo: 'Vendido', alinear: 'derecha', valorOrden: (f) => Number(f.valor), render: (f) => formatoPesos(f.valor) },
-  { clave: 'costos', titulo: 'Costos', alinear: 'derecha', valorOrden: (f) => Number(f.costos), render: (f) => formatoPesos(f.costos) },
+  {
+    clave: 'valor',
+    titulo: 'Vendido',
+    alinear: 'derecha',
+    valorOrden: (f) => Number(f.valor),
+    render: (f) => formatoPesos(f.valor),
+  },
+  {
+    clave: 'costos',
+    titulo: 'Costos',
+    alinear: 'derecha',
+    valorOrden: (f) => Number(f.costos),
+    render: (f) => formatoPesos(f.costos),
+  },
   {
     clave: 'margen',
     titulo: 'Ganancia',
@@ -292,70 +328,78 @@ function BarraFiltros({
   const anios = Array.from({ length: ANIOS_ATRAS + 1 }, (_, i) => anioActual - i)
 
   return (
-    <section aria-label="Filtros" className="mb-6 space-y-3 rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta">
-      <div className={`grid items-end gap-3 sm:grid-cols-2 ${activos > 0 ? 'lg:grid-cols-[1fr_1fr_1fr_1.4fr_auto]' : 'lg:grid-cols-[1fr_1fr_1fr_1.4fr]'}`}>
-        <CampoSelect
-          etiqueta="Año"
-          opciones={[
-            ...anios.map((a) => ({ valor: String(a), etiqueta: String(a) })),
-            { valor: TODOS_LOS_ANIOS, etiqueta: 'Todos los años' },
-          ]}
-          value={f.anio === null ? TODOS_LOS_ANIOS : String(f.anio)}
-          onChange={(e) => cambiar({ anio: e.target.value === String(anioActual) ? null : e.target.value })}
+    <Barra
+      activos={activos}
+      className={`grid gap-3 sm:grid-cols-2 ${activos > 0 ? 'lg:grid-cols-[1fr_1fr_1fr_1.4fr_auto]' : 'lg:grid-cols-[1fr_1fr_1fr_1.4fr]'}`}
+      pie={
+        <>
+          {f.cliente && (
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => cambiar({ cliente: null, cliente_nombre: null })}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-acento-suave pr-2 pl-3 text-sm font-medium text-acento transition-colors hover:bg-acento/15"
+                aria-label={`Quitar filtro: ${f.clienteNombre || 'Cliente elegido'}`}
+              >
+                {f.clienteNombre || 'Cliente elegido'} <Icono nombre="cerrar" className="size-3.5" />
+              </button>
+            </div>
+          )}
+        </>
+      }
+    >
+      <CampoSelect
+        etiqueta="Año"
+        opciones={[
+          ...anios.map((a) => ({ valor: String(a), etiqueta: String(a) })),
+          { valor: TODOS_LOS_ANIOS, etiqueta: 'Todos los años' },
+        ]}
+        value={f.anio === null ? TODOS_LOS_ANIOS : String(f.anio)}
+        onChange={(e) => cambiar({ anio: e.target.value === String(anioActual) ? null : e.target.value })}
+      />
+      <CampoSelect
+        etiqueta="Mes"
+        opcionVacia="Todo el año"
+        opciones={NOMBRES_MES.map((m, i) => ({ valor: String(i + 1), etiqueta: m }))}
+        value={f.mes ? String(f.mes) : ''}
+        onChange={(e) => cambiar({ mes: e.target.value || null })}
+        disabled={f.anio === null}
+      />
+      <CampoSelect
+        etiqueta="Estado del trabajo"
+        opcionVacia="Sin cancelados"
+        opciones={(['REALIZADO', 'EN_CURSO', 'PROGRAMADO'] as const).map((e) => ({
+          valor: e,
+          etiqueta: ESTADOS_PROYECTO[e].etiqueta,
+        }))}
+        value={f.estado}
+        onChange={(e) => cambiar({ estado: e.target.value || null })}
+      />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          cambiar({ q: texto.trim() || null })
+        }}
+      >
+        <CampoTexto
+          etiqueta="Buscar"
+          placeholder="Cliente o trabajo"
+          type="search"
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
         />
-        <CampoSelect
-          etiqueta="Mes"
-          opcionVacia="Todo el año"
-          opciones={NOMBRES_MES.map((m, i) => ({ valor: String(i + 1), etiqueta: m }))}
-          value={f.mes ? String(f.mes) : ''}
-          onChange={(e) => cambiar({ mes: e.target.value || null })}
-          disabled={f.anio === null}
-        />
-        <CampoSelect
-          etiqueta="Estado del trabajo"
-          opcionVacia="Sin cancelados"
-          opciones={(['REALIZADO', 'EN_CURSO', 'PROGRAMADO'] as const).map((e) => ({ valor: e, etiqueta: ESTADOS_PROYECTO[e].etiqueta }))}
-          value={f.estado}
-          onChange={(e) => cambiar({ estado: e.target.value || null })}
-        />
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            cambiar({ q: texto.trim() || null })
+      </form>
+      {activos > 0 && (
+        <Boton
+          variante="enlace"
+          onClick={() => {
+            setTexto('')
+            cambiar({ mes: null, estado: null, q: null, cliente: null, cliente_nombre: null })
           }}
         >
-          <CampoTexto
-            etiqueta="Buscar"
-            placeholder="Cliente o trabajo"
-            type="search"
-            value={texto}
-            onChange={(e) => setTexto(e.target.value)}
-          />
-        </form>
-        {activos > 0 && (
-          <Boton
-            variante="enlace"
-            onClick={() => {
-              setTexto('')
-              cambiar({ mes: null, estado: null, q: null, cliente: null, cliente_nombre: null })
-            }}
-          >
-            Quitar filtros ({activos})
-          </Boton>
-        )}
-      </div>
-      {f.cliente && (
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => cambiar({ cliente: null, cliente_nombre: null })}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-acento-suave pr-2 pl-3 text-sm font-medium text-acento transition-colors hover:bg-acento/15"
-            aria-label={`Quitar filtro: ${f.clienteNombre || 'Cliente elegido'}`}
-          >
-            {f.clienteNombre || 'Cliente elegido'} <Icono nombre="cerrar" className="size-3.5" />
-          </button>
-        </div>
+          Quitar filtros ({activos})
+        </Boton>
       )}
-    </section>
+    </Barra>
   )
 }

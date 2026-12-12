@@ -85,7 +85,8 @@ export function InicioPage() {
   const navegar = useNavigate()
   const puedeAgendar = usePermiso('proyectos.add_programacion')
   const puedeCotizar = usePermiso('cotizaciones.add_cotizacion')
-  const { permitido, agenda, resumen, cargando, error, errorCarga, reintentar, pendiente, marcarVisto } = useRecordatorio()
+  const { permitido, agenda, resumen, cargando, error, errorCarga, reintentar, pendiente, marcarVisto } =
+    useRecordatorio()
   const [hora] = useState(() => new Date().getHours())
   const nombre = usuario?.first_name || usuario?.username || ''
 
@@ -145,9 +146,14 @@ export function InicioPage() {
                 </div>
               </section>
 
-              <Grupo titulo="Hoy" dias={resumen.hoy} vacio="Nada agendado para hoy." />
-              <Grupo titulo="Mañana" dias={resumen.manana} vacio="Nada agendado para mañana." />
-              {resumen.proximos.length > 0 && <Grupo titulo="Esta semana" dias={resumen.proximos} vacio="" />}
+              {/* Con la semana libre, un solo aviso (antes salían tres cajas vacías que repetían lo mismo). */}
+              {resumen.hoy.length + resumen.manana.length + resumen.proximos.length > 0 && (
+                <>
+                  <Grupo titulo="Hoy" dias={resumen.hoy} vacio="Nada agendado para hoy." />
+                  <Grupo titulo="Mañana" dias={resumen.manana} vacio="Nada agendado para mañana." />
+                  {resumen.proximos.length > 0 && <Grupo titulo="Esta semana" dias={resumen.proximos} vacio="" />}
+                </>
+              )}
             </>
           )}
           {agenda && resumen && resumen.hoy.length + resumen.manana.length + resumen.proximos.length === 0 && (
@@ -174,7 +180,12 @@ export function InicioPage() {
                 />
               )}
               {puedeCotizar && (
-                <Atajo icono="cotizaciones" titulo="Hacer una cotización" detalle="Paso a paso" a="/cotizaciones/nueva" />
+                <Atajo
+                  icono="cotizaciones"
+                  titulo="Hacer una cotización"
+                  detalle="Paso a paso"
+                  a="/cotizaciones/nueva"
+                />
               )}
               <Atajo icono="calendario" titulo="Ver el calendario" detalle="Todo el mes" a="/calendario" />
             </div>

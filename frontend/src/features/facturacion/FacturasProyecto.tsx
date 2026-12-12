@@ -45,7 +45,7 @@ export function FacturasProyecto({ proyecto }: { proyecto: Proyecto }) {
   return (
     <section className="space-y-3 rounded-xl border border-borde bg-superficie p-5" aria-label="Facturas y pagos del cliente">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">Facturas y pagos del cliente</h2>
+        <h2 className="text-lg font-semibold">Facturas y pagos del cliente</h2>
         {puedeRegistrar && proyecto.estado !== 'CANCELADO' && (
           <Boton variante="secundario" onClick={() => setRegistrando(true)}>
             Registrar factura

@@ -151,7 +151,7 @@ export function CotizacionFichaPage() {
       <EncabezadoPagina
         titulo={`Cotización N.º ${cotizacion.numero}`}
         volver={volver}
-        descripcion={
+        resumen={
           <span className="flex flex-wrap items-center gap-2">
             <Insignia tono={ESTADOS[cotizacion.estado].tono}>{ESTADOS[cotizacion.estado].etiqueta}</Insignia>
             <span>
@@ -197,7 +197,10 @@ export function CotizacionFichaPage() {
       />
 
       {cotizacion.versiones.length > 0 && (
-        <section aria-label="Versiones" className="mb-6 rounded-xl border border-borde bg-superficie p-5 shadow-tarjeta">
+        <section
+          aria-label="Versiones"
+          className="mb-6 rounded-xl border border-borde bg-superficie p-5 shadow-tarjeta"
+        >
           <h2 className="mb-2 font-semibold">Versiones</h2>
           <ul className="divide-y divide-borde">
             {cotizacion.versiones.map((v) => (

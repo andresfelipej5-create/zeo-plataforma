@@ -5,6 +5,7 @@ import { Logo } from '../../app/Logo'
 import { Aviso } from '../../components/Aviso'
 import { Boton } from '../../components/Boton'
 import { CampoTexto } from '../../components/CampoTexto'
+import { Casilla } from '../../components/Casilla'
 import { useAuth } from './AuthContext'
 
 export function LoginPage() {
@@ -15,6 +16,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
+  const [verClave, setVerClave] = useState(false)
 
   if (usuario) return <Navigate to={desde && desde !== '/ingresar' ? desde : '/'} replace />
 
@@ -39,10 +41,7 @@ export function LoginPage() {
         className="pointer-events-none absolute -top-1/3 left-1/2 size-[60rem] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,var(--color-superficie),transparent)] opacity-90"
       />
       <div className="relative w-full max-w-sm motion-safe:animate-escalar">
-        <form
-          onSubmit={enviar}
-          className="space-y-5 rounded-2xl border border-borde bg-superficie p-8 shadow-elevada"
-        >
+        <form onSubmit={enviar} className="space-y-5 rounded-2xl border border-borde bg-superficie p-8 shadow-elevada">
           <div className="space-y-2">
             <h1>
               <Logo />
@@ -62,11 +61,17 @@ export function LoginPage() {
           />
           <CampoTexto
             etiqueta="Contraseña"
-            type="password"
+            type={verClave ? 'text' : 'password'}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             autoComplete="current-password"
             required
+          />
+          {/* Ver lo escrito evita el error más común al ingresar (una letra de más o las mayúsculas activas). */}
+          <Casilla
+            etiqueta="Mostrar la contraseña"
+            checked={verClave}
+            onChange={(e) => setVerClave(e.target.checked)}
           />
           {error && <Aviso tono="peligro">{error}</Aviso>}
           <Boton type="submit" className="w-full" cargando={enviando} textoCargando="Ingresando…">

@@ -5,6 +5,19 @@ fecha, tarea (código del roadmap), qué se hizo, verificación ejecutada, pendi
 
 ---
 
+## 2026-12-11 — Revisión de experiencia de uso: claridad, celular y consistencia (T-66)
+
+**Hecho** (recorrido con capturas de todas las pantallas en escritorio y celular; detalle en `DECISIONS.md` T-66)
+- Estado a la vista en las fichas (antes dentro del ⓘ); desactivar y cancelar discretos; contactos con su estado.
+- Filtros plegables en el celular y una sola `BarraFiltros` en todas las listas; chips de Facturación iguales al resto.
+- Menos ruido: Inicio sin cajas vacías repetidas; Cartera sin gráficos en cero; cotización guardada sin texto repetido.
+- Cotización: barra fija con total y «Guardar» en pantallas angostas; «Para poder guardar falta» neutro; 10 en vez
+  de 10.00; opciones de «¿Quién lo presta?» que caben.
+- Lenguaje: «Directorio» (antes «Terceros»), «Atraso» (antes «Días de mora»); ingreso con «Mostrar la contraseña».
+- Consistencia: flecha común para «Ver más», títulos iguales en la ficha del proyecto, estado vacío de tabla con aire.
+- Pruebas nuevas: `BarraFiltros.test.tsx` (plegado en celular, resumen visible) y `datosEditor.test.ts`.
+
+**Verificación**: `scripts\check.ps1` pasa (576 backend, 185 frontend). Tres rondas de capturas sin errores de consola.
 ## 2026-12-11 — Auditoría integral: sesión, errores, celular, rendimiento y seguridad (T-65)
 
 **Hecho** (sin cambiar el stack ni quitar funciones; decisiones en `DECISIONS.md` T-65)

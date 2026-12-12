@@ -59,7 +59,12 @@ export function Tabla<T>({
       : filas
   const hayTotales = columnas.some((c) => c.total)
   const contenidoVacio =
-    typeof vacio === 'string' ? <EstadoVacio incrustado titulo={vacio} /> : vacio
+    typeof vacio === 'string' ? (
+      <EstadoVacio incrustado titulo={vacio} />
+    ) : (
+      // Un texto con enlace también lleva el aire del estado vacío (antes quedaba pegado al borde de la tabla).
+      <div className="px-4 py-10 text-center text-tinta-suave">{vacio}</div>
+    )
 
   function ordenarPor(clave: string) {
     setOrden((o) => (o?.clave === clave ? { clave, asc: !o.asc } : { clave, asc: true }))

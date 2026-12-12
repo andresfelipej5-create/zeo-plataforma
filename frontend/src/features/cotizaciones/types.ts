@@ -25,8 +25,8 @@ export const ACCIONES_POR_ESTADO: Record<EstadoCotizacion, AccionCotizacion[]> =
 }
 
 export const FUENTES: { valor: Fuente; etiqueta: string }[] = [
-  { valor: 'PROPIO', etiqueta: 'ZËO (equipo o persona propia)' },
-  { valor: 'PROVEEDOR', etiqueta: 'Un proveedor (hay que pagarle)' },
+  { valor: 'PROPIO', etiqueta: 'ZËO (es nuestro)' },
+  { valor: 'PROVEEDOR', etiqueta: 'Un proveedor (se le paga)' },
 ]
 
 export interface ItemCotizacion {

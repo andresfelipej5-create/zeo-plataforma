@@ -1,4 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router'
+import { BarraFiltros } from '../../components/BarraFiltros'
 import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoFecha } from '../../components/CampoFecha'
@@ -106,7 +107,13 @@ export function CotizacionesPage() {
     desde: rango.desde,
     hasta: rango.hasta,
   }
-  const { data, isPending, isError, error: errorCarga, refetch } = useCotizaciones({ ...filtrosComunes, estado, page: pagina })
+  const {
+    data,
+    isPending,
+    isError,
+    error: errorCarga,
+    refetch,
+  } = useCotizaciones({ ...filtrosComunes, estado, page: pagina })
   const { data: resumen } = useResumenCotizaciones(filtrosComunes)
   const hayFiltros = Boolean(busqueda || estado || cliente || periodo !== 'todo')
 
@@ -165,7 +172,10 @@ export function CotizacionesPage() {
         onCambio={(v) => filtrar({ estado: v || null })}
       />
 
-      <div className="mb-6 grid items-start gap-4 rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta md:grid-cols-[1fr_1fr_14rem]">
+      <BarraFiltros
+        className="grid items-start gap-4 md:grid-cols-[1fr_1fr_14rem]"
+        activos={[busqueda, cliente, periodo !== 'todo'].filter(Boolean).length}
+      >
         <CampoTexto
           etiqueta="Buscar"
           type="search"
@@ -197,7 +207,7 @@ export function CotizacionesPage() {
             </Boton>
           </div>
         )}
-      </div>
+      </BarraFiltros>
 
       {isError ? (
         <ErrorCarga error={errorCarga} que="las cotizaciones" onReintentar={refetch} />

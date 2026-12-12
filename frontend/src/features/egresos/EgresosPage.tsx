@@ -165,8 +165,7 @@ function VistaEgresos({ empresa, onListo }: { empresa: FiltroEmpresa; onListo: (
   const categoriaElegida = categorias?.find((c) => c.id === categoria)
   return (
     <>
-
-      <BarraFiltros>
+      <BarraFiltros activos={[mes !== mesInicial, categoria, activo !== 'true', texto.trim()].filter(Boolean).length}>
         <CampoTexto
           etiqueta="Mes"
           type="month"
@@ -220,7 +219,10 @@ function VistaEgresos({ empresa, onListo }: { empresa: FiltroEmpresa; onListo: (
               }
               tono="acento"
             />
-            <section aria-label="En qué se fue" className="rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta">
+            <section
+              aria-label="En qué se fue"
+              className="rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta"
+            >
               <h3 className="mb-2 text-sm font-medium text-tinta-suave">
                 En qué se fue{categoria !== '' ? ' (toque de nuevo para ver todas)' : ' (toque una para filtrar)'}
               </h3>

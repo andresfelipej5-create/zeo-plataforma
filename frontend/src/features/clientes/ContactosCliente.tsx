@@ -44,20 +44,22 @@ export function ContactosCliente({ clienteId, contactos, puedeEditar }: Props) {
     {
       clave: 'estado',
       titulo: 'Estado',
-      render: (c) =>
-        puedeEditar ? (
-          <Boton
-            variante="enlace"
-            onClick={() => guardar.mutate({ id: c.id, datos: { activo: !c.activo } })}
-            aria-label={`${c.activo ? 'Desactivar' : 'Activar'} a ${c.nombre}`}
-          >
-            {c.activo ? 'Desactivar' : 'Activar'}
-          </Boton>
-        ) : c.activo ? (
-          <Insignia tono="exito">Activo</Insignia>
-        ) : (
-          <Insignia>Inactivo</Insignia>
-        ),
+      // El estado siempre a la vista; el cambio, como acción aparte al lado (antes la columna «Estado» solo decía
+      // «Desactivar» y no se sabía si el contacto estaba activo).
+      render: (c) => (
+        <span className="inline-flex flex-wrap items-center gap-x-3 gap-y-1">
+          {c.activo ? <Insignia tono="exito">Activo</Insignia> : <Insignia>Inactivo</Insignia>}
+          {puedeEditar && (
+            <Boton
+              variante="enlace"
+              onClick={() => guardar.mutate({ id: c.id, datos: { activo: !c.activo } })}
+              aria-label={`${c.activo ? 'Desactivar' : 'Activar'} a ${c.nombre}`}
+            >
+              {c.activo ? 'Desactivar' : 'Activar'}
+            </Boton>
+          )}
+        </span>
+      ),
     },
   ]
 

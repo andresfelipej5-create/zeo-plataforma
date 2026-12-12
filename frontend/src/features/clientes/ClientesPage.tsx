@@ -46,9 +46,18 @@ export function ClientesPage() {
       <EncabezadoPagina
         titulo="Clientes"
         descripcion="Agencias, productoras y marcas a las que se les cotiza y factura."
-        acciones={puedeCrear && <Boton icono="mas" onClick={() => navegar('/clientes/nuevo')}>Nuevo cliente</Boton>}
+        acciones={
+          puedeCrear && (
+            <Boton icono="mas" onClick={() => navegar('/clientes/nuevo')}>
+              Nuevo cliente
+            </Boton>
+          )
+        }
       />
-      <BarraFiltros className="grid gap-3 sm:grid-cols-[1fr_12rem]">
+      <BarraFiltros
+        className="grid gap-3 sm:grid-cols-[1fr_12rem]"
+        activos={[busqueda.trim(), activo !== 'true'].filter(Boolean).length}
+      >
         <CampoTexto
           etiqueta="Buscar"
           type="search"

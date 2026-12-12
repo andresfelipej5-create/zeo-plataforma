@@ -212,6 +212,34 @@
     outline-offset: 2px;
     border-radius: var(--radius-md);
   }
+  /* «Ver más» (details/summary): la misma flecha en toda la plataforma en vez del triángulo del navegador, que se
+     veía de prototipo. Quien ya pone su propio icono usa la clase list-none. */
+  summary {
+    cursor: pointer;
+  }
+  summary:not(.list-none) {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    list-style: none;
+  }
+  summary:not(.list-none)::-webkit-details-marker {
+    display: none;
+  }
+  summary:not(.list-none)::before {
+    content: '';
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    margin-inline: 0.125rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 150ms ease;
+  }
+  details[open] > summary:not(.list-none)::before {
+    transform: rotate(45deg) translate(-1px, -1px);
+  }
   /* Respaldo: si el sistema pide reducir movimiento, nada se anima aunque falte motion-safe:. */
   @media (prefers-reduced-motion: reduce) {
     *,

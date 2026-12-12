@@ -119,10 +119,10 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
 | `Dialogo` | Confirmación antes de lo importante; foco en "Cancelar" y Escape para cerrar |
 | `PanelLateral` | Panel que entra por la derecha (crear/editar sin salir de la lista); `pie` para los botones; `ancho` normal, amplio o extra (detalles con mucha información, T-64) |
 | `useCapaModal` | Lo comparten `Dialogo`, `PanelLateral` y el cajón del celular: foco atrapado, Escape solo en la capa de arriba, sin scroll de fondo, devuelve el foco al cerrar |
-| `Casilla`, `EncabezadoPagina` | Casilla con área amplia; título + descripción + acciones |
+| `Casilla`, `EncabezadoPagina` | Casilla con área amplia; título + descripción (en el ⓘ) + `resumen` **a la vista** (estado, empresa, fecha: nunca dentro del ⓘ, T-66) + acciones (la principal de última; desactivar/cancelar en `fantasma`) |
 | `EnlaceVolver`, `EnlaceIr` | Regresar a la lista; ir a otra página (con su flecha de icono) |
 | `Pestanas` | Variante `vistas` (subrayado, cambia de vista) y `filtro` (chips con conteo; en el celular, una sola fila que se desliza de lado); flechas del teclado |
-| `BarraFiltros` | Fila de filtros con «Quitar filtros». La búsqueda por texto se aplica sola al dejar de escribir (`useDebounce`, 400 ms), sin botón (T-65) |
+| `BarraFiltros` | Fila de filtros con «Quitar filtros». La búsqueda por texto se aplica sola al dejar de escribir (`useDebounce`, 400 ms), sin botón (T-65). En el celular los campos se pliegan tras «Buscar y filtrar» con el número de filtros puestos (`activos`); toda lista la usa (T-66) |
 | `notificar()` + `ZonaNotificaciones` | Mensajes de «Listo» flotantes (`components/notificar.ts`) |
 | `Esqueleto`, `CargandoBloque`, `CargandoFicha` | Mientras llegan datos (con texto «Cargando…» para lector de pantalla) |
 | `EstadoVacio` | Lista vacía con icono, explicación y acción sugerida |
@@ -138,6 +138,8 @@ Estados que toda pantalla cubre (T-65): **cargando** (esqueleto; al cambiar de m
 (`EstadoVacio`), **error** (`ErrorCarga` con reintentar; si la página entera falla, `app/PaginaError.tsx`; una
 dirección que no existe muestra «Esta página no existe») y **sesión vencida** (lleva al ingreso con un aviso y, al
 volver a entrar, regresa a la misma pantalla). El título de la pestaña del navegador dice el módulo.
+
+Reglas de la segunda revisión (T-66): sin datos no se muestran gráficos en cero (basta la cifra y la lista); lo que falta por llenar se dice en tono neutro, no como alerta; los formularios largos en el celular llevan el total y «Guardar» en una barra fija abajo; los «Ver más» (`details`) usan la misma flecha en toda la plataforma; cantidades sin ceros de sobra (10, no 10.00).
 
 ## 7. Ayuda contextual y divulgación progresiva (pedido de Andrés, 9-dic-2026)
 

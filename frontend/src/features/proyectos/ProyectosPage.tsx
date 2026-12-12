@@ -1,4 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router'
+import { BarraFiltros } from '../../components/BarraFiltros'
 import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
@@ -106,7 +107,13 @@ export function ProyectosPage() {
     mes: mes ? Number(mes) : '',
     agendado: sinAgendar ? 'false' : '',
   }
-  const { data, isPending, isError, error: errorCarga, refetch } = useProyectos({ ...filtrosComunes, estado, page: pagina })
+  const {
+    data,
+    isPending,
+    isError,
+    error: errorCarga,
+    refetch,
+  } = useProyectos({ ...filtrosComunes, estado, page: pagina })
   const { data: resumen } = useResumenProyectos(filtrosComunes)
   const hayFiltros = Boolean(busqueda || estado || cliente || anio || mes || sinAgendar)
 
@@ -165,7 +172,10 @@ export function ProyectosPage() {
         />
       </div>
 
-      <div className="mb-6 grid items-start gap-4 rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta md:grid-cols-[2fr_2fr_1fr_1fr]">
+      <BarraFiltros
+        className="grid items-start gap-4 md:grid-cols-[2fr_2fr_1fr_1fr]"
+        activos={[busqueda, cliente, anio, mes].filter(Boolean).length}
+      >
         <CampoTexto
           etiqueta="Buscar"
           type="search"
@@ -199,7 +209,7 @@ export function ProyectosPage() {
             </Boton>
           </div>
         )}
-      </div>
+      </BarraFiltros>
 
       {isError ? (
         <ErrorCarga error={errorCarga} que="los proyectos" onReintentar={refetch} />

@@ -7,7 +7,9 @@ import { Casilla } from '../../components/Casilla'
 import { CampoFecha } from '../../components/CampoFecha'
 import { CampoSelect } from '../../components/CampoSelect'
 import { AreaTexto, CampoTexto } from '../../components/CampoTexto'
+import { formatoPesos } from '../../lib/formato'
 import { useDebounce } from '../../lib/useDebounce'
+import { useMedia } from '../../lib/useMedia'
 import { useCliente } from '../clientes/api'
 import type { CodigoEmpresa } from '../empresa/EmpresaContext'
 import { cuerpoCotizacion, useNumeroSugerido, useVistaPrevia } from './api'
@@ -95,6 +97,8 @@ export function CotizacionEditor({
   const [clienteNombre, setClienteNombre] = useState(inicial.clienteNombre ?? '')
   const [errores, setErrores] = useState<ErroresFormulario>(SIN_ERRORES)
   const [guardando, setGuardando] = useState(false)
+  // Sin la columna de totales al lado (celular y pantallas medianas), el total y «Guardar» van en una barra fija abajo.
+  const angosto = useMedia('(max-width: 1279px)')
   const { data: cliente } = useCliente(encabezado.cliente)
   const sugerido = useNumeroSugerido(encabezado.empresa, encabezado.fecha, esNueva && !soloLectura)
 
@@ -117,10 +121,7 @@ export function CotizacionEditor({
 
   const cuerpo = useMemo(() => cuerpoCotizacion(encabezado, filas), [encabezado, filas])
   const textoCuerpo = JSON.stringify(cuerpo)
-  const textoInicial = useMemo(
-    () => JSON.stringify(cuerpoCotizacion(inicial.encabezado, inicial.filas)),
-    [inicial],
-  )
+  const textoInicial = useMemo(() => JSON.stringify(cuerpoCotizacion(inicial.encabezado, inicial.filas)), [inicial])
   const pendientes = textoCuerpo !== textoInicial
 
   useEffect(() => {
@@ -159,16 +160,17 @@ export function CotizacionEditor({
   return (
     <form onSubmit={enviar} noValidate className="grid gap-6 xl:grid-cols-[1fr_22rem]">
       <div className="min-w-0 space-y-6">
-        <p className="text-sm text-tinta-suave">
-          {numeroVisible && (
-            <>
-              {esNueva ? 'Esta cotización tendrá el ' : 'Cotización '}
-              <strong className="text-tinta">N.º {numeroVisible}</strong>
-              {esNueva ? ' (se asigna al guardar). ' : '. '}
-            </>
-          )}
-          Todos los valores están en <strong className="text-tinta">pesos colombianos (COP)</strong>.
-        </p>
+        {/* En una cotización guardada el número ya está en el título: repetirlo solo agregaba ruido. */}
+        {esNueva && (
+          <p className="text-sm text-tinta-suave">
+            {numeroVisible && (
+              <>
+                Quedará con el <strong className="text-tinta">N.º {numeroVisible}</strong> al guardar.{' '}
+              </>
+            )}
+            Valores en <strong className="text-tinta">pesos colombianos (COP)</strong>.
+          </p>
+        )}
 
         {errores.general && <Aviso tono="peligro">{errores.general}</Aviso>}
 
@@ -321,9 +323,9 @@ export function CotizacionEditor({
           titulo="¿Qué se cobra?"
           guia={
             <>
-              Agregue una línea por cada cosa que se cobra. El total de cada línea es{' '}
-              <strong>cantidad × valor</strong>. Ejemplo: 2 asistentes × $ 500.000 = $ 1.000.000. Los días de trabajo
-              solo le informan al cliente cuánto dura el trabajo; cada día de viaje suma el 50 % del valor.
+              Agregue una línea por cada cosa que se cobra. El total de cada línea es <strong>cantidad × valor</strong>.
+              Ejemplo: 2 asistentes × $ 500.000 = $ 1.000.000. Los días de trabajo solo le informan al cliente cuánto
+              dura el trabajo; cada día de viaje suma el 50 % del valor.
             </>
           }
         >
@@ -401,8 +403,10 @@ export function CotizacionEditor({
             calculando={calculando}
           />
           {porHacer.length > 0 && (
-            <div className="rounded-lg border border-alerta/30 bg-alerta/5 p-3 text-sm">
-              <p className="mb-1 font-medium text-alerta">Falta por llenar:</p>
+            // Lista de lo que falta, en tono neutro: no es un error, es la guía de qué llenar (antes salía en naranja
+            // apenas se abría el formulario, como si algo estuviera mal).
+            <div className="rounded-lg border border-borde bg-fondo p-3 text-sm">
+              <p className="mb-1 font-medium">Para poder guardar falta:</p>
               <ul className="list-disc space-y-0.5 pl-5 text-tinta">
                 {porHacer.slice(0, 6).map((f) => (
                   <li key={f}>{f}</li>
@@ -411,7 +415,7 @@ export function CotizacionEditor({
               </ul>
             </div>
           )}
-          {!soloLectura && (
+          {!soloLectura && !angosto && (
             <div className="space-y-2">
               <Boton type="submit" cargando={guardando} className="w-full">
                 {textoBoton}
@@ -421,6 +425,18 @@ export function CotizacionEditor({
           )}
         </div>
       </aside>
+
+      {!soloLectura && angosto && (
+        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-4 border-t border-borde bg-superficie/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+          <div className="min-w-0">
+            <p className="text-sm text-tinta-suave">{pendientes ? 'Total · hay cambios sin guardar' : 'Total'}</p>
+            <p className="text-xl font-semibold tabular-nums">{formatoPesos(datosResumen?.total ?? '0')}</p>
+          </div>
+          <Boton type="submit" cargando={guardando}>
+            {textoBoton}
+          </Boton>
+        </div>
+      )}
     </form>
   )
 }
