@@ -114,12 +114,17 @@ export function Tabla<T>({
               </div>
               {resto.length > 0 && (
                 <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-                  {resto.map((c) => (
-                    <div key={c.clave} className="contents">
-                      <dt className="text-tinta-suave">{c.titulo}</dt>
-                      <dd className="min-w-0 text-right tabular-nums">{c.render(fila)}</dd>
-                    </div>
-                  ))}
+                  {resto.map((c) => {
+                    const valor = c.render(fila)
+                    // Un dato vacío (p. ej. «Acciones» de una factura ya pagada) no deja su etiqueta sola.
+                    if (valor === null || valor === undefined || valor === false || valor === '') return null
+                    return (
+                      <div key={c.clave} className="contents">
+                        <dt className="text-tinta-suave">{c.titulo}</dt>
+                        <dd className="min-w-0 text-right tabular-nums">{valor}</dd>
+                      </div>
+                    )
+                  })}
                 </dl>
               )}
             </div>

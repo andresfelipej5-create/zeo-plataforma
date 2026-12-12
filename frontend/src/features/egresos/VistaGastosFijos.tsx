@@ -164,7 +164,7 @@ export function VistaGastosFijos({ empresa, onListo }: Props) {
         <Aviso tono="neutro">Elija un mes para ver sus gastos fijos.</Aviso>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
             <Tarjeta titulo={`Planeado para ${nombre}`} valor={data ? formatoPesos(data.planeado) : '…'} />
             <Tarjeta titulo="Ya se pagó" valor={data ? formatoPesos(data.pagado) : '…'} tono="exito" />
             <Tarjeta

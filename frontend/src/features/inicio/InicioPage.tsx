@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Aviso } from '../../components/Aviso'
 import { Boton } from '../../components/Boton'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { EnlaceIr } from '../../components/EnlaceIr'
 import { CargandoAccesible, Esqueleto } from '../../components/Esqueleto'
 import { EstadoVacio } from '../../components/EstadoVacio'
@@ -84,7 +85,7 @@ export function InicioPage() {
   const navegar = useNavigate()
   const puedeAgendar = usePermiso('proyectos.add_programacion')
   const puedeCotizar = usePermiso('cotizaciones.add_cotizacion')
-  const { permitido, agenda, resumen, cargando, error, pendiente, marcarVisto } = useRecordatorio()
+  const { permitido, agenda, resumen, cargando, error, errorCarga, reintentar, pendiente, marcarVisto } = useRecordatorio()
   const [hora] = useState(() => new Date().getHours())
   const nombre = usuario?.first_name || usuario?.username || ''
 
@@ -108,7 +109,7 @@ export function InicioPage() {
       </header>
 
       {!permitido && <Aviso tono="neutro">Su usuario no tiene acceso al calendario de trabajos.</Aviso>}
-      {error && <Aviso tono="peligro">No se pudo cargar su día. Recargue la página.</Aviso>}
+      {error && <ErrorCarga error={errorCarga} que="su día" onReintentar={reintentar} />}
       {cargando && (
         <div className="space-y-3 rounded-2xl border border-borde bg-superficie p-6">
           <CargandoAccesible texto="Revisando su calendario…" />

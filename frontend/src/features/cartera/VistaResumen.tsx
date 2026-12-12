@@ -5,7 +5,7 @@ import { GraficoColumnas } from '../../components/graficos/GraficoColumnas'
 import { CargandoBloque } from '../../components/Esqueleto'
 import { Icono, type NombreIcono } from '../../components/Icono'
 import { Tarjeta } from '../../components/Tarjeta'
-import { aCentavos } from '../../lib/dinero'
+import { aCentavos, signoDecimal } from '../../lib/dinero'
 import { formatoMesCorto, formatoPesos, formatoPesosCorto } from '../../lib/formato'
 import { useEmpresa } from '../empresa/EmpresaContext'
 import { NOMBRES_MES } from '../proyectos/types'
@@ -66,7 +66,7 @@ export function VistaResumen({ filtros, ir }: Props) {
         {fraseResumen(data)}
       </p>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
         <Tarjeta
           titulo="Le deben (por cobrar)"
           valor={formatoPesos(cobrar.saldo)}
@@ -90,8 +90,14 @@ export function VistaResumen({ filtros, ir }: Props) {
         <Tarjeta
           titulo="Diferencia"
           valor={formatoPesos(neto)}
-          tono={aCentavos(neto) >= 0n ? 'exito' : 'alerta'}
-          detalle={aCentavos(neto) >= 0n ? 'Le deben más de lo que usted debe.' : 'Usted debe más de lo que le deben.'}
+          tono={signoDecimal(neto) >= 0 ? 'exito' : 'alerta'}
+          detalle={
+            signoDecimal(neto) > 0
+              ? 'Le deben más de lo que usted debe.'
+              : signoDecimal(neto) < 0
+                ? 'Usted debe más de lo que le deben.'
+                : 'Lo que le deben y lo que usted debe son iguales.'
+          }
         />
       </div>
 

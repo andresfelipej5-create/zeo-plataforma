@@ -1,4 +1,4 @@
-import { aCentavos } from '../../lib/dinero'
+import { aCentavos, signoDecimal } from '../../lib/dinero'
 import { formatoPesos } from '../../lib/formato'
 import type { Lado, ResumenCartera, Totales } from './types'
 
@@ -35,7 +35,7 @@ export function fraseResumen(r: ResumenCartera): string {
   const p = r.proyeccion
   if (aCentavos(p.entra) > 0n || aCentavos(p.sale) > 0n) {
     partes.push(
-      aCentavos(p.neto) >= 0n
+      signoDecimal(p.neto) >= 0
         ? `En los próximos ${p.dias} días deberían entrar ${formatoPesos(p.entra)} y salir ${formatoPesos(p.sale)}.`
         : `Ojo: en los próximos ${p.dias} días vence más por pagar (${formatoPesos(p.sale)}) que por cobrar (${formatoPesos(p.entra)}).`,
     )

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ErrorCarga } from '../../components/ErrorCarga'
+import { BarraFiltros } from '../../components/BarraFiltros'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
 import { CampoTexto } from '../../components/CampoTexto'
@@ -53,9 +54,9 @@ export function ProveedoresPage() {
       <EncabezadoPagina
         titulo="Proveedores"
         descripcion="Personas y empresas que prestan asistencia, equipos, transporte y otros servicios."
-        acciones={puedeCrear && <Boton onClick={() => navegar('/proveedores/nuevo')}>Nuevo proveedor</Boton>}
+        acciones={puedeCrear && <Boton onClick={() => navegar('/proveedores/nuevo')} icono="mas">Nuevo proveedor</Boton>}
       />
-      <div className="mb-4 grid gap-4 sm:grid-cols-[1fr_12rem_12rem]">
+      <BarraFiltros className="grid gap-3 sm:grid-cols-[1fr_12rem_12rem]">
         <CampoTexto
           etiqueta="Buscar"
           type="search"
@@ -85,7 +86,7 @@ export function ProveedoresPage() {
             setPagina(1)
           }}
         />
-      </div>
+      </BarraFiltros>
       {isError ? (
         <ErrorCarga error={errorCarga} que="los proveedores" onReintentar={refetch} />
       ) : (

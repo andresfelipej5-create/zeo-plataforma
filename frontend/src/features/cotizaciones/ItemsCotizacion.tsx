@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Ayuda } from '../../components/Ayuda'
 import { Boton } from '../../components/Boton'
 import { EntradaDinero } from '../../components/CampoDinero'
+import { Desplegable } from '../../components/Desplegable'
 import { claseEntrada } from '../../components/estilos'
 import { Icono, type NombreIcono } from '../../components/Icono'
 import { limpiarNumero } from '../../lib/dinero'
@@ -151,9 +152,9 @@ export function ItemsCotizacion({
                     <Etiqueta htmlFor={id('categoria')} ayuda="Qué es: asistencia, equipos, transporte…">
                       Concepto
                     </Etiqueta>
-                    <select
+                    <Desplegable
                       id={id('categoria')}
-                      className={claseEntrada(err('categoria'))}
+                      error={err('categoria')}
                       value={fila.categoria ?? ''}
                       onChange={(e) => {
                         const categoria = e.target.value ? Number(e.target.value) : null
@@ -168,7 +169,7 @@ export function ItemsCotizacion({
                           {c.nombre}
                         </option>
                       ))}
-                    </select>
+                    </Desplegable>
                   </div>
                   <div>
                     <Etiqueta htmlFor={id('descripcion')} ayuda="Así lo verá el cliente en la cotización.">
@@ -266,9 +267,9 @@ export function ItemsCotizacion({
                       >
                         ¿Quién lo presta?
                       </Etiqueta>
-                      <select
+                      <Desplegable
                         id={id('fuente')}
-                        className={claseEntrada(err('fuente'))}
+                        error={err('fuente')}
                         value={fila.fuente}
                         onChange={(e) => {
                           const fuente = e.target.value as Fuente
@@ -286,15 +287,15 @@ export function ItemsCotizacion({
                             {f.etiqueta}
                           </option>
                         ))}
-                      </select>
+                      </Desplegable>
                     </div>
                     {fila.fuente === 'PROVEEDOR' ? (
                       <>
                         <div>
                           <Etiqueta htmlFor={id('proveedor')}>Proveedor</Etiqueta>
-                          <select
+                          <Desplegable
                             id={id('proveedor')}
-                            className={claseEntrada(err('proveedor'))}
+                            error={err('proveedor')}
                             value={fila.proveedor ?? ''}
                             onChange={(e) =>
                               cambiar(i, { proveedor: e.target.value ? Number(e.target.value) : null })
@@ -320,7 +321,7 @@ export function ItemsCotizacion({
                                 </option>
                               ))}
                             </optgroup>
-                          </select>
+                          </Desplegable>
                         </div>
                         <div>
                           <Etiqueta htmlFor={id('costo')}>Lo que nos cobra (por unidad)</Etiqueta>

@@ -134,7 +134,7 @@ export function VistaFacturasPorPagar({
   return (
     <div className="space-y-5">
       {error && <Aviso tono="peligro">{error}</Aviso>}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         <Tarjeta
           titulo="Falta pagar"
           valor={data ? formatoPesos(total) : '…'}

@@ -191,7 +191,7 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
         </Aviso>
       )}
 
-      <div className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-4 ${isFetching ? 'opacity-70' : ''}`}>
+      <div className={`grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 ${isFetching ? 'opacity-70' : ''}`}>
         <Tarjeta
           titulo={lado === 'COBRAR' ? 'Le deben' : 'Usted debe'}
           valor={formatoPesos(tot.saldo)}

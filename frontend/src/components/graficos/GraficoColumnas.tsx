@@ -1,4 +1,5 @@
 import { useId, useState, type ReactNode } from 'react'
+import { useMedia } from '../../lib/useMedia'
 import { Ayuda } from '../Ayuda'
 import { escalaBonita } from './escala'
 
@@ -24,9 +25,9 @@ interface Props {
   ayuda?: ReactNode
 }
 
-const ANCHO = 640
+/** En el celular el dibujo es más angosto: así los textos del eje no se encogen hasta no poder leerse. */
+const MEDIDAS = { normal: { ancho: 640, izq: 64 }, angosto: { ancho: 360, izq: 52 } }
 const ALTO = 240
-const IZQ = 64
 const ABAJO = 28
 const ARRIBA = 12
 const RADIO = 4
@@ -44,6 +45,7 @@ function columna(x: number, y: number, ancho: number, alto: number) {
  */
 export function GraficoColumnas({ titulo, categorias, categoriasLargas, series, formato, formatoCorto, extraTabla = [], ayuda }: Props) {
   const id = useId()
+  const { ancho: ANCHO, izq: IZQ } = MEDIDAS[useMedia('(max-width: 639px)') ? 'angosto' : 'normal']
   const [activa, setActiva] = useState<number | null>(null)
   const maximo = Math.max(0, ...series.flatMap((s) => s.valores))
   const { tope, marcas } = escalaBonita(maximo)

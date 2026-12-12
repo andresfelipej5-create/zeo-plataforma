@@ -37,20 +37,20 @@ export function Tarjeta({ titulo, valor, detalle, tono = 'neutro', icono }: Prop
   return (
     <section
       aria-label={titulo}
-      className="rounded-xl border border-borde bg-superficie p-5 motion-safe:animate-aparecer"
+      className="min-w-0 rounded-xl border border-borde bg-superficie p-4 motion-safe:animate-aparecer sm:p-5"
     >
-      <div className="flex min-h-8 items-start justify-between gap-3">
+      <div className="flex min-h-6 items-start justify-between gap-2 sm:min-h-8 sm:gap-3">
         <h3 className="text-sm font-medium text-tinta-suave">{titulo}</h3>
         {conIcono && (
-          <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${ICONO_FONDO[tono]}`}>
-            <Icono nombre={icono ?? ICONO_POR_TONO[tono]} className="size-4" />
+          <span className={`flex size-6 shrink-0 items-center sm:size-8 justify-center rounded-lg ${ICONO_FONDO[tono]}`}>
+            <Icono nombre={icono ?? ICONO_POR_TONO[tono]} className="size-3.5 sm:size-4" />
           </span>
         )}
       </div>
-      <p className="mt-1 font-display text-[2.125rem] leading-none font-semibold tracking-[-0.02em] tabular-nums font-stretch-condensed">
+      <p className="mt-1 font-display text-2xl leading-none break-words sm:text-[2.125rem] font-semibold tracking-[-0.02em] tabular-nums font-stretch-condensed">
         {valor}
       </p>
-      {detalle && <p className="mt-2 text-sm text-tinta-suave">{detalle}</p>}
+      {detalle && <p className="mt-2 text-[0.8125rem] text-tinta-suave sm:text-sm">{detalle}</p>}
     </section>
   )
 }

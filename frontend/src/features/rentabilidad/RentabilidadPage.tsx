@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
 import { ErrorCarga } from '../../components/ErrorCarga'
@@ -15,6 +15,7 @@ import { Insignia } from '../../components/Insignia'
 import { Tabla, type Columna } from '../../components/Tabla'
 import { Tarjeta } from '../../components/Tarjeta'
 import { formatoPesos, formatoPesosCorto } from '../../lib/formato'
+import { useDebounce } from '../../lib/useDebounce'
 import { conFiltros } from '../cartera/filtros'
 import { useEmpresa } from '../empresa/EmpresaContext'
 import { ESTADOS_PROYECTO, NOMBRES_MES } from '../proyectos/types'
@@ -87,7 +88,7 @@ function Contenido({ filtros, cambiar }: { filtros: FiltrosRentabilidad; cambiar
         {frase(data, filtros)}
       </p>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Tarjeta
           titulo="Vendido (antes de IVA)"
           valor={formatoPesos(t.valor)}
@@ -281,12 +282,18 @@ function BarraFiltros({
   cambiar: (c: Cambios) => void
 }) {
   const [texto, setTexto] = useState(f.q)
+  const buscado = useDebounce(texto.trim(), 400)
+  // La búsqueda se aplica sola mientras se escribe, como en el resto de módulos (sin Enter ni salir del campo).
+  useEffect(() => {
+    if (buscado !== f.q) cambiar({ q: buscado || null })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando cambia lo escrito
+  }, [buscado])
   const activos = filtrosActivos(f)
   const anios = Array.from({ length: ANIOS_ATRAS + 1 }, (_, i) => anioActual - i)
 
   return (
     <section aria-label="Filtros" className="mb-6 space-y-3 rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta">
-      <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.4fr_auto]">
+      <div className={`grid items-end gap-3 sm:grid-cols-2 ${activos > 0 ? 'lg:grid-cols-[1fr_1fr_1fr_1.4fr_auto]' : 'lg:grid-cols-[1fr_1fr_1fr_1.4fr]'}`}>
         <CampoSelect
           etiqueta="Año"
           opciones={[
@@ -318,11 +325,11 @@ function BarraFiltros({
           }}
         >
           <CampoTexto
-            etiqueta="Buscar (cliente o trabajo)"
+            etiqueta="Buscar"
+            placeholder="Cliente o trabajo"
             type="search"
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            onBlur={() => texto.trim() !== f.q && cambiar({ q: texto.trim() || null })}
           />
         </form>
         {activos > 0 && (

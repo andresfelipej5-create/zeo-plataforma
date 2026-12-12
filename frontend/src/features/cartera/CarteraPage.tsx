@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
 import { Boton } from '../../components/Boton'
@@ -9,6 +9,7 @@ import { EncabezadoPagina } from '../../components/EncabezadoPagina'
 import { Icono } from '../../components/Icono'
 import { notificar } from '../../components/notificar'
 import { Pestanas } from '../../components/Pestanas'
+import { useDebounce } from '../../lib/useDebounce'
 import { usePermiso } from '../auth/AuthContext'
 import { ConsolidadoProveedor } from '../costos/ConsolidadoProveedor'
 import { hoyLocal } from '../costos/fechas'
@@ -130,6 +131,12 @@ function BarraFiltros({
   cambiar: (c: Record<string, string | number | null>) => void
 }) {
   const [texto, setTexto] = useState(f.q)
+  const buscado = useDebounce(texto.trim(), 400)
+  // La búsqueda se aplica sola mientras se escribe, como en el resto de módulos (sin Enter ni salir del campo).
+  useEffect(() => {
+    if (buscado !== f.q) cambiar({ q: buscado || null })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo cuando cambia lo escrito
+  }, [buscado])
   const activos = filtrosActivos(f)
   const etiquetas: { clave: string; texto: string; quitar: Record<string, null> }[] = []
   if (f.tercero) etiquetas.push({ clave: 't', texto: f.terceroNombre || 'Tercero elegido', quitar: { tercero: null, tercero_nombre: null } })
@@ -137,7 +144,7 @@ function BarraFiltros({
 
   return (
     <section aria-label="Filtros" className="mb-6 space-y-3 rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta">
-      <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.4fr_auto]">
+      <div className={`grid items-end gap-3 sm:grid-cols-2 ${activos > 0 ? 'lg:grid-cols-[1fr_1fr_1fr_1.4fr_auto]' : 'lg:grid-cols-[1fr_1fr_1fr_1.4fr]'}`}>
         <CampoSelect
           etiqueta="Periodo"
           ayuda="Se cuenta por la fecha de la factura o del costo."
@@ -172,11 +179,11 @@ function BarraFiltros({
           }}
         >
           <CampoTexto
-            etiqueta={vista === 'pagar' ? 'Buscar (proveedor, trabajo, N.º)' : 'Buscar (cliente, factura, trabajo)'}
+            etiqueta="Buscar"
+            placeholder={vista === 'pagar' ? 'Proveedor, trabajo o N.º de factura' : 'Cliente, factura o trabajo'}
             type="search"
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            onBlur={() => texto.trim() !== f.q && cambiar({ q: texto.trim() || null })}
           />
         </form>
         {activos > 0 && (

@@ -46,7 +46,18 @@ export function sumarDecimales(valores: (string | null | undefined)[]): string {
   return `${texto.slice(0, -2)}.${texto.slice(-2)}`
 }
 
-/** "1234.5" → 123450n centavos. Vacío o inválido → 0n. */
+/**
+ * Signo de un texto decimal de la API: 1 positivo, 0 cero (o vacío), -1 negativo. Usarlo para saber si una diferencia
+ * (neto, ganancia) es a favor o en contra: Centavos ignora el signo menos y daría 0 para un negativo.
+ */
+export function signoDecimal(valor: string | null | undefined): -1 | 0 | 1 {
+  const texto = (valor ?? '').trim()
+  const centavos = aCentavos(texto.replace(/^-/, ''))
+  if (centavos === 0n) return 0
+  return texto.startsWith('-') ? -1 : 1
+}
+
+/** "1234.5" → 123450n centavos. Vacío, inválido **o negativo** → 0n (ver signoDecimal). */
 export function aCentavos(valor: string | null | undefined): bigint {
   const coincide = /^(\d+)(?:\.(\d{0,2})\d*)?$/.exec((valor ?? '').trim())
   if (!coincide) return 0n

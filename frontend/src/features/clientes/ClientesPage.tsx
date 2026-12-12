@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { ErrorCarga } from '../../components/ErrorCarga'
+import { BarraFiltros } from '../../components/BarraFiltros'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
 import { CampoTexto } from '../../components/CampoTexto'
@@ -45,9 +46,9 @@ export function ClientesPage() {
       <EncabezadoPagina
         titulo="Clientes"
         descripcion="Agencias, productoras y marcas a las que se les cotiza y factura."
-        acciones={puedeCrear && <Boton onClick={() => navegar('/clientes/nuevo')}>Nuevo cliente</Boton>}
+        acciones={puedeCrear && <Boton icono="mas" onClick={() => navegar('/clientes/nuevo')}>Nuevo cliente</Boton>}
       />
-      <div className="mb-4 grid gap-4 sm:grid-cols-[1fr_12rem]">
+      <BarraFiltros className="grid gap-3 sm:grid-cols-[1fr_12rem]">
         <CampoTexto
           etiqueta="Buscar"
           type="search"
@@ -67,7 +68,7 @@ export function ClientesPage() {
             setPagina(1)
           }}
         />
-      </div>
+      </BarraFiltros>
       {isError ? (
         <ErrorCarga error={errorCarga} que="los clientes" onReintentar={refetch} />
       ) : (

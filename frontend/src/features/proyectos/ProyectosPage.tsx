@@ -35,7 +35,12 @@ const COLUMNAS: Columna<ProyectoFila>[] = [
     render: (p) => [p.referencia, p.descripcion].filter(Boolean).join(' · ') || '—',
   },
   { clave: 'empresa', titulo: 'Empresa', render: (p) => (p.empresa_codigo === 'ZEO' ? 'ZËO' : 'JB') },
-  { clave: 'cotizacion', titulo: 'Cotización', render: (p) => p.cotizacion_numero || 'Sin cotización' },
+  {
+    clave: 'cotizacion',
+    titulo: 'Cotización',
+    render: (p) =>
+      p.cotizacion_numero ? <span className="whitespace-nowrap">{p.cotizacion_numero}</span> : 'Sin cotización',
+  },
   {
     clave: 'estado',
     titulo: 'Estado',
@@ -119,7 +124,7 @@ export function ProyectosPage() {
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
         <Tarjeta
           titulo="Proyectos"
           valor={resumen?.total_cantidad ?? '—'}

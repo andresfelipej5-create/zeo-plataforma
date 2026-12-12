@@ -9,7 +9,7 @@ import { CampoFecha } from '../../components/CampoFecha'
 import { CampoSelect } from '../../components/CampoSelect'
 import { AreaTexto, CampoTexto } from '../../components/CampoTexto'
 import { Icono } from '../../components/Icono'
-import { claseEntrada } from '../../components/estilos'
+import { Desplegable } from '../../components/Desplegable'
 import { sumarDecimales } from '../../lib/dinero'
 import { formatoPesos } from '../../lib/formato'
 import { useCategorias } from '../catalogos/api'
@@ -80,8 +80,12 @@ export function ProyectoForm({
     <form onSubmit={(e) => void enviar(e)} className="space-y-6" noValidate>
       {errores.general && <Aviso tono="peligro">{errores.general}</Aviso>}
 
-      <fieldset disabled={soloLectura} className="space-y-4 rounded-xl border border-borde bg-superficie p-5">
-        <legend className="px-1 text-lg font-semibold">¿Para quién y qué trabajo es?</legend>
+      <fieldset
+          disabled={soloLectura}
+          // La leyenda flota para quedar dentro de la tarjeta (no montada sobre el borde, como en el resto de formularios).
+          className="space-y-4 rounded-xl border border-borde bg-superficie p-5 [&>*:not(legend)]:clear-both"
+        >
+        <legend className="float-left mb-3 w-full text-lg font-semibold">¿Para quién y qué trabajo es?</legend>
         {esNuevo && (
           <CampoSelect
             etiqueta="Empresa que hace el trabajo"
@@ -119,8 +123,12 @@ export function ProyectoForm({
         />
       </fieldset>
 
-      <fieldset disabled={soloLectura} className="space-y-4 rounded-xl border border-borde bg-superficie p-5">
-        <legend className="px-1 text-lg font-semibold">¿Cuándo es?</legend>
+      <fieldset
+          disabled={soloLectura}
+          // La leyenda flota para quedar dentro de la tarjeta (no montada sobre el borde, como en el resto de formularios).
+          className="space-y-4 rounded-xl border border-borde bg-superficie p-5 [&>*:not(legend)]:clear-both"
+        >
+        <legend className="float-left mb-3 w-full text-lg font-semibold">¿Cuándo es?</legend>
         <div className="grid gap-4 md:grid-cols-2">
           <CampoFecha
             etiqueta="Empieza el"
@@ -188,9 +196,9 @@ export function ProyectoForm({
               <ul className="space-y-3">
                 {datos.desglose.map((linea, i) => (
                   <li key={i} className="grid items-start gap-3 sm:grid-cols-[1fr_14rem_auto]">
-                    <select
+                    <Desplegable
                       aria-label={`Concepto ${i + 1}`}
-                      className={claseEntrada(error(`desglose.${i}.categoria`))}
+                      error={error(`desglose.${i}.categoria`)}
                       value={linea.categoria ?? ''}
                       onChange={(e) => cambiarLinea(i, { categoria: e.target.value ? Number(e.target.value) : null })}
                     >
@@ -202,7 +210,7 @@ export function ProyectoForm({
                             {c.nombre}
                           </option>
                         ))}
-                    </select>
+                    </Desplegable>
                     <EntradaDinero
                       aria-label={`Valor del concepto ${i + 1}`}
                       valor={linea.valor}
