@@ -68,7 +68,8 @@ function NumeroDia({ fecha, hoy, festivo, tenue = false }: { fecha: string; hoy:
 export function CalendarioPage() {
   const { empresa } = useEmpresa()
   const puedeAgendar = usePermiso('proyectos.add_programacion')
-  const angosta = useMedia('(max-width: 767px)')
+  // Por debajo de 1024 px (celular y tableta vertical) la cuadrícula de 7 columnas no deja leer los trabajos: lista.
+  const angosta = useMedia('(max-width: 1023px)')
   const [parametros, setParametros] = useSearchParams()
   const [hoy] = useState(() => isoFecha(new Date()))
 
@@ -123,7 +124,7 @@ export function CalendarioPage() {
         onClick={() => abrirNuevo(f)}
         aria-label={`Agendar un trabajo el ${formatoFecha(f)}`}
         title="Agendar un trabajo este día"
-        className="flex size-7 items-center justify-center rounded-full text-tinta-suave opacity-0 transition-opacity group-hover:opacity-100 hover:bg-sutil hover:text-tinta focus-visible:opacity-100"
+        className="area-tactil flex size-7 shrink-0 items-center justify-center rounded-full text-tinta-suave opacity-0 transition-opacity group-hover:opacity-100 hover:bg-sutil hover:text-tinta focus-visible:opacity-100 pointer-coarse:size-9 pointer-coarse:opacity-100"
       >
         <Icono nombre="mas" className="size-4" />
       </button>
@@ -149,8 +150,16 @@ export function CalendarioPage() {
         }
       />
 
-      <div className="mb-3 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-2">
+      {/* Celular y tableta: el periodo arriba en su propia línea y debajo los controles (nada se aprieta ni se corta).
+          Escritorio: flechas, periodo y vistas en una sola fila. */}
+      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h2
+          className="basis-full text-xl font-semibold first-letter:uppercase sm:text-2xl xl:order-2 xl:min-w-0 xl:flex-1 xl:basis-auto"
+          aria-live="polite"
+        >
+          {titulo}
+        </h2>
+        <div className="flex items-center gap-2 xl:order-1">
           <Boton
             variante="secundario"
             className="w-11 px-0"
@@ -173,17 +182,14 @@ export function CalendarioPage() {
             Hoy
           </Boton>
         </div>
-        <h2 className="min-w-0 flex-1 text-xl font-semibold sm:text-2xl" aria-live="polite">
-          {titulo}
-        </h2>
-        <div role="group" aria-label="Vista del calendario" className="flex rounded-lg bg-hundido p-1">
+        <div role="group" aria-label="Vista del calendario" className="grid w-full grid-cols-3 rounded-lg bg-hundido p-1 sm:ml-auto sm:flex sm:w-auto xl:order-3">
           {VISTAS.map((v) => (
             <button
               key={v.valor}
               type="button"
               aria-pressed={vista === v.valor}
               onClick={() => ir(fecha, v.valor)}
-              className={`min-h-9 rounded-md px-3.5 text-sm font-medium transition-colors ${
+              className={`min-h-9 rounded-md px-3 text-sm font-medium transition-colors max-sm:min-h-10 sm:px-3.5 ${
                 vista === v.valor ? 'bg-superficie text-tinta shadow-tarjeta' : 'text-tinta-suave hover:text-tinta'
               }`}
             >
@@ -224,7 +230,7 @@ export function CalendarioPage() {
                           type="button"
                           onClick={() => ir(celda.fecha, 'dia')}
                           aria-label={`Ver el día ${formatoFecha(celda.fecha)}${festivo ? `, festivo: ${festivo}` : ''}`}
-                          className="rounded-full hover:bg-hundido"
+                          className="area-tactil rounded-full hover:bg-hundido"
                         >
                           <NumeroDia fecha={celda.fecha} hoy={hoy} festivo={festivo} tenue={!celda.delMes} />
                         </button>
@@ -278,7 +284,7 @@ export function CalendarioPage() {
                     <button
                       type="button"
                       onClick={() => ir(f, 'dia')}
-                      className="flex items-center gap-1.5 rounded-full pr-2 text-sm font-medium text-tinta-suave hover:bg-hundido"
+                      className="area-tactil flex min-w-0 items-center gap-1.5 rounded-full pr-2 text-sm font-medium text-tinta-suave hover:bg-hundido"
                       aria-label={`Ver el día ${formatoFecha(f)}${festivo ? `, festivo: ${festivo}` : ''}`}
                     >
                       <NumeroDia fecha={f} hoy={hoy} festivo={festivo} />
@@ -471,7 +477,7 @@ function ListaDias({
               className={`rounded-xl border p-3 ${festivo ? 'border-festivo/30 bg-festivo-suave' : 'border-borde bg-superficie'}`}
             >
               <div className="mb-2 flex items-center justify-between gap-2">
-                <button type="button" onClick={() => onElegirDia(f)} className="text-left font-semibold">
+                <button type="button" onClick={() => onElegirDia(f)} className="area-tactil text-left font-semibold">
                   {textoDia(f).replace(/ de \d{4}$/, '')}
                   {f === hoy && <span className="ml-2 text-sm font-normal text-tinta-suave">(hoy)</span>}
                 </button>

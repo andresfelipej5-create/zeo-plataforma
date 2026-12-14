@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { Icono, type NombreIcono } from './Icono'
 
 export interface OpcionPestana<T extends string> {
@@ -39,6 +39,18 @@ export function Pestanas<T extends string>({
 }: Props<T>) {
   const grupo = useRef<HTMLDivElement>(null)
 
+  // En el celular las pestañas se deslizan de lado: la elegida queda siempre a la vista entera (no cortada en el borde).
+  // Se mueve solo la fila, nunca la página.
+  useEffect(() => {
+    const fila = grupo.current
+    const elegida = fila?.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]')
+    if (!fila || !elegida || fila.scrollWidth <= fila.clientWidth) return
+    const izquierda = elegida.offsetLeft // la fila es «relative»: es la referencia de offsetLeft
+    const derecha = izquierda + elegida.offsetWidth
+    if (izquierda < fila.scrollLeft) fila.scrollLeft = izquierda - 16
+    else if (derecha > fila.scrollLeft + fila.clientWidth) fila.scrollLeft = derecha - fila.clientWidth + 16
+  }, [valor])
+
   function alTeclear(e: KeyboardEvent<HTMLButtonElement>, i: number) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
     e.preventDefault()
@@ -54,7 +66,7 @@ export function Pestanas<T extends string>({
         ref={grupo}
         role="tablist"
         aria-label={etiqueta}
-        className={`-mx-1 flex gap-1 overflow-x-auto border-b border-borde px-1 ${className}`}
+        className={`relative -mx-1 flex gap-1 overflow-x-auto border-b pointer-coarse:[scrollbar-width:none] border-borde px-1 ${className}`}
       >
         {opciones.map((o, i) => {
           const activa = o.valor === valor
@@ -93,7 +105,7 @@ export function Pestanas<T extends string>({
       role="group"
       aria-label={etiqueta}
       // En el celular, una sola fila que se desliza (no cuatro filas de botones); desde tableta, se acomodan en varias.
-      className={`-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 ${className}`}
+      className={`relative -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 pointer-coarse:[scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 ${className}`}
     >
       {opciones.map((o, i) => {
         const activa = o.valor === valor

@@ -1,0 +1,12 @@
+{
+  "name": "ZËO · Control",
+  "short_name": "ZËO",
+  "description": "Plataforma de control de ZËO y JB: cotizaciones, trabajos, facturas, cartera y egresos.",
+  "lang": "es",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f0f0ee",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

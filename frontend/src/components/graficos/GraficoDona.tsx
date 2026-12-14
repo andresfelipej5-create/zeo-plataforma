@@ -59,7 +59,7 @@ export function GraficoDona({ titulo, porciones, formato, centro, onElegir, eleg
             </circle>
           )
         })}
-        <text x={90} y={86} textAnchor="middle" className="fill-tinta-suave text-[11px]">
+        <text x={90} y={86} textAnchor="middle" className="fill-tinta-suave text-xs">
           Total
         </text>
         <text x={90} y={104} textAnchor="middle" className="fill-tinta text-[15px] font-semibold">

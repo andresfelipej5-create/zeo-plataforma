@@ -76,7 +76,7 @@ export function GraficoColumnas({ titulo, categorias, categoriasLargas, series, 
         {marcas.map((m) => (
           <g key={m}>
             <line x1={IZQ} x2={ANCHO} y1={y(m)} y2={y(m)} className="stroke-borde" strokeWidth={1} />
-            <text x={IZQ - 8} y={y(m) + 4} textAnchor="end" className="fill-tinta-suave text-[11px] tabular-nums">
+            <text x={IZQ - 8} y={y(m) + 4} textAnchor="end" className="fill-tinta-suave text-xs tabular-nums">
               {formatoCorto(m)}
             </text>
           </g>
@@ -118,7 +118,7 @@ export function GraficoColumnas({ titulo, categorias, categoriasLargas, series, 
         ))}
       </p>
       <details className="text-sm">
-        <summary className="cursor-pointer text-acento">Ver las cifras en tabla</summary>
+        <summary className="min-h-11 cursor-pointer text-acento">Ver las cifras en tabla</summary>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full text-left">
             <thead>

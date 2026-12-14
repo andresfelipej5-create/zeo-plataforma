@@ -42,7 +42,7 @@ export function PanelLateral({ abierto, titulo, subtitulo, onCerrar, children, p
           ancho === 'extra' ? 'max-w-3xl' : ancho === 'amplio' ? 'max-w-2xl' : 'max-w-lg'
         } ${saliendo ? 'motion-safe:animate-salir-derecha' : 'motion-safe:animate-entrar-derecha'}`}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-borde px-6 py-5">
+        <div className="flex items-start justify-between gap-3 border-b border-borde px-4 py-4 sm:px-6 sm:py-5">
           <div className="min-w-0">
             <h2 id={idTitulo} className="text-xl font-semibold tracking-tight">
               {titulo}
@@ -55,14 +55,14 @@ export function PanelLateral({ abierto, titulo, subtitulo, onCerrar, children, p
             onClick={cerrar}
             aria-label="Cerrar"
             title="Cerrar (Esc)"
-            className="-mr-2 flex size-10 shrink-0 items-center justify-center rounded-lg text-tinta-suave transition-colors hover:bg-hundido hover:text-tinta"
+            className="-mr-1 flex size-11 shrink-0 items-center justify-center rounded-lg text-tinta-suave transition-colors hover:bg-hundido hover:text-tinta"
           >
             <Icono nombre="cerrar" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-5">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">{children}</div>
         {pie && (
-          <div className="flex flex-wrap justify-end gap-3 border-t border-borde bg-sutil px-6 py-4 sm:rounded-bl-2xl">
+          <div className="flex flex-wrap justify-end gap-3 border-t border-borde bg-sutil px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:rounded-bl-2xl sm:px-6">
             {pie}
           </div>
         )}

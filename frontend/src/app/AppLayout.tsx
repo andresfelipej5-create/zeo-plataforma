@@ -23,7 +23,8 @@ const ID_MENU = 'menu-principal'
 export function AppLayout() {
   const { usuario, cargando, cerrarSesion } = useAuth()
   const { colapsado, alternar } = useMenuColapsado()
-  const angosta = useMedia('(max-width: 767px)')
+  // Celular y tableta vertical (menos de 1024 px): menú en cajón; así el contenido usa todo el ancho.
+  const angosta = useMedia('(max-width: 1023px)')
   const [cajonAbierto, setCajonAbierto] = useState(false)
   const { pathname, search } = useLocation()
   const modulo = moduloDeRuta(pathname)
@@ -68,7 +69,7 @@ export function AppLayout() {
                 onClick={() => setCajonAbierto(true)}
                 aria-label="Abrir menú"
                 aria-expanded={cajonAbierto}
-                className="flex size-10 items-center justify-center rounded-lg text-tinta transition-colors hover:bg-hundido"
+                className="flex size-10 shrink-0 items-center justify-center rounded-lg text-tinta transition-colors hover:bg-hundido"
               >
                 <Icono nombre="menu" />
               </button>
@@ -80,7 +81,7 @@ export function AppLayout() {
                 aria-expanded={!colapsado}
                 aria-label={colapsado ? 'Mostrar menú' : 'Ocultar menú'}
                 title={colapsado ? 'Mostrar menú' : 'Ocultar menú'}
-                className="flex size-10 items-center justify-center rounded-lg text-tinta-suave transition-colors hover:bg-hundido hover:text-tinta"
+                className="flex size-10 shrink-0 items-center justify-center rounded-lg text-tinta-suave transition-colors hover:bg-hundido hover:text-tinta"
               >
                 <Icono key={String(colapsado)} nombre={colapsado ? 'menu-mostrar' : 'menu-ocultar'} className="size-5 motion-safe:animate-escalar" />
               </button>

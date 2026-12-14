@@ -427,7 +427,7 @@ export function CotizacionEditor({
       </aside>
 
       {!soloLectura && angosto && (
-        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-4 border-t border-borde bg-superficie/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="sticky bottom-0 z-10 -mx-4 flex items-center justify-between gap-4 border-t border-borde bg-superficie/95 px-4 py-3 backdrop-blur pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
           <div className="min-w-0">
             <p className="text-sm text-tinta-suave">{pendientes ? 'Total · hay cambios sin guardar' : 'Total'}</p>
             <p className="text-xl font-semibold tabular-nums">{formatoPesos(datosResumen?.total ?? '0')}</p>
