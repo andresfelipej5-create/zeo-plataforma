@@ -44,6 +44,7 @@ ajustes de modelo aprobados (E8-0). Análisis de datos y plan: `../02_Analisis_d
 | E0-5 Frontend: Vite + React + TS + Tailwind, cliente API, login, menú con módulos pendientes | ✅ |
 | E0-6 Pruebas iniciales backend (12) y frontend (5); `scripts/check.sh` | ✅ |
 | E0-7 Documentación `docs/` y `CLAUDE.md` | ✅ |
+| E0-8 Sitio de demostración en Render (Docker, WhiteNoise, usuarios de demo) — `docs/DEPLOY.md` | ✅ |
 
 ---
 
