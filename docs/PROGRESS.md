@@ -5,6 +5,28 @@ fecha, tarea (código del roadmap), qué se hizo, verificación ejecutada, pendi
 
 ---
 
+## 2026-12-14 — Experiencia en el celular y la tableta (T-69)
+
+- Pedido de Andrés: auditoría completa de la experiencia en celulares y tabletas, «celular primero», corrigiendo las
+  causas comunes en los estilos y componentes compartidos. Detalle en `DECISIONS.md` T-69 y `UX_UI.md` §6.
+- Método: Chrome sin interfaz recorrió 19 rutas y sus pestañas (32 pantallas) a 320, 375, 430, 768, 1024 y 1366 px,
+  midiendo desbordes horizontales, contenido que se sale de su caja, objetivos táctiles y texto pequeño, y probó menú,
+  paneles, diálogos y ayudas. Se usó una base aparte con datos **inventados** (nunca datos reales).
+- Hallazgos principales: Inicio, Cartera y Rentabilidad se ensanchaban a 880–1.570 px en el celular (columnas de rejilla
+  sin `min-width: 0` y nombres largos); el calendario abría una franja de ~600 px a la derecha también en escritorio
+  (`sr-only` dentro de `truncate`) y cortaba el título del mes; la tableta vertical solo dejaba 512 px al contenido; el
+  editor de cotización se salía a 768 px; ⓘ de 24 px, «Abrir menú» aplastado a 20 px en 320 px; casillas que se
+  encogían; filtros del control tributario sin ocupar el ancho.
+- Correcciones: base en `index.css` (rejilla, `sr-only`, casillas, toque, `area-tactil`, bordes seguros), `AppLayout`
+  (cajón hasta 1023 px), `EncabezadoPagina`, `PanelLateral`, `Dialogo`, `Pestanas`, `EnlaceVolver`, `Ayuda`, gráficos,
+  calendario, tarjeta de trabajo de Inicio, filtros y botones del control tributario, barra fija de la cotización;
+  manifest para instalarla en el celular.
+- Verificación: 192 combinaciones de pantalla × ancho sin desplazamiento horizontal ni objetivos táctiles pequeños;
+  `npm run typecheck`, `npm run lint`, `npm test` (194) y `npm run build` pasan.
+- Encontrado de paso (no corregido, es backend): con una base **vacía**, `manage.py migrate` falla porque
+  `apps/costos/views.py` consulta `ContentType` al importarse (`selectors.con_saldo` en el `queryset` de la clase);
+  hoy se evita con `--skip-checks`. Ver P-92.
+
 ## 2026-12-11 — Toda la plataforma habla de «tú» (T-68)
 
 - Pedido de Andrés: unificar el trato. Textos de pantalla, guías (`app/guias.ts`), avisos, errores

@@ -103,9 +103,10 @@ function Contenido() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
-        <div className="flex flex-wrap items-end gap-3">
+        {/* Celular: filtros en dos columnas a todo el ancho; desde tableta, en fila con su ancho propio. */}
+        <div className="grid w-full grid-cols-2 items-end gap-3 sm:flex sm:w-auto sm:flex-wrap">
           {global === 'AMBAS' && permitidas.length > 1 && (
-            <div className="w-56">
+            <div className="sm:w-56">
               <CampoSelect
                 etiqueta="Contribuyente"
                 value={empresa}
@@ -120,16 +121,16 @@ function Contenido() {
           )}
           {conPeriodo && <FiltroFechas periodo={periodo} cambiar={cambiar} />}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
           <a
             href={enlaceExcel(empresa, rango)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-borde-fuerte bg-superficie px-4 font-medium hover:bg-hundido"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-borde-fuerte bg-superficie px-4 font-medium hover:bg-hundido"
           >
             <Icono nombre="descargar" className="size-4" /> Excel
           </a>
           <Link
             to={`/impuestos/informe?${new URLSearchParams({ contribuyente: empresa, desde: rango.desde, hasta: rango.hasta })}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-borde-fuerte bg-superficie px-4 font-medium hover:bg-hundido"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-borde-fuerte bg-superficie px-4 font-medium hover:bg-hundido"
           >
             <Icono nombre="imprimir" className="size-4" /> Informe PDF
           </Link>
@@ -140,7 +141,7 @@ function Contenido() {
       {actual.faltantes > 0 && vista !== 'perfil' && vista !== 'resumen' && (
         <Aviso tono="alerta">
           A tu perfil tributario le faltan datos: algunas obligaciones pueden no aparecer.{' '}
-          <button type="button" className="font-medium underline" onClick={() => irA('perfil')}>
+          <button type="button" className="area-tactil font-medium underline" onClick={() => irA('perfil')}>
             Completar perfil
           </button>
         </Aviso>
@@ -177,7 +178,7 @@ function Contenido() {
 function FiltroFechas({ periodo, cambiar }: { periodo: FiltroPeriodo; cambiar: (c: Cambios) => void }) {
   return (
     <>
-      <div className="w-52">
+      <div className="sm:w-52">
         <CampoSelect
           etiqueta="Periodo"
           value={periodo.preset}
@@ -194,10 +195,10 @@ function FiltroFechas({ periodo, cambiar }: { periodo: FiltroPeriodo; cambiar: (
       </div>
       {periodo.preset === 'rango' && (
         <>
-          <div className="w-44">
+          <div className="sm:w-44">
             <CampoFecha etiqueta="Desde" valor={periodo.desde} max={periodo.hasta} onCambio={(v) => v && cambiar({ desde: v })} />
           </div>
-          <div className="w-44">
+          <div className="sm:w-44">
             <CampoFecha etiqueta="Hasta" valor={periodo.hasta} min={periodo.desde} onCambio={(v) => v && cambiar({ hasta: v })} />
           </div>
         </>

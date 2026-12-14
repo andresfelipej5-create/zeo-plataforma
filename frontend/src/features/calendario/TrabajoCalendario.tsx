@@ -92,7 +92,7 @@ export function TrabajoCalendario({
         onBlur={ocultar}
         onKeyDown={(e) => e.key === 'Escape' && ocultar()}
         aria-describedby={abierto ? id : undefined}
-        className={`block w-full rounded-md border-l-4 text-left transition-[filter] hover:brightness-95 ${estilo.caja} ${
+        className={`relative block w-full rounded-md border-l-4 text-left transition-[filter] hover:brightness-95 ${estilo.caja} ${
           completo ? 'space-y-0.5 px-3 py-2' : 'truncate px-1.5 py-0.5 text-xs'
         }`}
       >

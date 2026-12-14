@@ -23,30 +23,31 @@ import { useRecordatorio } from './useRecordatorio'
 
 const PUNTO_EMPRESA = { ZEO: 'bg-marca', JB: 'bg-jb' } as const
 
+/** Celular: hora y empresa arriba, el nombre completo debajo (hasta dos líneas). Desde tableta: una sola fila. */
 function TarjetaTrabajo({ dia }: { dia: DiaAgendado }) {
   return (
     <li>
       <Link
         to={`/proyectos/${dia.proyecto}`}
-        className="group flex items-center gap-4 rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta transition-[box-shadow,border-color] duration-150 hover:border-borde-fuerte hover:shadow-elevada"
+        className="group grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 gap-y-1 rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta transition-[box-shadow,border-color] duration-150 hover:border-borde-fuerte hover:shadow-elevada sm:grid-cols-[6rem_minmax(0,1fr)_auto_auto] sm:gap-x-4"
       >
-        <span className="flex w-24 shrink-0 items-center gap-1.5 text-sm font-medium text-tinta-suave tabular-nums">
+        <span className="col-start-1 row-start-1 flex items-center gap-1.5 text-sm font-medium text-tinta-suave tabular-nums">
           <Icono nombre="reloj" className="size-4" />
           {dia.hora_inicio ? horaHablada(dia.hora_inicio) : 'Sin hora'}
         </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{nombreTrabajo(dia)}</span>
+        <span className="col-span-2 col-start-1 row-start-2 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+          <span className="line-clamp-2 font-semibold sm:line-clamp-1">{nombreTrabajo(dia)}</span>
           <span className="block truncate text-sm text-tinta-suave">
             {[dia.descripcion, dia.proyecto_descripcion].filter(Boolean).join(' · ') || 'Sin descripción'}
           </span>
         </span>
-        <span className="flex items-center gap-1.5 text-sm text-tinta-suave">
+        <span className="col-start-2 row-start-1 flex items-center gap-1.5 text-sm text-tinta-suave sm:col-start-3">
           <span aria-hidden="true" className={`size-2 rounded-full ${PUNTO_EMPRESA[dia.empresa_codigo]}`} />
           {dia.empresa_codigo === 'ZEO' ? 'ZËO' : 'JB'}
         </span>
         <Icono
           nombre="flecha-derecha"
-          className="size-4 text-tinta-tenue transition-transform duration-150 group-hover:translate-x-0.5"
+          className="col-start-3 row-span-2 row-start-1 size-4 text-tinta-tenue transition-transform duration-150 group-hover:translate-x-0.5 sm:col-start-4 sm:row-span-1"
         />
       </Link>
     </li>

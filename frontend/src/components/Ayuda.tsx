@@ -112,7 +112,7 @@ export function Ayuda({ children, sobre, titulo, className = '' }: Props) {
         }}
         onPointerEnter={entrarMouse}
         onPointerLeave={salirMouse}
-        className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full align-middle text-tinta-tenue transition-colors hover:bg-acento-suave hover:text-acento focus-visible:text-acento aria-expanded:bg-acento-suave aria-expanded:text-acento ${className}`}
+        className={`area-tactil inline-flex size-6 shrink-0 items-center justify-center rounded-full align-middle text-tinta-tenue transition-colors hover:bg-acento-suave hover:text-acento focus-visible:text-acento aria-expanded:bg-acento-suave aria-expanded:text-acento ${className}`}
       >
         <Icono nombre="info" className="size-4" />
       </button>

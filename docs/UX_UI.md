@@ -62,7 +62,7 @@ Johan quiere ver el estado del negocio **en 10 segundos** (47:48).
   (Cotizaciones, Proyectos, Facturación), *Dinero* (Cartera, Egresos, Rentabilidad, Control tributario) y *Terceros* (Clientes, Proveedores).
   Cada módulo con su icono y la marca "Pronto" si aún no está construido. El botón de la barra superior **oculta el
   menú** (queda solo con iconos); la preferencia se recuerda (`app/useMenuColapsado.ts`).
-  **En el celular** (< 768 px) el menú es un cajón que se abre con «Abrir menú» y se cierra al elegir un módulo,
+  **En el celular y la tableta vertical** (< 1024 px, T-69) el menú es un cajón que se abre con «Abrir menú» y se cierra al elegir un módulo,
   con Escape o tocando fuera.
   **Aspecto (T-63, `app/Navegacion.tsx`)**: fondo blanco con borde gris suave; módulo activo en negro con texto blanco
   (un solo fondo negro que se desliza de un módulo a otro); al pasar el mouse, gris claro; foco de teclado con el anillo
@@ -145,6 +145,23 @@ Estados que toda pantalla cubre (T-65): **cargando** (esqueleto; al cambiar de m
 (`EstadoVacio`), **error** (`ErrorCarga` con reintentar; si la página entera falla, `app/PaginaError.tsx`; una
 dirección que no existe muestra «Esta página no existe») y **sesión vencida** (lleva al ingreso con un aviso y, al
 volver a entrar, regresa a la misma pantalla). El título de la pestaña del navegador dice el módulo.
+
+**Celular primero (T-69).** Se diseña para el dedo y una pantalla de 320–430 px y se amplía hacia la tableta y el
+computador. Puntos de quiebre: `sm` 640 (tableta), `lg` 1024 (menú lateral fijo; antes es cajón), `xl` 1280.
+Reglas que ya vienen de la base (`index.css`) y no hay que repetir en cada pantalla:
+- Toda columna de una rejilla (`grid`) puede encogerse por debajo de su contenido (`min-width: 0`): un nombre largo con
+  `truncate` ya no estira la página. En una fila `flex`, el hijo que se corta sigue llevando `min-w-0`.
+- El texto `sr-only` no ensancha la página aunque esté dentro de un `truncate`.
+- Casillas y opciones no se encogen; sin espera de doble toque ni destello gris al tocar; un correo o NIT largo se parte.
+- `area-tactil`: zona de toque de 44 × 44 px solo en pantallas táctiles, sin cambiar el dibujo (ⓘ, enlaces dentro de
+  un texto, «Volver», números del calendario).
+- Encabezado: en el celular las acciones ocupan el ancho y un título largo (más de 32 letras) va más pequeño.
+- Paneles y diálogos: menos margen lateral en el celular; la barra de botones respeta el borde inferior del teléfono.
+- Pestañas: la elegida siempre queda a la vista en la fila que se desliza (sin barra gris en pantallas táctiles).
+- Calendario: debajo de 1024 px lista por días (la cuadrícula de 7 columnas solo desde ahí); el periodo va en su
+  propia línea y las vistas Mes / Semana / Día ocupan el ancho en el celular.
+- Se puede agregar a la pantalla de inicio del celular y abre como aplicación (`public/manifest.webmanifest`).
+Prueba: toda pantalla se revisa a 320, 375, 430, 768, 1024 y 1366 px sin desplazamiento horizontal.
 
 Reglas de la segunda revisión (T-66): sin datos no se muestran gráficos en cero (basta la cifra y la lista); lo que falta por llenar se dice en tono neutro, no como alerta; los formularios largos en el celular llevan el total y «Guardar» en una barra fija abajo; los «Ver más» (`details`) usan la misma flecha en toda la plataforma; cantidades sin ceros de sobra (10, no 10.00).
 

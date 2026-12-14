@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
 import { Boton } from '../../components/Boton'
+import { EnlaceVolver } from '../../components/EnlaceVolver'
 import { ErrorCarga } from '../../components/ErrorCarga'
 import { CargandoBloque } from '../../components/Esqueleto'
 import { formatoFecha, formatoPesos } from '../../lib/formato'
@@ -45,9 +46,7 @@ function Informe({ empresa, rango, generado }: { empresa: CodigoEmpresa; rango: 
   return (
     <article className="mx-auto max-w-4xl space-y-6 bg-superficie p-6 text-[15px] print:max-w-none print:p-0">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
-        <Link to={`/impuestos?contribuyente=${empresa}`} className="text-acento underline-offset-4 hover:underline">
-          ← Volver al control tributario
-        </Link>
+        <EnlaceVolver a={`/impuestos?contribuyente=${empresa}`} texto="Volver al control tributario" />
         <Boton icono="imprimir" onClick={() => window.print()}>
           Imprimir o guardar PDF
         </Boton>
