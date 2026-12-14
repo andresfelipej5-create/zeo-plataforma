@@ -4,11 +4,12 @@ import { erroresDeApi, type ErroresFormulario } from '../../api/tipos'
 import { Aviso } from '../../components/Aviso'
 import { Boton } from '../../components/Boton'
 import { EntradaDinero } from '../../components/CampoDinero'
+import { Ayuda } from '../../components/Ayuda'
 import { CampoFecha } from '../../components/CampoFecha'
 import { CampoSelect } from '../../components/CampoSelect'
 import { AreaTexto, CampoTexto } from '../../components/CampoTexto'
 import { Icono } from '../../components/Icono'
-import { claseEntrada } from '../../components/estilos'
+import { Desplegable } from '../../components/Desplegable'
 import { sumarDecimales } from '../../lib/dinero'
 import { formatoPesos } from '../../lib/formato'
 import { useCategorias } from '../catalogos/api'
@@ -79,8 +80,12 @@ export function ProyectoForm({
     <form onSubmit={(e) => void enviar(e)} className="space-y-6" noValidate>
       {errores.general && <Aviso tono="peligro">{errores.general}</Aviso>}
 
-      <fieldset disabled={soloLectura} className="space-y-4 rounded-xl border border-borde bg-superficie p-5">
-        <legend className="px-1 text-lg font-semibold">¿Para quién y qué trabajo es?</legend>
+      <fieldset
+          disabled={soloLectura}
+          // La leyenda flota para quedar dentro de la tarjeta (no montada sobre el borde, como en el resto de formularios).
+          className="space-y-4 rounded-xl border border-borde bg-superficie p-5 [&>*:not(legend)]:clear-both"
+        >
+        <legend className="float-left mb-3 w-full text-lg font-semibold">¿Para quién y qué trabajo es?</legend>
         {esNuevo && (
           <CampoSelect
             etiqueta="Empresa que hace el trabajo"
@@ -118,15 +123,19 @@ export function ProyectoForm({
         />
       </fieldset>
 
-      <fieldset disabled={soloLectura} className="space-y-4 rounded-xl border border-borde bg-superficie p-5">
-        <legend className="px-1 text-lg font-semibold">¿Cuándo es?</legend>
+      <fieldset
+          disabled={soloLectura}
+          // La leyenda flota para quedar dentro de la tarjeta (no montada sobre el borde, como en el resto de formularios).
+          className="space-y-4 rounded-xl border border-borde bg-superficie p-5 [&>*:not(legend)]:clear-both"
+        >
+        <legend className="float-left mb-3 w-full text-lg font-semibold">¿Cuándo es?</legend>
         <div className="grid gap-4 md:grid-cols-2">
           <CampoFecha
             etiqueta="Empieza el"
             valor={datos.fecha_inicio}
             onCambio={(v) => cambiar({ fecha_inicio: v })}
             error={error('fecha_inicio')}
-            ayuda="Si aún no sabe el día, déjela vacía y elija el mes abajo."
+            ayuda="El mes del proyecto se toma de esta fecha. Si aún no sabes el día, déjala vacía y elige el mes."
           />
           <CampoFecha
             etiqueta="Termina el"
@@ -134,17 +143,15 @@ export function ProyectoForm({
             min={datos.fecha_inicio || undefined}
             onCambio={(v) => cambiar({ fecha_fin: v })}
             error={error('fecha_fin')}
-            ayuda="Opcional. Si es un solo día, déjela vacía."
+            ayuda="Opcional. Si es un solo día, déjala vacía."
           />
         </div>
-        {datos.fecha_inicio ? (
-          <p className="text-sm text-tinta-suave">El mes del proyecto se toma de la fecha de inicio.</p>
-        ) : (
+        {!datos.fecha_inicio && (
           <div className="grid gap-4 md:grid-cols-2">
             <CampoSelect
               etiqueta="Mes del trabajo"
               obligatorio
-              opcionVacia="Elija el mes"
+              opcionVacia="Elige el mes"
               opciones={MESES}
               value={datos.mes}
               onChange={(e) => cambiar({ mes: e.target.value })}
@@ -153,7 +160,7 @@ export function ProyectoForm({
             <CampoSelect
               etiqueta="Año"
               obligatorio
-              opcionVacia="Elija el año"
+              opcionVacia="Elige el año"
               opciones={ANIOS}
               value={datos.anio}
               onChange={(e) => cambiar({ anio: e.target.value })}
@@ -164,35 +171,38 @@ export function ProyectoForm({
       </fieldset>
 
       <section className="space-y-4 rounded-xl border border-borde bg-superficie p-5" aria-label="Valor del proyecto">
-        <h2 className="text-lg font-semibold">¿Cuánto vale? (antes de IVA)</h2>
+        <div className="flex items-center gap-1">
+          <h2 className="text-lg font-semibold">¿Cuánto vale? (antes de IVA)</h2>
+          <Ayuda sobre="Valor del proyecto">
+            {deCotizacion
+              ? 'Viene de la cotización y no se cambia aquí. Si el trabajo cambió, abre la cotización y usa «Ajustar»: al aprobar la nueva versión, este proyecto se actualiza solo.'
+              : 'Escribe cuánto se cobra por cada concepto. El valor del proyecto es la suma.'}
+          </Ayuda>
+        </div>
         {deCotizacion ? (
           <>
             <p className="text-tinta-suave">
-              El valor viene de la cotización{' '}
+              De la cotización{' '}
               <Link to={`/cotizaciones/${cotizacion!.id}`} className="text-acento hover:underline">
                 N.º {cotizacion!.numero}
-              </Link>{' '}
-              y está repartido por concepto. No se cambia aquí: si el trabajo cambió, abra la cotización y use
-              «Ajustar»; al aprobar la nueva versión, este proyecto se actualiza solo.
+              </Link>
             </p>
             <TablaDesglose lineas={inicial.desglose} total={valorGuardado ?? '0'} />
           </>
         ) : (
           <>
-            <p className="text-sm text-tinta-suave">
-              Escriba cuánto se cobra por cada concepto. El valor del proyecto es la suma.
-            </p>
+
             {datos.desglose.length > 0 && (
               <ul className="space-y-3">
                 {datos.desglose.map((linea, i) => (
                   <li key={i} className="grid items-start gap-3 sm:grid-cols-[1fr_14rem_auto]">
-                    <select
+                    <Desplegable
                       aria-label={`Concepto ${i + 1}`}
-                      className={claseEntrada(error(`desglose.${i}.categoria`))}
+                      error={error(`desglose.${i}.categoria`)}
                       value={linea.categoria ?? ''}
                       onChange={(e) => cambiarLinea(i, { categoria: e.target.value ? Number(e.target.value) : null })}
                     >
-                      <option value="">Elija el concepto</option>
+                      <option value="">Elige el concepto</option>
                       {(categorias ?? [])
                         .filter((c) => c.id === linea.categoria || !usados.has(c.id))
                         .map((c) => (
@@ -200,7 +210,7 @@ export function ProyectoForm({
                             {c.nombre}
                           </option>
                         ))}
-                    </select>
+                    </Desplegable>
                     <EntradaDinero
                       aria-label={`Valor del concepto ${i + 1}`}
                       valor={linea.valor}

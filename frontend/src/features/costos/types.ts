@@ -18,6 +18,8 @@ export interface Costo {
   proyecto_cliente: string
   proyecto_referencia: string
   proyecto_descripcion: string
+  /** La empresa que paga (B-5); casi siempre la del trabajo. */
+  empresa: number
   empresa_codigo: 'ZEO' | 'JB'
   proveedor: number
   proveedor_nombre: string
@@ -35,11 +37,15 @@ export interface Costo {
   /** Fecha + días de crédito del proveedor; null si el proveedor no tiene días de crédito (P-34). */
   vencimiento: string | null
   estado_pago: EstadoPago
+  /** El Excel lo daba por pagado sin un pago que lo pruebe (B-9, T-49): no suma en lo que se debe. */
+  por_confirmar: boolean
   creado_en: string
 }
 
 export interface DatosCosto {
   proyecto: number
+  /** La empresa que paga; si no se envía, la del trabajo. */
+  empresa?: number | null
   proveedor: number | null
   categoria: number | null
   descripcion: string
@@ -98,6 +104,8 @@ export interface CuentasPorPagar {
 export interface AplicacionPago {
   costo: number
   valor: string
+  retencion_fuente: string
+  retencion_ica: string
   costo_descripcion: string
   categoria_nombre: string
   proyecto: number | null
@@ -127,7 +135,8 @@ export interface DatosPago {
   cuenta: number | null
   referencia: string
   notas: string
-  aplicaciones: { costo: number; valor: string }[]
+  /** `valor`: dinero que sale. Las retenciones que se le practican al proveedor bajan lo que se le debe (B-4). */
+  aplicaciones: { costo: number; valor: string; retencion_fuente?: string; retencion_ica?: string }[]
 }
 
 /** "Asistencia · Asistente Ana" o solo el concepto. */

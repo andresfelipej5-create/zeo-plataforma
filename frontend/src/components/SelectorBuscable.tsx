@@ -1,5 +1,6 @@
 import { useId, useState, type KeyboardEvent } from 'react'
 import { claseEntrada } from './estilos'
+import { Icono } from './Icono'
 
 export interface OpcionBuscable {
   valor: number | string
@@ -47,7 +48,7 @@ export function SelectorBuscable({
   error,
   obligatorio,
   disabled,
-  placeholder = 'Escriba para buscar…',
+  placeholder = 'Escribe para buscar…',
 }: Props) {
   const id = useId()
   const idLista = `${id}-lista`
@@ -96,10 +97,17 @@ export function SelectorBuscable({
 
   return (
     <div className="relative">
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-tinta">
-        {etiqueta}
-        {obligatorio && <span className="text-peligro"> *</span>}
-      </label>
+      <div className="mb-1.5 flex min-h-6 items-center">
+        <label htmlFor={id} className="text-sm font-medium text-tinta">
+          {etiqueta}
+          {obligatorio && (
+            <span className="text-peligro" title="Obligatorio">
+              {' '}
+              *
+            </span>
+          )}
+        </label>
+      </div>
       <div className="flex gap-2">
         <input
           id={id}
@@ -108,6 +116,7 @@ export function SelectorBuscable({
           aria-controls={idLista}
           aria-autocomplete="list"
           aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
           aria-activedescendant={abierto && totalItems ? `${id}-op-${activa}` : undefined}
           autoComplete="off"
           disabled={disabled}
@@ -143,7 +152,9 @@ export function SelectorBuscable({
         >
           {cargando && <li className="px-3 py-2 text-sm text-tinta-suave">Buscando…</li>}
           {!cargando && visibles.length === 0 && !mostrarCrear && (
-            <li className="px-3 py-2 text-sm text-tinta-suave">Sin resultados</li>
+            <li className="px-3 py-2 text-sm text-tinta-suave">
+              {texto.trim() ? `Nada coincide con «${texto.trim()}». Revisa cómo lo escribiste.` : 'No hay opciones para elegir.'}
+            </li>
           )}
           {visibles.map((o, i) => (
             <li
@@ -174,7 +185,12 @@ export function SelectorBuscable({
           )}
         </ul>
       )}
-      {error && <p className="mt-1 text-sm text-peligro">{error}</p>}
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 flex items-start gap-1.5 text-sm text-peligro motion-safe:animate-aparecer">
+          <Icono nombre="peligro" className="mt-0.5 size-4" />
+          {error}
+        </p>
+      )}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { EnlaceVolver } from '../../components/EnlaceVolver'
 import { notificar } from '../../components/notificar'
@@ -13,9 +14,7 @@ import { useGuardarProveedor, useProveedor } from './api'
 import { ProveedorForm } from './ProveedorForm'
 import { PROVEEDOR_VACIO, type DatosProveedor } from './types'
 
-const volver = (
-  <EnlaceVolver a="/proveedores" texto="Proveedores" />
-)
+const volver = <EnlaceVolver a="/proveedores" texto="Proveedores" />
 
 /** Crear (/proveedores/nuevo) o ver/editar (/proveedores/:id) un proveedor. */
 export function ProveedorFichaPage() {
@@ -25,11 +24,11 @@ export function ProveedorFichaPage() {
   const navegar = useNavigate()
   const puedeCrear = usePermiso('terceros.add_proveedor')
   const puedeEditar = usePermiso('terceros.change_proveedor')
-  const { data: proveedor, isPending, isError } = useProveedor(proveedorId)
+  const { data: proveedor, isPending, isError, error: errorCarga, refetch } = useProveedor(proveedorId)
   const guardar = useGuardarProveedor()
   const [confirmando, setConfirmando] = useState(false)
 
-  if (esNuevo && !puedeCrear) return <Aviso tono="peligro">No tiene permiso para crear proveedores.</Aviso>
+  if (esNuevo && !puedeCrear) return <Aviso tono="peligro">No tienes permiso para crear proveedores.</Aviso>
 
   if (esNuevo) {
     return (
@@ -48,7 +47,7 @@ export function ProveedorFichaPage() {
   }
 
   if (isPending) return <CargandoFicha />
-  if (isError || !proveedor) return <Aviso tono="peligro">No se encontró el proveedor.</Aviso>
+  if (isError || !proveedor) return <ErrorCarga error={errorCarga} que="el proveedor" onReintentar={refetch} />
 
   const datosIniciales: DatosProveedor = {
     nombre: proveedor.nombre,
@@ -72,10 +71,10 @@ export function ProveedorFichaPage() {
       <EncabezadoPagina
         titulo={proveedor.nombre}
         volver={volver}
-        descripcion={proveedor.activo ? <Insignia tono="exito">Activo</Insignia> : <Insignia>Inactivo</Insignia>}
+        resumen={proveedor.activo ? <Insignia tono="exito">Activo</Insignia> : <Insignia>Inactivo</Insignia>}
         acciones={
           puedeEditar && (
-            <Boton variante="secundario" onClick={() => setConfirmando(true)}>
+            <Boton variante={proveedor.activo ? 'fantasma' : 'secundario'} onClick={() => setConfirmando(true)}>
               {proveedor.activo ? 'Desactivar proveedor' : 'Activar proveedor'}
             </Boton>
           )
@@ -101,7 +100,7 @@ export function ProveedorFichaPage() {
         onConfirmar={() => void cambiarActivo()}
       >
         {proveedor.activo
-          ? `«${proveedor.nombre}» dejará de aparecer al registrar costos. Su historial se conserva y puede activarlo de nuevo.`
+          ? `«${proveedor.nombre}» dejará de aparecer al registrar costos. Su historial se conserva y puedes activarlo de nuevo.`
           : `«${proveedor.nombre}» volverá a aparecer al registrar costos.`}
       </Dialogo>
     </>

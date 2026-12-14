@@ -1,4 +1,6 @@
-import { useId, useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
+import { useMedia } from '../../lib/useMedia'
+import { Ayuda } from '../Ayuda'
 import { escalaBonita } from './escala'
 
 export interface SerieColumnas {
@@ -19,11 +21,13 @@ interface Props {
   formatoCorto: (n: number) => string
   /** Filas extra solo para la tabla (p. ej. facturado y costos causados). */
   extraTabla?: { nombre: string; valores: number[] }[]
+  /** Explicación del gráfico: va en un ⓘ junto al título (UX_UI.md §7). */
+  ayuda?: ReactNode
 }
 
-const ANCHO = 640
+/** En el celular el dibujo es más angosto: así los textos del eje no se encogen hasta no poder leerse. */
+const MEDIDAS = { normal: { ancho: 640, izq: 64 }, angosto: { ancho: 360, izq: 52 } }
 const ALTO = 240
-const IZQ = 64
 const ABAJO = 28
 const ARRIBA = 12
 const RADIO = 4
@@ -39,8 +43,9 @@ function columna(x: number, y: number, ancho: number, alto: number) {
  * Columnas agrupadas (un eje, una escala). Leyenda arriba, detalle del mes al pasar o tocar, y tabla con las cifras
  * (la información nunca depende solo del color).
  */
-export function GraficoColumnas({ titulo, categorias, categoriasLargas, series, formato, formatoCorto, extraTabla = [] }: Props) {
+export function GraficoColumnas({ titulo, categorias, categoriasLargas, series, formato, formatoCorto, extraTabla = [], ayuda }: Props) {
   const id = useId()
+  const { ancho: ANCHO, izq: IZQ } = MEDIDAS[useMedia('(max-width: 639px)') ? 'angosto' : 'normal']
   const [activa, setActiva] = useState<number | null>(null)
   const maximo = Math.max(0, ...series.flatMap((s) => s.valores))
   const { tope, marcas } = escalaBonita(maximo)
@@ -54,7 +59,10 @@ export function GraficoColumnas({ titulo, categorias, categoriasLargas, series, 
   return (
     <figure className="space-y-3" aria-labelledby={`${id}-t`}>
       <figcaption id={`${id}-t`} className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-semibold">{titulo}</span>
+        <span className="inline-flex items-center gap-1">
+          <span className="font-semibold">{titulo}</span>
+          {ayuda && <Ayuda sobre={titulo}>{ayuda}</Ayuda>}
+        </span>
         <span className="flex flex-wrap gap-4 text-sm text-tinta-suave" aria-hidden="true">
           {series.map((s) => (
             <span key={s.clave} className="inline-flex items-center gap-1.5">

@@ -62,9 +62,9 @@ interface Props extends PropsCampoBase {
 }
 
 /** Campo de dinero con etiqueta, ayuda y error. */
-export function CampoDinero({ etiqueta, error, ayuda, obligatorio, ...resto }: Props) {
+export function CampoDinero({ etiqueta, error, ayuda, nota, obligatorio, ...resto }: Props) {
   return (
-    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda} obligatorio={obligatorio}>
+    <Campo etiqueta={etiqueta} error={error} ayuda={ayuda} nota={nota} obligatorio={obligatorio}>
       {({ id, describedBy }) => (
         <EntradaDinero id={id} aria-describedby={describedBy} error={error} required={obligatorio} {...resto} />
       )}

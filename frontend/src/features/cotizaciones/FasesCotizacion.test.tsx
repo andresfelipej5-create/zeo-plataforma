@@ -64,6 +64,6 @@ describe('FasesCotizacion', () => {
   it('con cambios sin guardar no deja enviarla', () => {
     montar('BORRADOR', true)
     expect(screen.getByRole('button', { name: 'Ya la envié al cliente' })).toBeDisabled()
-    expect(screen.getByText(/guárdelos primero/)).toBeInTheDocument()
+    expect(screen.getByText(/guárdalos primero/)).toBeInTheDocument()
   })
 })

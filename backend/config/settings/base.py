@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "apps.recaudos",
     "apps.egresos",
     "apps.reportes",
+    "apps.tributario",
     "apps.migracion",
 ]
 
@@ -104,6 +105,7 @@ SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_COOKIE_AGE = env.int("DJANGO_SESSION_COOKIE_AGE", default=60 * 60 * 10)  # 10 horas
 CSRF_COOKIE_SAMESITE = "Lax"
+CSRF_FAILURE_VIEW = "apps.core.errores.csrf_fallido"  # JSON en español para la API
 CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
 CORS_ALLOWED_ORIGINS = env.list("DJANGO_CORS_ALLOWED_ORIGINS", default=[])
 CORS_ALLOW_CREDENTIALS = True
@@ -125,6 +127,12 @@ REST_FRAMEWORK = {
     "PAGE_SIZE": 50,
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "COERCE_DECIMAL_TO_STRING": True,
+    "EXCEPTION_HANDLER": "apps.core.errores.manejar_excepcion",
+    # Límite de intentos de ingreso (P-28). Se cuentan todos los intentos, buenos o malos.
+    "DEFAULT_THROTTLE_RATES": {
+        "login_usuario": env("DJANGO_LIMITE_INGRESO_USUARIO", default="6/hour"),  # D-24: más de 6 fallidos bloquea
+        "login_equipo": env("DJANGO_LIMITE_INGRESO_EQUIPO", default="30/hour"),
+    },
 }
 
 SPECTACULAR_SETTINGS = {
@@ -132,6 +140,8 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": "Gestión de cotizaciones, proyectos, costos, facturación, recaudo y rentabilidad.",
     "VERSION": "0.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    # La descripción de la API no es pública: solo para quien ya ingresó (nada público salvo salud y login).
+    "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAuthenticated"],
 }
 
 LOGGING = {

@@ -99,7 +99,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('fraseDeuda', () => {
   it('dice cuánto se debe y qué está vencido', () => {
-    expect(fraseDeuda(POR_PAGAR)).toMatch(/^Usted le debe \$\s?800\.000 a 1 proveedor\. \$\s?500\.000 ya están vencidos/)
+    expect(fraseDeuda(POR_PAGAR)).toMatch(/^Le debes \$\s?800\.000 a 1 proveedor\. \$\s?500\.000 ya están vencidos/)
   })
   it('al día', () => {
     expect(fraseDeuda({ saldo: '0.00', vencido: '0.00', por_vencer: '0.00', proveedores: [] })).toBe(
@@ -176,5 +176,43 @@ describe('PanelPago', () => {
     ])
     expect(cuerpo).not.toHaveProperty('valor') // el total lo calcula el servidor
     expect(onListo.mock.calls[0][0]).toMatch(/Listo: se registró el pago de/)
+  })
+
+  it('retención al proveedor: baja lo que se le debe y el dinero se ajusta solo', async () => {
+    const fetchFalso = vi.fn((url: string, opciones?: RequestInit) => {
+      if (url.includes('/pagos-proveedor/') && opciones?.method === 'POST') return responder({ id: 1 }, 201)
+      if (url.includes('/costos/')) return responder({ ...COSTOS, results: [costo(1, '500000.00', '500000.00', '2026-09-01')] })
+      return responder([])
+    })
+    vi.stubGlobal('fetch', fetchFalso)
+    const onListo = vi.fn()
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <AuthContext.Provider value={auth(['costos.view_costoproyecto', 'costos.add_pagoproveedor'])}>
+          <EmpresaContext.Provider value={{ empresa: 'AMBAS', setEmpresa: vi.fn() }}>
+            <MemoryRouter>
+              <PanelPago proveedor={{ id: 4, nombre: 'LUCES DEL SUR' }} onCerrar={vi.fn()} onListo={onListo} />
+            </MemoryRouter>
+          </EmpresaContext.Provider>
+        </AuthContext.Provider>
+      </QueryClientProvider>,
+    )
+    const panel = await screen.findByRole('dialog', { name: 'Pagarle a LUCES DEL SUR' })
+    await within(panel).findByText(/Se le deben/)
+    await userEvent.click(within(panel).getByRole('checkbox'))
+    await userEvent.click(within(panel).getByRole('button', { name: 'Le retuve algo' }))
+    const fuente = within(panel).getByLabelText('Retención en la fuente')
+    await userEvent.clear(fuente)
+    await userEvent.type(fuente, '20000')
+    // El dinero cubría todo: se ajusta a saldo − retención.
+    expect(within(panel).getByLabelText('Valor a pagar de Equipo · Luces 1')).toHaveValue('480.000')
+    expect(within(panel).getByText(/Se registrará un pago de/)).toHaveTextContent(/le retienes \$\s?20\.000/)
+    await userEvent.click(within(panel).getByRole('button', { name: 'Registrar el pago' }))
+    await waitFor(() => expect(onListo).toHaveBeenCalled())
+    const llamada = fetchFalso.mock.calls.find(([u, o]) => u.includes('/pagos-proveedor/') && o?.method === 'POST')!
+    expect(JSON.parse(String(llamada[1]!.body)).aplicaciones).toEqual([
+      { costo: 1, valor: '480000.00', retencion_fuente: '20000.00', retencion_ica: '0' },
+    ])
+    expect(onListo.mock.calls[0][0]).toMatch(/con \$\s?20\.000 de retenciones/)
   })
 })

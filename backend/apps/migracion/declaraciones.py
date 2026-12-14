@@ -36,7 +36,7 @@ def registrar_declaracion(
     if concepto not in DeclaracionRetencion.Concepto.values:
         raise ErrorDeclaracion(f"Concepto desconocido: {concepto}.")
     if not fuente.strip():
-        raise ErrorDeclaracion("Diga de dónde sale el valor (número del formulario 350, correo de la contadora…).")
+        raise ErrorDeclaracion("Di de dónde sale el valor (número del formulario 350, correo de la contadora…).")
     try:
         la_empresa = Empresa.objects.get(codigo=empresa)
     except Empresa.DoesNotExist:

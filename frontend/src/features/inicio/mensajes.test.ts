@@ -8,11 +8,14 @@ function dia(fecha: string, extra: Partial<DiaAgendado> = {}): DiaAgendado {
     proyecto_cliente: 'RIO',
     proyecto_referencia: 'MARCA',
     proyecto_descripcion: 'Fotos de producto',
+    proyecto_estado: 'PROGRAMADO',
+    proyecto_estado_nombre: 'Programado',
     empresa_codigo: 'ZEO',
     fecha,
     hora_inicio: null,
     hora_fin: null,
     descripcion: '',
+    lugar: '',
     notas: '',
     activo: true,
     ...extra,
@@ -49,17 +52,17 @@ describe('resumirAgenda', () => {
     expect(resumen.manana).toHaveLength(1)
     expect(resumen.proximos).toHaveLength(1)
     expect(resumen.frases).toEqual([
-      'Hoy tiene 1 trabajo: RIO · MARCA, rodaje, a las 8:00 a. m.',
-      'Mañana tiene 1 trabajo: FUSION.',
+      'Hoy tienes 1 trabajo: RIO · MARCA, rodaje, a las 8:00 a. m.',
+      'Mañana tienes 1 trabajo: FUSION.',
       'En los próximos días hay 1 trabajo más en el calendario.',
-      'Hay 2 proyectos que todavía no tienen día en el calendario: agéndelos para no olvidarlos.',
+      'Hay 2 proyectos que todavía no tienen día en el calendario: agéndalos para no olvidarlos.',
     ])
   })
 
   it('sin trabajos también lo dice', () => {
     const texto = textoParaEscuchar('Ana', 9, { hoy: '2026-12-07', dias: [], sin_agendar: 0 })
     expect(texto).toBe(
-      'Buenos días, Ana. Hoy es lunes 7 de diciembre. Hoy no tiene trabajos agendados. Mañana no hay trabajos agendados.',
+      'Buenos días, Ana. Hoy es lunes 7 de diciembre. Hoy no tienes trabajos agendados. Mañana no hay trabajos agendados.',
     )
   })
 })

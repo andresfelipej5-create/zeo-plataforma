@@ -117,7 +117,7 @@ def test_costo_con_pagos_protege_su_valor_y_no_se_anula():
         services.guardar_costo(datos={"valor": D("200000")}, usuario=None, costo=costo)
     with pytest.raises(services.ErrorCosto, match="no se cambia de proveedor"):
         services.guardar_costo(datos={"proveedor": ProveedorFactory()}, usuario=None, costo=costo)
-    with pytest.raises(services.ErrorCosto, match="Anule primero el pago"):
+    with pytest.raises(services.ErrorCosto, match="Anula primero el pago"):
         services.anular_costo(costo, None)
     # Subir el valor o bajarlo hasta lo pagado sí se puede.
     services.guardar_costo(datos={"valor": D("300000")}, usuario=None, costo=costo)

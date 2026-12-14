@@ -260,7 +260,7 @@ def guardar_cotizacion(
     """
     if cotizacion is None:
         if empresa is None:
-            raise ErrorCotizacion("Indique la empresa que cotiza.")
+            raise ErrorCotizacion("Indica la empresa que cotiza.")
         cotizacion = Cotizacion(empresa=empresa, creado_por=usuario)
         if version_anterior is not None:
             cotizacion.version = siguiente_version(version_anterior)
@@ -346,7 +346,7 @@ def cambiar_estado(
     if cotizacion.estado not in origenes:
         raise ErrorCotizacion(f"No se puede {accion} una cotización {cotizacion.get_estado_display().lower()}.")
     if accion in {"enviar", "aprobar"} and not cotizacion.items.exists():
-        raise ErrorCotizacion("Agregue al menos un ítem antes de enviarla o aprobarla.")
+        raise ErrorCotizacion("Agrega al menos un ítem antes de enviarla o aprobarla.")
 
     if accion == "aprobar" and cotizacion.version_anterior_id:
         _reemplazar_anterior(cotizacion, usuario)
@@ -402,12 +402,12 @@ def ajustar(cotizacion: Cotizacion, usuario, fecha: datetime.date | None = None)
     """
     cotizacion = Cotizacion.objects.select_for_update().get(pk=cotizacion.pk)
     if cotizacion.estado != E.APROBADA:
-        raise ErrorCotizacion("Solo se ajusta una cotización aprobada. Si no está aprobada, edítela o duplíquela.")
+        raise ErrorCotizacion("Solo se ajusta una cotización aprobada. Si no está aprobada, edítala o duplícala.")
     abierta = familia(cotizacion).filter(estado__in=ABIERTAS).first()
     if abierta:
         raise ErrorCotizacion(
             f"Ya hay una versión en curso ({abierta.numero}, {abierta.get_estado_display().lower()}). "
-            "Termine esa (apruébela, recházela o anúlela) antes de crear otra."
+            "Termina esa (apruébala, recházala o anúlala) antes de crear otra."
         )
     datos = {campo: getattr(cotizacion, campo) for campo in CAMPOS_ENCABEZADO}
     datos["fecha"] = fecha or datetime.date.today()

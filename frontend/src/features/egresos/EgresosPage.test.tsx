@@ -144,6 +144,12 @@ function responder(datos: unknown, status = 200) {
   return Promise.resolve(new Response(JSON.stringify(datos), { status }))
 }
 
+/** «Registrar egresos» › «Registrarlo a mano» abre el formulario de un egreso sin factura. */
+async function abrirAMano() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Registrar egresos' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Registrarlo a mano' }))
+}
+
 function montar(permisos: string[], empresa: FiltroEmpresa = 'ZEO', costosPendientes = 0, ruta = '/egresos') {
   const fetchFalso = vi.fn((url: string, opciones?: RequestInit) => {
     if (url.includes('/gastos-fijos/mes/')) return responder(MES)
@@ -192,7 +198,7 @@ describe('EgresosPage', () => {
     expect(await screen.findByText('Arriendo de octubre')).toBeInTheDocument()
     expect(screen.getByText('A Arrendador de prueba')).toBeInTheDocument()
     // Sin permiso de registrar, no hay botón.
-    expect(screen.queryByRole('button', { name: 'Registrar un egreso' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Registrar egresos' })).not.toBeInTheDocument()
   })
 
   it('tocar una categoría filtra la lista y el resumen', async () => {
@@ -207,7 +213,7 @@ describe('EgresosPage', () => {
 
   it('registra un egreso con la empresa de la barra y explica lo que se va a guardar', async () => {
     const fetchFalso = montar(['egresos.view_egreso', 'egresos.add_egreso'])
-    await userEvent.click(await screen.findByRole('button', { name: 'Registrar un egreso' }))
+    await abrirAMano()
     const panel = await screen.findByRole('dialog', { name: 'Registrar un egreso' })
     expect(within(panel).getByLabelText(/¿De qué empresa salió\?/)).toHaveValue('ZEO')
     await within(panel).findByRole('option', { name: 'Arriendo' })
@@ -236,7 +242,7 @@ describe('EgresosPage', () => {
 
   it('al elegir una categoría con gastos fijos, ofrece asociarlo y propone su valor', async () => {
     montar(['egresos.view_egreso', 'egresos.add_egreso'])
-    await userEvent.click(await screen.findByRole('button', { name: 'Registrar un egreso' }))
+    await abrirAMano()
     const panel = await screen.findByRole('dialog', { name: 'Registrar un egreso' })
     await within(panel).findByRole('option', { name: 'Servicios' })
     expect(within(panel).queryByLabelText(/¿Paga un gasto fijo\?/)).not.toBeInTheDocument()
@@ -249,14 +255,14 @@ describe('EgresosPage', () => {
 
   it('con las dos empresas en la barra, pide elegir la empresa', async () => {
     montar(['egresos.view_egreso', 'egresos.add_egreso'], 'AMBAS')
-    await userEvent.click(await screen.findByRole('button', { name: 'Registrar un egreso' }))
+    await abrirAMano()
     const panel = await screen.findByRole('dialog', { name: 'Registrar un egreso' })
     expect(within(panel).getByLabelText(/¿De qué empresa salió\?/)).toHaveValue('')
   })
 
   it('un pago a un proveedor con costos por pagar avisa que puede ir en Cartera', async () => {
     montar(['egresos.view_egreso', 'egresos.add_egreso', 'costos.view_costoproyecto'], 'ZEO', 2)
-    await userEvent.click(await screen.findByRole('button', { name: 'Registrar un egreso' }))
+    await abrirAMano()
     const panel = await screen.findByRole('dialog', { name: 'Registrar un egreso' })
     await within(panel).findByRole('option', { name: 'Proveedores sin un trabajo' })
     await userEvent.selectOptions(within(panel).getByLabelText(/¿Para qué fue\?/), '3')

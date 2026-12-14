@@ -42,12 +42,17 @@ export interface DiaAgendado {
   proyecto_cliente: string
   proyecto_referencia: string
   proyecto_descripcion: string
+  /** Estado del proyecto, para el color del trabajo en el calendario (T-62). */
+  proyecto_estado: EstadoProyecto
+  proyecto_estado_nombre: string
   empresa_codigo: CodigoEmpresa
   fecha: string
   /** 'HH:MM:SS' o null. */
   hora_inicio: string | null
   hora_fin: string | null
   descripcion: string
+  /** Dónde es (estudio, dirección, ciudad). Opcional. */
+  lugar: string
   notas: string
   activo: boolean
 }

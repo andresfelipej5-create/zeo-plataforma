@@ -83,7 +83,7 @@ export function ClienteForm({ inicial, onGuardar, soloLectura = false, textoBoto
           <CampoTexto
             etiqueta="DV"
             inputMode="numeric"
-            ayuda={datos.tipo_documento === 'NIT' ? 'Se calcula solo' : undefined}
+            nota={datos.tipo_documento === 'NIT' ? 'Se calcula solo' : undefined}
             value={datos.digito_verificacion}
             onChange={(ev) => cambiar('digito_verificacion', ev.target.value)}
             error={e.digito_verificacion}
@@ -97,7 +97,7 @@ export function ClienteForm({ inicial, onGuardar, soloLectura = false, textoBoto
           type="number"
           min={0}
           inputMode="numeric"
-          ayuda="Cuántos días suele tardar en pagar. Déjelo vacío si no lo sabe."
+          ayuda="Cuántos días suele tardar en pagar. Déjalo vacío si no lo sabes."
           value={diasPago}
           onChange={(ev) => setDiasPago(ev.target.value)}
           error={e.dias_pago}

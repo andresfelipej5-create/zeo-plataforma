@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
+import { BarraFiltros } from '../../components/BarraFiltros'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
 import { CampoTexto } from '../../components/CampoTexto'
@@ -38,16 +39,25 @@ export function ClientesPage() {
   const [activo, setActivo] = useState<FiltroActivo>('true')
   const [pagina, setPagina] = useState(1)
   const search = useDebounce(busqueda.trim())
-  const { data, isPending, isError } = useClientes({ search, activo, page: pagina })
+  const { data, isPending, isError, error: errorCarga, refetch } = useClientes({ search, activo, page: pagina })
 
   return (
     <>
       <EncabezadoPagina
         titulo="Clientes"
         descripcion="Agencias, productoras y marcas a las que se les cotiza y factura."
-        acciones={puedeCrear && <Boton onClick={() => navegar('/clientes/nuevo')}>Nuevo cliente</Boton>}
+        acciones={
+          puedeCrear && (
+            <Boton icono="mas" onClick={() => navegar('/clientes/nuevo')}>
+              Nuevo cliente
+            </Boton>
+          )
+        }
       />
-      <div className="mb-4 grid gap-4 sm:grid-cols-[1fr_12rem]">
+      <BarraFiltros
+        className="grid gap-3 sm:grid-cols-[1fr_12rem]"
+        activos={[busqueda.trim(), activo !== 'true'].filter(Boolean).length}
+      >
         <CampoTexto
           etiqueta="Buscar"
           type="search"
@@ -67,9 +77,9 @@ export function ClientesPage() {
             setPagina(1)
           }}
         />
-      </div>
+      </BarraFiltros>
       {isError ? (
-        <Aviso tono="peligro">No se pudieron cargar los clientes. Recargue la página.</Aviso>
+        <ErrorCarga error={errorCarga} que="los clientes" onReintentar={refetch} />
       ) : (
         <>
           <Tabla

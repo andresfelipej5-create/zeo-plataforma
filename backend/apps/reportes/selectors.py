@@ -12,6 +12,10 @@ Por pagar "por confirmar" (B-9): costos que el Excel da por pagados sin un egres
 `por_confirmar=True`, pero no suman al saldo, a lo vencido, a las edades, al ranking ni a las alertas: van en su
 propio total hasta que Johan los resuelva.
 Recaudado (T-48): incluye los cobros sin documento en efectivo (B-3); los **canjes no** son dinero que entró.
+
+Egresos (E10-4, T-58): «Por pagar» suma las facturas de proveedores que no son de un trabajo (`FacturaEgreso`,
+`origen=EGRESO`; los costos llevan `origen=COSTO`) y el flujo mensual suma lo que salió por egresos (impuestos, nómina,
+arriendo, pagos de esas facturas…). Los egresos no son de un trabajo ni de un cliente: con esos filtros no aparecen.
 """
 
 import datetime
@@ -32,12 +36,15 @@ from apps.core.vencimientos import (
 )
 from apps.costos import selectors as costos
 from apps.costos.models import CostoProyecto, PagoProveedorAplicacion
+from apps.egresos import selectors as egresos
+from apps.egresos.models import Egreso, FacturaEgreso
 from apps.facturacion.models import DocumentoCobro, DocumentoCobroProyecto
 from apps.recaudos import selectors as recaudos
 from apps.recaudos.models import Recaudo, RecaudoAplicacion
 
 CERO = Decimal("0.00")
 COBRAR, PAGAR = "COBRAR", "PAGAR"
+COSTO, EGRESO = "COSTO", "EGRESO"  # de dónde sale una obligación por pagar
 ORDENES = ("valor", "antiguedad", "vencimiento")
 DIAS_FLUJO = 30  # horizonte de la alerta "en los próximos 30 días sale más de lo que entra"
 
@@ -47,13 +54,14 @@ DIAS_FLUJO = 30  # horizonte de la alerta "en los próximos 30 días sale más d
 
 def _obligacion(
     *, lado, id, empresa, documento, descripcion, tercero, tercero_nombre, proyecto, proyecto_ref, fecha,
-    vencimiento, total, pagado, saldo, hoy, por_confirmar=False,
+    vencimiento, total, pagado, saldo, hoy, por_confirmar=False, origen="",
 ) -> dict:  # fmt: skip
     dias = dias_de_mora(vencimiento, hoy)
     estado = estado_vencimiento(saldo, vencimiento, hoy)
     return {
         "por_confirmar": por_confirmar,
         "lado": lado,
+        "origen": origen,
         "id": id,
         "empresa": empresa,
         "documento": documento,
@@ -150,8 +158,9 @@ def por_cobrar(filtros: dict, hoy: datetime.date) -> list[dict]:
     return _filtrar_estado(items, filtros)
 
 
-def por_pagar(filtros: dict, hoy: datetime.date) -> list[dict]:
-    """Costos vigentes a proveedores, con saldo y estado (vencimiento = fecha + días de crédito, TODO P-34)."""
+def por_pagar(filtros: dict, hoy: datetime.date, con_egresos: bool = True) -> list[dict]:
+    """Lo que se debe a proveedores, con saldo y estado: costos de trabajos (vencimiento = fecha + días de crédito,
+    TODO P-34) y, si `con_egresos`, facturas de proveedores por gastos de la empresa (T-56)."""
     qs = costos.con_saldo(
         CostoProyecto.objects.filter(activo=True).select_related("empresa", "proveedor", "proyecto", "categoria")
     )
@@ -180,10 +189,48 @@ def por_pagar(filtros: dict, hoy: datetime.date) -> list[dict]:
             saldo=c.saldo,
             hoy=hoy,
             por_confirmar=c.por_confirmar,
+            origen=COSTO,
         )
         for c in qs
     ]
+    if con_egresos and not filtros.get("proyecto"):
+        items += _facturas_egreso(filtros, hoy)
     return _filtrar_estado(items, filtros)
+
+
+def _facturas_egreso(filtros: dict, hoy: datetime.date) -> list[dict]:
+    """Facturas de proveedores vigentes que no son de un trabajo (T-56), en el formato de «Por pagar»."""
+    qs = egresos.facturas_con_saldo(
+        FacturaEgreso.objects.filter(activo=True).select_related("empresa", "proveedor", "categoria")
+    )
+    qs = _filtrar_base(
+        qs,
+        filtros,
+        campo_fecha="fecha_emision",
+        campo_tercero="proveedor_id",
+        buscar=["numero", "concepto", "proveedor__nombre", "categoria__nombre"],
+    )
+    return [
+        _obligacion(
+            lado=PAGAR,
+            id=f.pk,
+            empresa=f.empresa.codigo,
+            documento=f.numero,
+            descripcion=f.concepto or f.categoria.nombre,
+            tercero=f.proveedor_id,
+            tercero_nombre=f.proveedor.nombre,
+            proyecto=None,
+            proyecto_ref=f.categoria.nombre,
+            fecha=f.fecha_emision,
+            vencimiento=f.fecha_vencimiento,
+            total=f.total,
+            pagado=f.pagado,
+            saldo=f.saldo,
+            hoy=hoy,
+            origen=EGRESO,
+        )
+        for f in qs
+    ]
 
 
 def ordenar(items: list[dict], orden: str) -> list[dict]:
@@ -315,8 +362,9 @@ def _flujo_de_proyecto(docs, entradas, proyecto) -> tuple[dict, dict]:
     return facturado, recaudado
 
 
-def flujo_mensual(filtros: dict, hoy: datetime.date, meses: int = 6) -> list[dict]:
-    """Por mes: facturado, recaudado (dinero que entró), costos causados y pagado (dinero que salió).
+def flujo_mensual(filtros: dict, hoy: datetime.date, meses: int = 6, con_egresos: bool = True) -> list[dict]:
+    """Por mes: facturado, recaudado (dinero que entró), costos causados, pagado (dinero que salió a proveedores de
+    trabajos) y egresos (dinero que salió por lo demás, E10-4; la retención de un pago no es dinero que salió).
 
     Se calcula con las aplicaciones (dinero de cada pago a cada documento o costo) para poder filtrar por proyecto:
     Σ aplicaciones de un pago = valor del pago (RF-04). Solo registros vigentes.
@@ -348,6 +396,11 @@ def flujo_mensual(filtros: dict, hoy: datetime.date, meses: int = 6) -> list[dic
     if proveedor:
         gastos = gastos.filter(proveedor_id=proveedor)
         salidas = salidas.filter(pago__proveedor_id=proveedor)
+    otros = filtrar_por_empresa(Egreso.objects.filter(activo=True, fecha__gte=desde), empresa)
+    if proveedor:
+        otros = otros.filter(proveedor_id=proveedor)
+    if proyecto or cliente or not con_egresos:
+        otros = otros.none()  # un egreso no es de un trabajo ni de un cliente
 
     def por_mes(qs, campo_fecha, campo_valor):
         filas = qs.annotate(mes=TruncMonth(campo_fecha)).values("mes").annotate(t=Sum(campo_valor))
@@ -363,6 +416,7 @@ def flujo_mensual(filtros: dict, hoy: datetime.date, meses: int = 6) -> list[dic
         "recaudado": recaudado,
         "costos": por_mes(gastos, "fecha", "valor"),
         "pagado": por_mes(salidas, "pago__fecha", "valor"),
+        "egresos": por_mes(otros, "fecha", "valor"),
     }
     resultado = []
     for atras in range(meses - 1, -1, -1):
@@ -507,6 +561,22 @@ def movimientos_costo(costo: CostoProyecto) -> list[dict]:
             "activo": a.pago.activo,
         }
         for a in filas
+    ]
+
+
+def movimientos_factura_egreso(factura: FacturaEgreso) -> list[dict]:
+    filas = factura.pagos.select_related("cuenta").order_by("fecha", "id")
+    return [
+        {
+            "id": e.pk,
+            "fecha": e.fecha,
+            "valor": e.valor,
+            "retenciones": e.retencion,
+            "cuenta": e.cuenta.nombre if e.cuenta else "Otro medio",
+            "referencia": e.referencia,
+            "activo": e.activo,
+        }
+        for e in filas
     ]
 
 

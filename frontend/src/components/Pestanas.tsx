@@ -88,7 +88,13 @@ export function Pestanas<T extends string>({
   }
 
   return (
-    <div ref={grupo} role="group" aria-label={etiqueta} className={`flex flex-wrap gap-2 ${className}`}>
+    <div
+      ref={grupo}
+      role="group"
+      aria-label={etiqueta}
+      // En el celular, una sola fila que se desliza (no cuatro filas de botones); desde tableta, se acomodan en varias.
+      className={`-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 ${className}`}
+    >
       {opciones.map((o, i) => {
         const activa = o.valor === valor
         const alerta = o.tono === 'alerta'
@@ -99,7 +105,7 @@ export function Pestanas<T extends string>({
             aria-pressed={activa}
             onClick={() => onCambio(o.valor)}
             onKeyDown={(e) => alTeclear(e, i)}
-            className={`flex min-h-10 items-center gap-2 rounded-full border px-3.5 text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 motion-safe:active:scale-[0.98] ${
+            className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 whitespace-nowrap text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 motion-safe:active:scale-[0.98] ${
               activa
                 ? alerta
                   ? 'border-alerta/40 bg-alerta-suave text-alerta'

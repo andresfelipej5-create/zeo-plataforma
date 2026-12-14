@@ -145,7 +145,7 @@ export function useAgendar() {
   })
 }
 
-export type CambiosDia = Partial<Pick<DiaAgendado, 'activo' | 'descripcion' | 'fecha' | 'hora_inicio' | 'hora_fin'>>
+export type CambiosDia = Partial<Pick<DiaAgendado, 'activo' | 'descripcion' | 'fecha' | 'hora_inicio' | 'hora_fin' | 'lugar'>>
 
 /** Quita (activo=false), mueve o cambia un día agendado. Nunca se borra. */
 export function useCambiarDia() {

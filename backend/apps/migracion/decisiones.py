@@ -16,9 +16,9 @@ class ErrorDecision(Exception):
 def registrar_decision(*, clave: str, campo: str, valor, justificacion: str, usuario) -> Decision:
     """Registra una decisión. La anterior para la misma clave y campo deja de estar vigente (no se borra)."""
     if not (clave or "").strip() or not (campo or "").strip():
-        raise ErrorDecision("Indique la clave natural y el campo.")
+        raise ErrorDecision("Indica la clave natural y el campo.")
     if not (justificacion or "").strip():
-        raise ErrorDecision("Escriba la justificación (cite la pregunta P-xx o la decisión D-xx).")
+        raise ErrorDecision("Escribe la justificación (cita la pregunta P-xx o la decisión D-xx).")
     if campo == "motivos_resueltos" and not isinstance(valor, list):
         raise ErrorDecision("motivos_resueltos debe ser una lista de motivos.")
     Decision.objects.filter(clave_natural=clave, campo=campo, vigente=True).update(

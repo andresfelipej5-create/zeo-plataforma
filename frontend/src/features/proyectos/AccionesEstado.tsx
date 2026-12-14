@@ -6,7 +6,7 @@ import { Dialogo } from '../../components/Dialogo'
 import { useCambiarEstadoProyecto, type AccionEstado } from './api'
 import type { EstadoProyecto } from './types'
 
-/** Qué botones ve cada estado (las mismas transiciones que valida el servidor, D-20). */
+/** Qué botones ve cada estado (cancelar va de último y discreto: es la acción menos común) (las mismas transiciones que valida el servidor, D-20). */
 const ACCIONES: Record<EstadoProyecto, AccionEstado[]> = {
   PROGRAMADO: ['iniciar', 'realizar', 'cancelar'],
   EN_CURSO: ['realizar', 'cancelar', 'reabrir'],
@@ -14,10 +14,13 @@ const ACCIONES: Record<EstadoProyecto, AccionEstado[]> = {
   CANCELADO: ['reabrir'],
 }
 
-const TEXTOS: Record<AccionEstado, { boton: string; listo: string; variante: 'principal' | 'secundario' }> = {
+const TEXTOS: Record<
+  AccionEstado,
+  { boton: string; listo: string; variante: 'principal' | 'secundario' | 'fantasma' }
+> = {
   iniciar: { boton: 'Empezó el trabajo', listo: 'El trabajo quedó en curso.', variante: 'secundario' },
   realizar: { boton: 'Marcar como realizado', listo: 'El trabajo quedó realizado.', variante: 'principal' },
-  cancelar: { boton: 'Cancelar el trabajo', listo: 'El trabajo quedó cancelado.', variante: 'secundario' },
+  cancelar: { boton: 'Cancelar el trabajo', listo: 'El trabajo quedó cancelado.', variante: 'fantasma' },
   reabrir: { boton: 'Volver a programado', listo: 'El trabajo volvió a programado.', variante: 'secundario' },
 }
 
@@ -69,8 +72,8 @@ export function AccionesEstado({ proyecto, onListo }: Props) {
         onCancelar={() => setConfirmando(null)}
         onConfirmar={() => void aplicar('cancelar')}
       >
-        «{proyecto.nombre}» deja de contar en lo programado y no se le podrán registrar facturas. Sus datos se conservan y
-        puede volver a programarlo.
+        «{proyecto.nombre}» deja de contar en lo programado y no se le podrán registrar facturas. Sus datos se conservan
+        y puedes volver a programarlo.
       </Dialogo>
     </div>
   )

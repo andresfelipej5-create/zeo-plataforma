@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router'
-import { Aviso } from '../../components/Aviso'
+import { BarraFiltros } from '../../components/BarraFiltros'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoFecha } from '../../components/CampoFecha'
 import { CampoSelect } from '../../components/CampoSelect'
@@ -106,7 +107,13 @@ export function CotizacionesPage() {
     desde: rango.desde,
     hasta: rango.hasta,
   }
-  const { data, isPending, isError } = useCotizaciones({ ...filtrosComunes, estado, page: pagina })
+  const {
+    data,
+    isPending,
+    isError,
+    error: errorCarga,
+    refetch,
+  } = useCotizaciones({ ...filtrosComunes, estado, page: pagina })
   const { data: resumen } = useResumenCotizaciones(filtrosComunes)
   const hayFiltros = Boolean(busqueda || estado || cliente || periodo !== 'todo')
 
@@ -114,7 +121,7 @@ export function CotizacionesPage() {
     <>
       <EncabezadoPagina
         titulo="Cotizaciones"
-        descripcion="Historial de todas las cotizaciones. Toque una para verla, imprimirla o marcar la respuesta del cliente."
+        descripcion="Historial de todas las cotizaciones. Toca una para verla, imprimirla o marcar la respuesta del cliente."
         acciones={
           puedeCrear && (
             <Boton
@@ -127,7 +134,7 @@ export function CotizacionesPage() {
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Tarjeta
           titulo="Cotizaciones"
           valor={resumen?.total_cantidad ?? '—'}
@@ -165,7 +172,10 @@ export function CotizacionesPage() {
         onCambio={(v) => filtrar({ estado: v || null })}
       />
 
-      <div className="mb-6 grid items-start gap-4 rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta md:grid-cols-[1fr_1fr_14rem]">
+      <BarraFiltros
+        className="grid items-start gap-4 md:grid-cols-[1fr_1fr_14rem]"
+        activos={[busqueda, cliente, periodo !== 'todo'].filter(Boolean).length}
+      >
         <CampoTexto
           etiqueta="Buscar"
           type="search"
@@ -197,10 +207,10 @@ export function CotizacionesPage() {
             </Boton>
           </div>
         )}
-      </div>
+      </BarraFiltros>
 
       {isError ? (
-        <Aviso tono="peligro">No se pudieron cargar las cotizaciones. Recargue la página.</Aviso>
+        <ErrorCarga error={errorCarga} que="las cotizaciones" onReintentar={refetch} />
       ) : (
         <>
           <Tabla
@@ -213,7 +223,7 @@ export function CotizacionesPage() {
             vacio={
               hayFiltros
                 ? 'No hay cotizaciones con esos filtros. Pruebe «Quitar filtros».'
-                : 'Todavía no hay cotizaciones. Empiece con «Nueva cotización».'
+                : 'Todavía no hay cotizaciones. Empieza con «Nueva cotización».'
             }
           />
           <Paginador

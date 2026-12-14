@@ -16,7 +16,14 @@
    Los Excel van en `data/` (ignorado por Git). Para pruebas se usan datos inventados (factory-boy).
 3. **Contraseñas** con el hash por defecto de Django (PBKDF2); mínimo 10 caracteres y validadores activos.
 4. **Sesión**: cookie `sessionid` HttpOnly, SameSite=Lax, segura en producción; expira a las 10 horas.
-   **CSRF** obligatorio en toda petición que modifica datos, incluido el login.
+   **CSRF** obligatorio en toda petición que modifica datos, incluido el login. Si la sesión vence o el token CSRF
+   cambia, la API responde con `codigo` `sin_sesion` o `csrf` (`apps/core/errores.py`): el frontend reintenta
+   una vez con un token nuevo o lleva al ingreso y luego regresa a la misma pantalla (T-65).
+   **Límite de ingresos** (D-24, T-65): un usuario queda bloqueado 1 hora tras **más de 6 intentos fallidos**
+   (venga de donde venga; un ingreso correcto borra el conteo) y un mismo equipo, tras 30 intentos por hora.
+   Variables `DJANGO_LIMITE_INGRESO_USUARIO` y `DJANGO_LIMITE_INGRESO_EQUIPO`. El conteo vive en la caché de
+   Django: con varios procesos en producción debe ser una caché compartida (base de datos o Redis).
+   La documentación de la API (`/api/schema/`, `/api/docs/`) exige sesión.
 5. **HTTPS** obligatorio en producción, con HSTS (`config/settings/prod.py`).
 6. **Permisos por defecto cerrados**: toda vista de la API exige usuario autenticado; las de negocio usan
    `PermisosDeModelo` (exige también el permiso `view` para leer).
@@ -39,10 +46,18 @@
 | Borrar / anular | Sí | No | No |
 | Ver datos sensibles de proveedores | Sí | **Por decidir** (¿la mamá los necesita para pagar?) | No |
 | Administrar usuarios y catálogos tributarios | Sí | No | No |
+| Control tributario (`/impuestos`, T-67) | Sí, todas las empresas | **No** | Ver, declarar, pagar, reservar y anular con motivo, solo en las empresas de su `AccesoTributario` |
 
 Persona prevista por rol: Administrador = Johan (y Andrés como soporte técnico); Operación = mamá de Johan;
 Contabilidad = contadora, **si** se decide darle acceso. Se configuran con `python manage.py configurar_roles`
 (idempotente) y se asignan desde `/admin/`.
+
+**Control tributario (T-67)**: dos llaves. (1) El permiso `tributario.view_perfiltributario` (y los de escritura de
+cada acción). (2) Un `AccesoTributario` (usuario + empresa) por cada contribuyente que la persona puede ver; el
+Administrador y el superusuario ven todos. Sin acceso a una empresa, la API responde 403 igual si la empresa existe o no; los objetos
+pedidos por id (obligación, reserva, pago, compra) se validan contra la empresa. Las consultas son siempre de una sola
+empresa: ZËO y JB son contribuyentes distintos y nunca se mezclan. Nada se borra (anulaciones con motivo). Los
+accesos se dan desde `/admin/` (quién los recibe: P-91). El Excel se descarga con `Cache-Control: no-store`.
 
 ## 4. Pendientes de seguridad
 
@@ -51,6 +66,6 @@ Contabilidad = contadora, **si** se decide darle acceso. Se configuran con `pyth
 | P-06 | Confirmar usuarios, roles y quién ve datos bancarios de proveedores |
 | P-22 | Cifrado en reposo de datos sensibles de proveedores y autorización de tratamiento de datos (habeas data) |
 | P-27 | Historial completo de cambios (auditoría) |
-| P-28 | Límite de intentos de inicio de sesión (p. ej. `django-axes`) antes de salir a producción |
+| P-28 | Límite de intentos de inicio de sesión: **hecho** con el límite de DRF (D-24, T-65); falta caché compartida al desplegar con varios procesos |
 | P-05 | Respaldos: frecuencia, retención y prueba de restauración (depende del hosting) |
 | — | Doble factor para Administrador: recomendado para la etapa de despliegue |

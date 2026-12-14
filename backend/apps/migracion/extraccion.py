@@ -94,7 +94,7 @@ def registrar_archivo(ruta: str | Path, codigo: str, usuario=None) -> tuple[Arch
     if ruta.name.lower() in ARCHIVOS_PROHIBIDOS:
         raise ErrorExtraccion(f"«{ruta.name}» no se procesa (D-35): tiene datos personales de los proveedores.")
     if codigo not in CODIGOS:
-        raise ErrorExtraccion(f"Código desconocido «{codigo}». Use uno de: {', '.join(sorted(CODIGOS))}.")
+        raise ErrorExtraccion(f"Código desconocido «{codigo}». Usa uno de: {', '.join(sorted(CODIGOS))}.")
     if not ruta.is_file():
         raise ErrorExtraccion(f"No existe el archivo {ruta}.")
     sha = sha256_de(ruta)

@@ -3,9 +3,9 @@ import { api } from '../../api/client'
 import { useInvalidarDinero } from '../../api/dinero'
 import { conParametros, type Paginado } from '../../api/tipos'
 import type { FiltroEmpresa } from '../empresa/EmpresaContext'
-import type { CuentaPorCobrar, DatosRecaudo, Recaudo } from '../facturacion/types'
+import type { CuentaPorCobrar, DatosRecaudo, Recaudo, TrabajoSinDocumento } from '../facturacion/types'
 import type { FiltrosCartera } from './filtros'
-import type { Lado, LadoCartera, Movimientos, ResumenCartera } from './types'
+import type { Lado, LadoCartera, Movimientos, Origen, ResumenCartera } from './types'
 
 const CARTERA = 'cartera'
 
@@ -47,10 +47,11 @@ export function useLadoCartera(lado: Lado, empresa: FiltroEmpresa, f: FiltrosCar
   })
 }
 
-export function useMovimientos(lado: Lado, id: number) {
+export function useMovimientos(lado: Lado, id: number, origen?: Origen | '') {
+  const deEgresos = origen === 'EGRESO' ? 'EGRESO' : undefined
   return useQuery({
-    queryKey: [CARTERA, 'movimientos', lado, id],
-    queryFn: () => api<Movimientos>(conParametros('/cartera/movimientos/', { lado, id })),
+    queryKey: [CARTERA, 'movimientos', lado, deEgresos ?? '', id],
+    queryFn: () => api<Movimientos>(conParametros('/cartera/movimientos/', { lado, id, origen: deEgresos })),
   })
 }
 
@@ -69,6 +70,16 @@ export function useCuentasPorCobrar(filtros: FiltrosCuentasPorCobrar, activo = t
     queryKey: ['cuentas-por-cobrar', 'lista', filtros],
     queryFn: () => api<Paginado<CuentaPorCobrar>>(conParametros('/cuentas-por-cobrar/', { ...filtros })),
     enabled: activo,
+  })
+}
+
+/** Trabajos del cliente que se pueden cobrar sin factura (efectivo o canje, T-48). */
+export function useTrabajosSinDocumento(cliente: number | null, empresa: FiltroEmpresa) {
+  return useQuery({
+    queryKey: ['cuentas-por-cobrar', 'sin-documento', cliente, empresa],
+    queryFn: () =>
+      api<TrabajoSinDocumento[]>(conParametros('/cuentas-por-cobrar/trabajos-sin-documento/', { cliente, empresa })),
+    enabled: cliente !== null,
   })
 }
 
@@ -96,10 +107,24 @@ export function useAnularRecaudo() {
   })
 }
 
+/** Anula una factura o cuenta de cobro; `reemplazado_por`: la que la reemplaza, si la hay (B-7). */
 export function useAnularDocumento() {
   const invalidar = useInvalidarDinero()
   return useMutation({
-    mutationFn: (id: number) => api<CuentaPorCobrar>(`/cuentas-por-cobrar/${id}/anular/`, { method: 'POST' }),
+    mutationFn: ({ id, reemplazado_por }: { id: number; reemplazado_por?: number | null }) =>
+      api<CuentaPorCobrar>(`/cuentas-por-cobrar/${id}/anular/`, {
+        method: 'POST',
+        body: JSON.stringify({ reemplazado_por: reemplazado_por ?? null }),
+      }),
+    onSuccess: invalidar,
+  })
+}
+
+/** Un costo «por confirmar» que no se ha pagado: vuelve a lo que se debe (T-60). */
+export function useConfirmarDeuda() {
+  const invalidar = useInvalidarDinero()
+  return useMutation({
+    mutationFn: (costo: number) => api<unknown>(`/costos/${costo}/confirmar-deuda/`, { method: 'POST' }),
     onSuccess: invalidar,
   })
 }

@@ -71,12 +71,12 @@ export function resumirAgenda(agenda: Agenda): ResumenDia {
   const frases: string[] = []
 
   if (hoy.length) {
-    frases.push(conPunto(`Hoy tiene ${trabajos(hoy.length)}: ${hoy.map(describirDia).join('; ')}`))
+    frases.push(conPunto(`Hoy tienes ${trabajos(hoy.length)}: ${hoy.map(describirDia).join('; ')}`))
   } else {
-    frases.push('Hoy no tiene trabajos agendados.')
+    frases.push('Hoy no tienes trabajos agendados.')
   }
   if (deManana.length) {
-    frases.push(`Mañana tiene ${trabajos(deManana.length)}: ${deManana.map(nombreTrabajo).join('; ')}.`)
+    frases.push(`Mañana tienes ${trabajos(deManana.length)}: ${deManana.map(nombreTrabajo).join('; ')}.`)
   } else {
     frases.push('Mañana no hay trabajos agendados.')
   }
@@ -86,8 +86,8 @@ export function resumirAgenda(agenda: Agenda): ResumenDia {
   if (agenda.sin_agendar) {
     frases.push(
       agenda.sin_agendar === 1
-        ? 'Hay 1 proyecto que todavía no tiene día en el calendario: agéndelo para no olvidarlo.'
-        : `Hay ${agenda.sin_agendar} proyectos que todavía no tienen día en el calendario: agéndelos para no olvidarlos.`,
+        ? 'Hay 1 proyecto que todavía no tiene día en el calendario: agéndalo para no olvidarlo.'
+        : `Hay ${agenda.sin_agendar} proyectos que todavía no tienen día en el calendario: agéndalos para no olvidarlos.`,
     )
   }
   return { hoy, manana: deManana, proximos, frases }

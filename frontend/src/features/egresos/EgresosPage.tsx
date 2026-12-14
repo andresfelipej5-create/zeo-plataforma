@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
-import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { BarraFiltros } from '../../components/BarraFiltros'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
@@ -20,7 +20,9 @@ import { hoyLocal, rangoMes } from '../costos/fechas'
 import { useEmpresa, type FiltroEmpresa } from '../empresa/EmpresaContext'
 import { useCategoriasEgreso, useEgresos, useResumenEgresos } from './api'
 import { PanelEgreso } from './PanelEgreso'
+import { RegistrarEgresos } from './RegistrarEgresos'
 import { NOMBRE_EMPRESA, type Egreso } from './types'
+import { VistaFacturasPorPagar } from './VistaFacturasPorPagar'
 import { VistaGastosFijos } from './VistaGastosFijos'
 
 const COLOR_SALIO = 'var(--color-serie-pagar)'
@@ -72,10 +74,11 @@ const COLUMNAS: Columna<Egreso>[] = [
   },
 ]
 
-type Vista = 'egresos' | 'gastos-fijos'
+type Vista = 'egresos' | 'por-pagar' | 'gastos-fijos'
 
 const VISTAS: { valor: Vista; etiqueta: string }[] = [
   { valor: 'egresos', etiqueta: 'Egresos' },
+  { valor: 'por-pagar', etiqueta: 'Facturas por pagar' },
   { valor: 'gastos-fijos', etiqueta: 'Gastos fijos del mes' },
 ]
 
@@ -86,7 +89,10 @@ const VISTAS: { valor: Vista; etiqueta: string }[] = [
 export function EgresosPage() {
   const { empresa } = useEmpresa()
   const [params, setParams] = useSearchParams()
-  const vista: Vista = params.get('vista') === 'gastos-fijos' ? 'gastos-fijos' : 'egresos'
+  const pedida = params.get('vista')
+  const vista: Vista = pedida === 'gastos-fijos' || pedida === 'por-pagar' ? pedida : 'egresos'
+  const puedeRegistrar = usePermiso('egresos.add_egreso')
+  const [registrando, setRegistrando] = useState(false)
   const avisar = (mensaje: string) => notificar(mensaje)
 
   return (
@@ -94,6 +100,13 @@ export function EgresosPage() {
       <EncabezadoPagina
         titulo="Egresos"
         descripcion="Lo que sale de la empresa y no es el pago de un costo de un trabajo: impuestos, nómina, arriendo, servicios… Los pagos a proveedores por un trabajo se registran en Cartera › Por pagar."
+        acciones={
+          puedeRegistrar ? (
+            <Boton icono="mas" onClick={() => setRegistrando(true)}>
+              Registrar egresos
+            </Boton>
+          ) : undefined
+        }
       />
       <Pestanas
         etiqueta="Qué ver"
@@ -102,10 +115,18 @@ export function EgresosPage() {
         valor={vista}
         onCambio={(v) => setParams(v === 'egresos' ? {} : { vista: v })}
       />
-      {vista === 'egresos' ? (
-        <VistaEgresos empresa={empresa} onListo={avisar} />
-      ) : (
-        <VistaGastosFijos empresa={empresa} onListo={avisar} />
+      {vista === 'egresos' && <VistaEgresos empresa={empresa} onListo={avisar} />}
+      {vista === 'por-pagar' && <VistaFacturasPorPagar empresa={empresa} onListo={avisar} />}
+      {vista === 'gastos-fijos' && <VistaGastosFijos empresa={empresa} onListo={avisar} />}
+      {registrando && (
+        <RegistrarEgresos
+          empresaInicial={empresa === 'AMBAS' ? '' : empresa}
+          onCerrar={() => setRegistrando(false)}
+          onListo={(m) => {
+            setRegistrando(false)
+            avisar(m)
+          }}
+        />
       )}
     </>
   )
@@ -113,7 +134,6 @@ export function EgresosPage() {
 
 /** La lista de egresos por mes, con el total y el reparto por categoría (E10-1). */
 function VistaEgresos({ empresa, onListo }: { empresa: FiltroEmpresa; onListo: (mensaje: string) => void }) {
-  const puedeRegistrar = usePermiso('egresos.add_egreso')
   const puedeCorregir = usePermiso('egresos.change_egreso')
   const { data: categorias } = useCategoriasEgreso()
   const [mesInicial] = useState(() => hoyLocal().slice(0, 7))
@@ -145,20 +165,13 @@ function VistaEgresos({ empresa, onListo }: { empresa: FiltroEmpresa; onListo: (
   const categoriaElegida = categorias?.find((c) => c.id === categoria)
   return (
     <>
-      {puedeRegistrar && (
-        <div className="mb-4 flex justify-end">
-          <Boton icono="mas" onClick={() => setPanel({})}>
-            Registrar un egreso
-          </Boton>
-        </div>
-      )}
-      <BarraFiltros>
+      <BarraFiltros activos={[mes !== mesInicial, categoria, activo !== 'true', texto.trim()].filter(Boolean).length}>
         <CampoTexto
           etiqueta="Mes"
           type="month"
           value={mes}
           onChange={(e) => filtrar(setMes)(e.target.value)}
-          ayuda={mes ? undefined : 'Sin mes: se ven todos.'}
+          nota={mes ? undefined : 'Sin mes: se ven todos.'}
         />
         <CampoSelect
           etiqueta="Categoría"
@@ -186,7 +199,11 @@ function VistaEgresos({ empresa, onListo }: { empresa: FiltroEmpresa; onListo: (
         />
       </BarraFiltros>
       {lista.isError || resumen.isError ? (
-        <Aviso tono="peligro">No se pudieron cargar los egresos. Intente de nuevo.</Aviso>
+        <ErrorCarga
+          error={lista.error ?? resumen.error}
+          que="los egresos"
+          onReintentar={() => Promise.all([lista.refetch(), resumen.refetch()])}
+        />
       ) : (
         <div className="space-y-5">
           <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_1fr]">
@@ -202,9 +219,12 @@ function VistaEgresos({ empresa, onListo }: { empresa: FiltroEmpresa; onListo: (
               }
               tono="acento"
             />
-            <section aria-label="En qué se fue" className="rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta">
+            <section
+              aria-label="En qué se fue"
+              className="rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta"
+            >
               <h3 className="mb-2 text-sm font-medium text-tinta-suave">
-                En qué se fue{categoria !== '' ? ' (toque de nuevo para ver todas)' : ' (toque una para filtrar)'}
+                En qué se fue{categoria !== '' ? ' (toca de nuevo para ver todas)' : ' (toca una para filtrar)'}
               </h3>
               <BarrasHorizontales
                 titulo="Egresos por categoría"

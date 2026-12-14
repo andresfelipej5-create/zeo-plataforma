@@ -48,7 +48,7 @@ def _validar_documentos(aplicaciones: list[dict], cliente) -> set[int]:
         if cubre > saldo:
             raise ErrorRecaudo(
                 f"A {doc.numero} le quedan {pesos(saldo)} por pagar; lo escrito suma {pesos(cubre)} "
-                "(dinero + retenciones). Revise los valores."
+                "(dinero + retenciones). Revisa los valores."
             )
     return {d.empresa_id for d in documentos.values()}
 
@@ -71,10 +71,10 @@ def _validar_trabajos(aplicaciones: list[dict], cliente) -> set[int]:
             raise ErrorRecaudo(f"El trabajo «{nombre}» está cancelado.")
         if trabajo.pk in con_documento:
             raise ErrorRecaudo(
-                f"El trabajo «{nombre}» tiene factura o cuenta de cobro: aplique el pago a ese documento."
+                f"El trabajo «{nombre}» tiene factura o cuenta de cobro: aplica el pago a ese documento."
             )
         if any(a.get(c, CERO) for c in RETENCIONES):
-            raise ErrorRecaudo(f"Un cobro sin documento no lleva retenciones («{nombre}»): escriba solo el valor.")
+            raise ErrorRecaudo(f"Un cobro sin documento no lleva retenciones («{nombre}»): escribe solo el valor.")
         saldo = trabajo.valor_neto - cobrado_directo_de(trabajo)
         if a.get("valor_aplicado", CERO) > saldo:
             raise ErrorRecaudo(
@@ -104,11 +104,11 @@ def registrar_recaudo(
     marcados por revisar. La API no lo expone.
     """
     if not aplicaciones:
-        raise ErrorRecaudo("Elija al menos una factura, cuenta de cobro o trabajo.")
+        raise ErrorRecaudo("Elige al menos una factura, cuenta de cobro o trabajo.")
     if medio not in Recaudo.Medio.values:
-        raise ErrorRecaudo("Elija cómo se recibió el pago: banco, efectivo o canje.")
+        raise ErrorRecaudo("Elige cómo se recibió el pago: banco, efectivo o canje.")
     if medio == Recaudo.Medio.BANCO and cuenta is None and exigir_cuenta:
-        raise ErrorRecaudo("Elija la cuenta a la que entró el pago.")
+        raise ErrorRecaudo("Elige la cuenta a la que entró el pago.")
     if cuenta is not None and not cuenta.activo:
         raise ErrorRecaudo("Esa cuenta está desactivada.")
     a_documentos, a_trabajos, vistos = [], [], set()
@@ -122,18 +122,18 @@ def registrar_recaudo(
         vistos.add(clave)
         if sum((a.get(c, CERO) for c in CAMPOS), CERO) <= 0:
             nombre = documento.numero if documento else (trabajo.referencia or trabajo.descripcion)
-            raise ErrorRecaudo(f"Escriba cuánto se pagó de {nombre}.")
+            raise ErrorRecaudo(f"Escribe cuánto se pagó de {nombre}.")
         (a_documentos if documento else a_trabajos).append(a)
 
     empresas = _validar_documentos(a_documentos, cliente) if a_documentos else set()
     if a_trabajos:
         empresas |= _validar_trabajos(a_trabajos, cliente)
     if len(empresas) > 1:
-        raise ErrorRecaudo("Un pago entra a una sola empresa: registre aparte lo de ZËO y lo de JB.")
+        raise ErrorRecaudo("Un pago entra a una sola empresa: registra aparte lo de ZËO y lo de JB.")
 
     valor = sum((a.get("valor_aplicado", CERO) for a in aplicaciones), CERO)
     if valor <= 0:
-        raise ErrorRecaudo("Un pago debe traer dinero: si solo hay retenciones, escríbalas junto con el pago.")
+        raise ErrorRecaudo("Un pago debe traer dinero: si solo hay retenciones, escríbelas junto con el pago.")
     recaudo = Recaudo.objects.create(
         empresa_id=empresas.pop(),
         cliente=cliente,

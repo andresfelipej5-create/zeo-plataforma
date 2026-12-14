@@ -3,14 +3,14 @@ import { Link } from 'react-router'
 import { erroresDeApi } from '../../api/tipos'
 import { Aviso } from '../../components/Aviso'
 import { Boton } from '../../components/Boton'
-import { Dialogo } from '../../components/Dialogo'
 import { CargandoBloque } from '../../components/Esqueleto'
 import { Insignia } from '../../components/Insignia'
 import { PanelLateral } from '../../components/PanelLateral'
 import { aCentavos, restarDecimales } from '../../lib/dinero'
 import { formatoFecha, formatoPesos } from '../../lib/formato'
 import { usePermiso } from '../auth/AuthContext'
-import { useAnularDocumento, useMovimientos } from './api'
+import { useConfirmarDeuda, useMovimientos } from './api'
+import { DialogoAnular } from './DialogoAnular'
 import { ESTADOS, TEXTOS_LADO, textoDias, type Obligacion } from './types'
 
 interface Props {
@@ -23,23 +23,24 @@ interface Props {
 
 /** Historial de una factura o un costo: cuánto era, cada pago o abono, el saldo que quedó y qué falta (RF-69). */
 export function PanelMovimientos({ obligacion: o, onCerrar, onPagar, onListo }: Props) {
-  const { data, isPending } = useMovimientos(o.lado, o.id)
+  const { data, isPending } = useMovimientos(o.lado, o.id, o.origen)
+  const deEgresos = o.origen === 'EGRESO'
   const t = TEXTOS_LADO[o.lado]
   const puedeAnular = usePermiso('facturacion.delete_documentocobro')
-  const anular = useAnularDocumento()
+  const confirmarDeuda = useConfirmarDeuda()
+  const puedeConfirmar = usePermiso('costos.change_costoproyecto')
   const [confirmando, setConfirmando] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const estado = ESTADOS[o.estado]
   const vigentes = data?.movimientos.filter((m) => m.activo) ?? []
 
-  async function confirmarAnular() {
+  async function seSigueDebiendo() {
     setError(null)
     try {
-      await anular.mutateAsync(o.id)
-      onListo(`Se anuló ${o.documento}. Ya no cuenta en lo que le deben.`)
+      await confirmarDeuda.mutateAsync(o.id)
+      onListo(`Listo: ${o.descripcion} de ${o.tercero_nombre} vuelve a lo que se debe (${formatoPesos(o.saldo)}).`)
     } catch (e) {
       setError(erroresDeApi(e).general)
-      setConfirmando(false)
     }
   }
 
@@ -47,7 +48,7 @@ export function PanelMovimientos({ obligacion: o, onCerrar, onPagar, onListo }: 
     <PanelLateral
       abierto
       titulo={o.lado === 'COBRAR' ? `${o.documento} · ${o.tercero_nombre}` : `${o.descripcion} · ${o.tercero_nombre}`}
-      subtitulo={`${o.proyecto_referencia} · ${formatoFecha(o.fecha)}`}
+      subtitulo={`${deEgresos ? `Gasto de la empresa · ${o.proyecto_referencia}` : o.proyecto_referencia} · ${formatoFecha(o.fecha)}`}
       onCerrar={onCerrar}
     >
       <div className="space-y-5">
@@ -56,13 +57,31 @@ export function PanelMovimientos({ obligacion: o, onCerrar, onPagar, onListo }: 
           <Insignia tono={estado.tono}>{estado.etiqueta}</Insignia>
           <span className="text-tinta-suave">{textoDias(o.dias, o.estado)}</span>
         </div>
+        {o.por_confirmar && (
+          <Aviso tono="alerta" titulo="Por confirmar">
+            <p>
+              El Excel lo daba por pagado, pero no hay un pago registrado que lo pruebe. Mientras tanto no suma en lo que
+              se debe. ¿Ya se le pagó?
+            </p>
+            {(onPagar || puedeConfirmar) && (
+              <div className="mt-3 flex flex-wrap gap-3">
+                {onPagar && <Boton onClick={onPagar}>Sí: registrar el pago</Boton>}
+                {puedeConfirmar && (
+                  <Boton variante="secundario" onClick={() => void seSigueDebiendo()} cargando={confirmarDeuda.isPending}>
+                    No: se le sigue debiendo
+                  </Boton>
+                )}
+              </div>
+            )}
+          </Aviso>
+        )}
         <dl className="grid grid-cols-3 gap-3 rounded-xl bg-fondo p-4 text-center">
           <div>
             <dt className="text-sm text-tinta-suave">Valor</dt>
             <dd className="font-semibold tabular-nums">{formatoPesos(o.total)}</dd>
           </div>
           <div>
-            <dt className="text-sm text-tinta-suave">{o.lado === 'COBRAR' ? 'Pagado y retenido' : 'Pagado'}</dt>
+            <dt className="text-sm text-tinta-suave">{o.lado === 'COBRAR' || deEgresos ? 'Pagado y retenido' : 'Pagado'}</dt>
             <dd className="font-semibold tabular-nums">{formatoPesos(o.pagado)}</dd>
           </div>
           <div>
@@ -72,9 +91,15 @@ export function PanelMovimientos({ obligacion: o, onCerrar, onPagar, onListo }: 
         </dl>
         <p className="text-sm text-tinta-suave">
           {o.vencimiento ? `Vence el ${formatoFecha(o.vencimiento)}.` : 'Sin fecha de pago acordada.'}{' '}
-          <Link to={`/proyectos/${o.proyecto}`} className="text-acento hover:underline">
-            Ver el proyecto
-          </Link>
+          {o.proyecto ? (
+            <Link to={`/proyectos/${o.proyecto}`} className="text-acento hover:underline">
+              Ver el proyecto
+            </Link>
+          ) : deEgresos ? (
+            <Link to="/egresos?vista=por-pagar" className="text-acento hover:underline">
+              Ver en Egresos
+            </Link>
+          ) : null}
         </p>
 
         <section aria-label="Pagos">
@@ -115,7 +140,7 @@ export function PanelMovimientos({ obligacion: o, onCerrar, onPagar, onListo }: 
         </section>
 
         <div className="flex flex-wrap gap-3">
-          {onPagar && aCentavos(o.saldo) > 0n && (
+          {onPagar && !o.por_confirmar && aCentavos(o.saldo) > 0n && (
             <Boton onClick={onPagar}>{o.lado === 'COBRAR' ? 'Registrar pago del cliente' : 'Pagar'}</Boton>
           )}
           {o.lado === 'COBRAR' && puedeAnular && vigentes.length === 0 && (
@@ -125,18 +150,18 @@ export function PanelMovimientos({ obligacion: o, onCerrar, onPagar, onListo }: 
           )}
         </div>
       </div>
-      <Dialogo
-        abierto={confirmando}
-        titulo={`¿Anular ${o.documento}?`}
-        textoConfirmar="Sí, anularla"
-        peligro
-        cargando={anular.isPending}
-        onCancelar={() => setConfirmando(false)}
-        onConfirmar={() => void confirmarAnular()}
-      >
-        Úselo solo si se registró por error o se anuló en la DIAN. No se borra: queda como anulada y deja de contar en
-        lo que le deben.
-      </Dialogo>
+      {o.lado === 'COBRAR' && (
+        <DialogoAnular
+          abierto={confirmando}
+          documento={{ id: o.id, numero: o.documento, cliente: o.tercero }}
+          onCancelar={() => setConfirmando(false)}
+          onListo={onListo}
+          onError={(m) => {
+            setError(m)
+            setConfirmando(false)
+          }}
+        />
+      )}
     </PanelLateral>
   )
 }

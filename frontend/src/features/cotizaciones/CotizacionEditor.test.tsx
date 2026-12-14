@@ -111,7 +111,9 @@ describe('CotizacionEditor', () => {
     await userEvent.type(screen.getByLabelText('Valor por unidad'), '500000')
     const item = screen.getByRole('listitem', { name: 'Ítem 1' })
     expect(within(item).getByText(/^2 unidades × \$\s500\.000$/)).toBeInTheDocument()
-    expect(within(item).getByText(/Cada día de viaje suma el 50 %/)).toBeInTheDocument()
+    await userEvent.click(screen.getByLabelText('Días de viaje'))
+    await userEvent.keyboard('1')
+    expect(within(item).getByText(/\+ 1 día de viaje al 50 %/)).toBeInTheDocument()
     // Los días se envían (para mostrarlos al cliente), pero el total lo calcula el servidor sin ellos.
     await waitFor(() => {
       const llamada = fetchFalso.mock.calls.findLast(([url]) => url.includes('vista-previa'))!
@@ -163,7 +165,7 @@ describe('CotizacionEditor', () => {
   it('envía los días con punto decimal y muestra el error del servidor en el ítem', async () => {
     const onGuardar = vi
       .fn()
-      .mockRejectedValue(new ApiError(400, { items: { '0': { proveedor: ['Elija el proveedor.'] } } }))
+      .mockRejectedValue(new ApiError(400, { items: { '0': { proveedor: ['Elige el proveedor.'] } } }))
     montar(onGuardar)
     await userEvent.click(screen.getByLabelText('Días de trabajo'))
     await userEvent.keyboard('1,5')
@@ -171,14 +173,15 @@ describe('CotizacionEditor', () => {
     expect(onGuardar).toHaveBeenCalledWith(
       expect.objectContaining({ empresa: 'ZEO', items: [expect.objectContaining({ dias: '1.5' })] }),
     )
-    expect(await screen.findByText('Elija el proveedor.')).toBeInTheDocument()
-    expect(screen.getByText('Revise los campos marcados.')).toBeInTheDocument()
+    expect(await screen.findByText('Elige el proveedor.')).toBeInTheDocument()
+    expect(screen.getByText('Revisa los campos marcados.')).toBeInTheDocument()
   })
 
-  it('las guías se pueden ocultar', async () => {
+  it('la guía de cada paso queda en su ⓘ, no a la vista', async () => {
     montar()
-    expect(screen.getByText(/Agregue una línea por cada cosa que se cobra/)).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Ocultar las guías' }))
-    expect(screen.queryByText(/Agregue una línea por cada cosa que se cobra/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Agrega una línea por cada cosa que se cobra/)).not.toBeInTheDocument()
+    const paso3 = screen.getByRole('heading', { name: /¿Qué se cobra\?/ }).parentElement!
+    await userEvent.click(within(paso3).getByRole('button', { name: 'Ayuda' }))
+    expect(await screen.findByText(/Agrega una línea por cada cosa que se cobra/)).toBeInTheDocument()
   })
 })

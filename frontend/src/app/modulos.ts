@@ -5,7 +5,7 @@ import type { NombreIcono } from '../components/Icono'
  * flujo del negocio (UX_UI.md §4). 'etapa' indica en qué etapa del DEVELOPMENT_ROADMAP se construye.
  * Mientras un módulo no esté construido, su ruta muestra la página "Pendiente" (ver router.tsx).
  */
-export type GrupoModulo = 'Día a día' | 'Ventas' | 'Dinero' | 'Terceros'
+export type GrupoModulo = 'Día a día' | 'Ventas' | 'Dinero' | 'Directorio'
 
 export interface Modulo {
   ruta: string
@@ -16,7 +16,7 @@ export interface Modulo {
   construido: boolean
 }
 
-export const GRUPOS: GrupoModulo[] = ['Día a día', 'Ventas', 'Dinero', 'Terceros']
+export const GRUPOS: GrupoModulo[] = ['Día a día', 'Ventas', 'Dinero', 'Directorio']
 
 export const MODULOS: Modulo[] = [
   // Inicio = «Su día» (agenda y recordatorios, etapa 3); las cifras del tablero se suman en la etapa 7.
@@ -29,9 +29,11 @@ export const MODULOS: Modulo[] = [
   { ruta: '/cartera', nombre: 'Cartera', icono: 'cartera', grupo: 'Dinero', etapa: 6, construido: true },
   // Egresos generales (impuestos, nómina, arriendo…): primera versión (D-21), etapa 10.
   { ruta: '/egresos', nombre: 'Egresos', icono: 'egresos', grupo: 'Dinero', etapa: 10, construido: true },
-  { ruta: '/rentabilidad', nombre: 'Rentabilidad', icono: 'rentabilidad', grupo: 'Dinero', etapa: 7, construido: false },
-  { ruta: '/clientes', nombre: 'Clientes', icono: 'clientes', grupo: 'Terceros', etapa: 1, construido: true },
-  { ruta: '/proveedores', nombre: 'Proveedores', icono: 'proveedores', grupo: 'Terceros', etapa: 1, construido: true },
+  { ruta: '/rentabilidad', nombre: 'Rentabilidad', icono: 'rentabilidad', grupo: 'Dinero', etapa: 7, construido: true },
+  // Control tributario (T-67, E7-2): IVA, retenciones, reservas y calendario. Solo con permiso y acceso por empresa.
+  { ruta: '/impuestos', nombre: 'Control tributario', icono: 'impuestos', grupo: 'Dinero', etapa: 7, construido: true },
+  { ruta: '/clientes', nombre: 'Clientes', icono: 'clientes', grupo: 'Directorio', etapa: 1, construido: true },
+  { ruta: '/proveedores', nombre: 'Proveedores', icono: 'proveedores', grupo: 'Directorio', etapa: 1, construido: true },
 ]
 
 /** El módulo al que pertenece una ruta (`/cotizaciones/12` → Cotizaciones). */

@@ -15,6 +15,7 @@ import { formatoFecha, formatoPesos } from '../../lib/formato'
 import { usePermiso } from '../auth/AuthContext'
 import { useCambiarDia, useGuardarProyecto, useProyecto } from '../proyectos/api'
 import { ESTADOS_PROYECTO, type DiaAgendado, type Proyecto } from '../proyectos/types'
+import { avisoFestivos } from './dias'
 import type { ProyectoElegido } from './PanelNuevoTrabajo'
 
 interface Props {
@@ -76,17 +77,23 @@ function EsteDia({ dia, puedeEditar, onListo }: { dia: DiaAgendado; puedeEditar:
   const [inicio, setInicio] = useState(hhmm(dia.hora_inicio))
   const [fin, setFin] = useState(hhmm(dia.hora_fin))
   const [descripcion, setDescripcion] = useState(dia.descripcion)
+  const [lugar, setLugar] = useState(dia.lugar ?? '')
   const [errores, setErrores] = useState<ErroresFormulario>({ campos: {}, general: null })
   const [quitando, setQuitando] = useState(false)
   const hayCambios =
-    fecha !== dia.fecha || inicio !== hhmm(dia.hora_inicio) || fin !== hhmm(dia.hora_fin) || descripcion !== dia.descripcion
+    fecha !== dia.fecha ||
+    inicio !== hhmm(dia.hora_inicio) ||
+    fin !== hhmm(dia.hora_fin) ||
+    descripcion !== dia.descripcion ||
+    lugar !== (dia.lugar ?? '')
+  const festivo = avisoFestivos(fecha, fecha)
 
   async function guardar() {
     setErrores({ campos: {}, general: null })
     try {
       await cambiar.mutateAsync({
         id: dia.id,
-        datos: { fecha, hora_inicio: inicio || null, hora_fin: fin || null, descripcion },
+        datos: { fecha, hora_inicio: inicio || null, hora_fin: fin || null, descripcion, lugar: lugar.trim() },
       })
       onListo(fecha !== dia.fecha ? `Listo: el trabajo pasó al ${formatoFecha(fecha)}.` : 'Listo: cambios guardados.')
     } catch (e) {
@@ -114,7 +121,7 @@ function EsteDia({ dia, puedeEditar, onListo }: { dia: DiaAgendado; puedeEditar:
           valor={fecha}
           onCambio={setFecha}
           error={errores.campos.fecha}
-          ayuda="Para mover el trabajo a otro día, cambie la fecha."
+          ayuda="Para mover el trabajo a otro día, cambia la fecha."
         />
         <div className="grid grid-cols-2 gap-4">
           <CampoTexto
@@ -139,7 +146,16 @@ function EsteDia({ dia, puedeEditar, onListo }: { dia: DiaAgendado; puedeEditar:
           onChange={(e) => setDescripcion(e.target.value)}
           error={errores.campos.descripcion}
         />
+        <CampoTexto
+          etiqueta="Lugar"
+          placeholder="Ej.: estudio, dirección o ciudad"
+          maxLength={150}
+          value={lugar}
+          onChange={(e) => setLugar(e.target.value)}
+          error={errores.campos.lugar}
+        />
       </fieldset>
+      {festivo && <Aviso tono="alerta">{festivo}</Aviso>}
       {puedeEditar && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Boton onClick={() => void guardar()} disabled={!hayCambios} cargando={cambiar.isPending}>
@@ -245,7 +261,7 @@ function DatosTrabajo({
             <span className="block text-sm text-tinta-suave">
               {proyecto.cotizacion
                 ? 'Viene de la cotización: no se cambia aquí.'
-                : 'Está repartido por concepto: cámbielo en el proyecto completo.'}
+                : 'Está repartido por concepto: cámbialo en el proyecto completo.'}
             </span>
           </p>
         )}

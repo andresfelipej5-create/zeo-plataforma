@@ -16,6 +16,7 @@ from decimal import Decimal
 
 from django.db import transaction
 
+from apps.core import revision
 from apps.core.formato import pesos
 from apps.cotizaciones.models import CotizacionItem
 from apps.cotizaciones.services import costo_item, linea_de_item
@@ -72,15 +73,15 @@ def guardar_costo(
 
     if pagado > 0:
         if "proyecto" in datos and datos["proyecto"] != costo.proyecto:
-            raise ErrorCosto("Este costo ya tiene pagos: no se cambia de proyecto. Anule primero el pago.")
+            raise ErrorCosto("Este costo ya tiene pagos: no se cambia de proyecto. Anula primero el pago.")
         if "proveedor" in datos and datos["proveedor"] != costo.proveedor:
-            raise ErrorCosto("Este costo ya tiene pagos: no se cambia de proveedor. Anule primero el pago.")
+            raise ErrorCosto("Este costo ya tiene pagos: no se cambia de proveedor. Anula primero el pago.")
         if datos.get("empresa") is not None and datos["empresa"].pk != costo.empresa_id:
-            raise ErrorCosto("Este costo ya tiene pagos: no se cambia la empresa que paga. Anule primero el pago.")
+            raise ErrorCosto("Este costo ya tiene pagos: no se cambia la empresa que paga. Anula primero el pago.")
         if "valor" in datos and datos["valor"] < pagado:
             raise ErrorCosto(
                 f"A este costo ya se le pagaron {pesos(pagado)}: el valor no puede ser menor. "
-                "Si el valor real es menor, anule primero el pago."
+                "Si el valor real es menor, anula primero el pago."
             )
 
     proveedor = datos.get("proveedor")
@@ -93,7 +94,7 @@ def guardar_costo(
             setattr(costo, campo, datos[campo])
     empresa = datos.get("empresa")
     if costo.proyecto is None and not (permitir_sin_proyecto and (empresa is not None or costo.empresa_id)):
-        raise ErrorCosto("Indique el proyecto del costo.")
+        raise ErrorCosto("Indica el proyecto del costo.")
     if empresa is not None:
         if not empresa.activo:
             raise ErrorCosto("Esa empresa está desactivada.")
@@ -109,7 +110,7 @@ def guardar_costo(
 def registrar_costos(*, proyecto: Proyecto, lineas: list[dict], usuario) -> list[CostoProyecto]:
     """Registra varios costos de un proyecto de una vez (p. ej. los sugeridos por la cotización)."""
     if not lineas:
-        raise ErrorCosto("Elija al menos un costo.")
+        raise ErrorCosto("Elige al menos un costo.")
     return [guardar_costo(datos={**linea, "proyecto": proyecto}, usuario=usuario) for linea in lineas]
 
 
@@ -119,7 +120,7 @@ def anular_costo(costo: CostoProyecto, usuario) -> CostoProyecto:
     if not costo.activo:
         raise ErrorCosto("Este costo ya estaba anulado.")
     if pagado_de(costo) > 0:
-        raise ErrorCosto("Este costo ya tiene pagos. Anule primero el pago y luego el costo.")
+        raise ErrorCosto("Este costo ya tiene pagos. Anula primero el pago y luego el costo.")
     costo.activo = False
     costo.actualizado_por = usuario
     costo.save(update_fields=["activo", "actualizado_por", "actualizado_en"])
@@ -199,7 +200,7 @@ def registrar_pago_proveedor(
     pago sale de una sola).
     """
     if not aplicaciones:
-        raise ErrorCosto("Elija al menos un costo para pagar.")
+        raise ErrorCosto("Elige al menos un costo para pagar.")
     por_costo: dict[int, dict] = {}
     for a in aplicaciones:
         if a["valor"] <= 0:
@@ -219,7 +220,7 @@ def registrar_pago_proveedor(
     }
     empresas = {c.empresa_id for c in costos.values()}
     if len(empresas) > 1:
-        raise ErrorCosto("Un pago sale de una sola empresa: registre aparte los costos de ZËO y los de JB.")
+        raise ErrorCosto("Un pago sale de una sola empresa: registra aparte los costos de ZËO y los de JB.")
     for pk, partes in por_costo.items():
         costo = costos[pk]
         if costo.proveedor_id != proveedor.pk:
@@ -250,7 +251,30 @@ def registrar_pago_proveedor(
         PagoProveedorAplicacion(pago=pago, costo_id=pk, creado_por=usuario, actualizado_por=usuario, **partes)
         for pk, partes in por_costo.items()
     )
+    # T-60: un costo "por confirmar" (B-9) que queda pagado del todo ya no está en duda: su marca se resuelve sola.
+    for costo in costos.values():
+        if costo.valor - pagado_de(costo) == 0:
+            _resolver_por_confirmar(costo, usuario, f"Se registró su pago el {fecha:%d/%m/%Y}.")
     return pago
+
+
+def _resolver_por_confirmar(costo: CostoProyecto, usuario, resolucion: str) -> int:
+    """Resuelve las marcas "pagado según el Excel sin egreso" (B-9) pendientes del costo. Devuelve cuántas."""
+    marcas = list(revision.pendientes(costo).filter(motivo=revision.PAGADO_SIN_EGRESO))
+    for marca in marcas:
+        revision.resolver(marca, usuario=usuario, resolucion=resolucion)
+    return len(marcas)
+
+
+@transaction.atomic
+def confirmar_deuda(costo: CostoProyecto, usuario) -> CostoProyecto:
+    """T-60: un costo "por confirmar" (B-9) que en realidad no se ha pagado: vuelve a lo que se debe."""
+    costo = CostoProyecto.objects.select_for_update().get(pk=costo.pk)
+    if not costo.activo:
+        raise ErrorCosto("Este costo está anulado.")
+    if not _resolver_por_confirmar(costo, usuario, "Se confirmó que no se ha pagado: vuelve a lo que se debe."):
+        raise ErrorCosto("Este costo no estaba por confirmar.")
+    return costo
 
 
 @transaction.atomic

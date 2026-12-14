@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { erroresDeApi } from '../../api/tipos'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoTexto } from '../../components/CampoTexto'
 import { Insignia } from '../../components/Insignia'
@@ -35,7 +36,7 @@ export function VistaGastosFijos({ empresa, onListo }: Props) {
   const puedePagar = usePermiso('egresos.add_egreso')
   const hoy = hoyLocal()
   const [mes, setMes] = useState(() => hoy.slice(0, 7))
-  const { data, isPending, isError } = useMesGastosFijos(mes, empresa)
+  const { data, isPending, isError, error: errorCarga, refetch } = useMesGastosFijos(mes, empresa)
   const { data: gastos } = useGastosFijos(empresa)
   const preparar = usePrepararMes()
   const [panel, setPanel] = useState<Panel | null>(null)
@@ -158,12 +159,12 @@ export function VistaGastosFijos({ empresa, onListo }: Props) {
       </div>
       {error && <Aviso tono="peligro">{error}</Aviso>}
       {isError ? (
-        <Aviso tono="peligro">No se pudieron cargar los gastos fijos. Intente de nuevo.</Aviso>
+        <ErrorCarga error={errorCarga} que="los gastos fijos" onReintentar={refetch} />
       ) : !mes ? (
-        <Aviso tono="neutro">Elija un mes para ver sus gastos fijos.</Aviso>
+        <Aviso tono="neutro">Elige un mes para ver sus gastos fijos.</Aviso>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
             <Tarjeta titulo={`Planeado para ${nombre}`} valor={data ? formatoPesos(data.planeado) : '…'} />
             <Tarjeta titulo="Ya se pagó" valor={data ? formatoPesos(data.pagado) : '…'} tono="exito" />
             <Tarjeta
@@ -198,7 +199,7 @@ export function VistaGastosFijos({ empresa, onListo }: Props) {
             <Aviso tono="neutro">
               {data.sin_asociar.cantidad === 1 ? 'Hay 1 egreso' : `Hay ${data.sin_asociar.cantidad} egresos`} de este mes
               ({formatoPesos(data.sin_asociar.total)}) en categorías de gasto fijo que no dicen qué gasto pagan. Ábralos en
-              la pestaña «Egresos» y elija el gasto fijo para que cuenten aquí.
+              la pestaña «Egresos» y elige el gasto fijo para que cuenten aquí.
             </Aviso>
           )}
           <Tabla
@@ -217,7 +218,7 @@ export function VistaGastosFijos({ empresa, onListo }: Props) {
             }
             vacio={
               (gastos ?? []).length === 0
-                ? 'Todavía no hay gastos fijos. Agregue el arriendo, los servicios y lo demás que se paga cada mes.'
+                ? 'Todavía no hay gastos fijos. Agrega el arriendo, los servicios y lo demás que se paga cada mes.'
                 : `No hay gastos fijos planeados para ${nombre}.`
             }
           />

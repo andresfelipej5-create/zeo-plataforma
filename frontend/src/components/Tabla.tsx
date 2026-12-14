@@ -59,7 +59,12 @@ export function Tabla<T>({
       : filas
   const hayTotales = columnas.some((c) => c.total)
   const contenidoVacio =
-    typeof vacio === 'string' ? <EstadoVacio incrustado titulo={vacio} /> : vacio
+    typeof vacio === 'string' ? (
+      <EstadoVacio incrustado titulo={vacio} />
+    ) : (
+      // Un texto con enlace también lleva el aire del estado vacío (antes quedaba pegado al borde de la tabla).
+      <div className="px-4 py-10 text-center text-tinta-suave">{vacio}</div>
+    )
 
   function ordenarPor(clave: string) {
     setOrden((o) => (o?.clave === clave ? { clave, asc: !o.asc } : { clave, asc: true }))
@@ -114,12 +119,17 @@ export function Tabla<T>({
               </div>
               {resto.length > 0 && (
                 <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-                  {resto.map((c) => (
-                    <div key={c.clave} className="contents">
-                      <dt className="text-tinta-suave">{c.titulo}</dt>
-                      <dd className="min-w-0 text-right tabular-nums">{c.render(fila)}</dd>
-                    </div>
-                  ))}
+                  {resto.map((c) => {
+                    const valor = c.render(fila)
+                    // Un dato vacío (p. ej. «Acciones» de una factura ya pagada) no deja su etiqueta sola.
+                    if (valor === null || valor === undefined || valor === false || valor === '') return null
+                    return (
+                      <div key={c.clave} className="contents">
+                        <dt className="text-tinta-suave">{c.titulo}</dt>
+                        <dd className="min-w-0 text-right tabular-nums">{valor}</dd>
+                      </div>
+                    )
+                  })}
                 </dl>
               )}
             </div>

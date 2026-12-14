@@ -73,6 +73,9 @@ erDiagram
   egresos_gastofijo |o--o{ egresos_egreso : "se paga con (E10-2)"
   egresos_gastofijo ||--o{ egresos_gastofijomes : "se planea por mes"
   egresos_categoriaegreso ||--o{ egresos_gastofijo : clasifica
+  terceros_proveedor ||--o{ egresos_facturaegreso : "factura (T-56)"
+  egresos_categoriaegreso ||--o{ egresos_facturaegreso : clasifica
+  egresos_facturaegreso |o--o{ egresos_egreso : "se paga con (T-56)"
 ```
 
 ## 3. Reglas de negocio en la base y en los servicios
@@ -108,6 +111,8 @@ erDiagram
 | Versiones de cotización (D-32): solo se ajusta una aprobada; una sola versión abierta; al aprobar la nueva, la anterior queda REEMPLAZADA y el proyecto toma su valor y desglose | **Servicio** (`cotizaciones.services.ajustar`, `proyectos.services.actualizar_desde_version`) |
 | Una versión nueva no puede valer menos que lo ya facturado al proyecto; un proyecto con facturas vigentes no se cancela | **Servicio** (validaciones registradas por facturación en proyectos) |
 | Estados del proyecto (D-20): programado → en curso → realizado; cancelar desde programado/en curso; reabrir para corregir | **Servicio** (`proyectos.services.cambiar_estado`) |
+| Factura de proveedor (T-56): total > 0, subtotal e IVA ≥ 0, número único por proveedor, CUFE único si no está vacío; retención del egreso ≥ 0 | `CHECK` y `UNIQUE` en `egresos_facturaegreso`, `CHECK` en `egresos_egreso` |
+| Pago de una factura de proveedor: pago + retención ≤ saldo; retención solo con factura; con pagos vigentes no se anula | **Servicio** (`egresos.services.guardar_egreso`, `anular_factura_egreso`) |
 
 Reglas que cruzan tablas van en servicios (`apps/<modulo>/services.py`) dentro de una transacción, con pruebas.
 
@@ -123,6 +128,7 @@ por_pagar         = Σ saldo_costo de costos SIN marca pendiente 'pagado_segun_e
 cobrado_sin_doc   = Σ valor_aplicado de aplicaciones a un proyecto (recaudos vigentes, B-3)
 recaudado (flujo) = Σ valor_aplicado de recaudos vigentes, sin los CANJE (no es dinero, T-48)
 vencimiento_costo = fecha + proveedor.dias_credito   (sin días de crédito → sin alerta)
+saldo_factura_egreso = total − Σ(valor + retencion) de egresos vigentes con esa factura (T-56)
 facturado_proyecto = Σ reparto.valor de documentos EMITIDOS que cubren el proyecto (antes de IVA, D-26)
 parte_de_proyecto  = valor × reparto.valor / documento.subtotal   (flujo mensual filtrado por un proyecto)
 margen_proyecto   = proyecto.valor_neto − Σ costos del proyecto
@@ -453,6 +459,7 @@ Día agendado de un proyecto (reemplaza el registro en Google Calendar).
 | hora_inicio | time | sí |  |
 | hora_fin | time | sí |  |
 | descripcion | varchar(200) | no | Asistencia, equipo, transporte... |
+| lugar | varchar(150) | no | defecto ''; Dónde es: estudio, dirección, ciudad. |
 | notas | text | no |  |
 | activo | boolean | no | defecto True; False = se quitó del calendario (no se borra). |
 
@@ -642,6 +649,31 @@ Lo planeado de un gasto fijo en un mes (`periodo` = primer día del mes). Lo pag
 
 Restricciones: `gasto_fijo_mes_unico`, `gasto_fijo_mes_valor_no_negativo`, `gasto_fijo_mes_primer_dia`
 
+#### `egresos_facturaegreso` (FacturaEgreso)
+
+Factura de un proveedor por algo que no es de un trabajo (arriendo, software, servicios…): lo que se le debe (T-56, P-89 opción B). Normalmente se carga del XML de la DIAN.
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| empresa_id | FK → core_empresa | no |  |
+| proveedor_id | FK → terceros_proveedor | no |  |
+| categoria_id | FK → egresos_categoriaegreso | no |  |
+| numero | varchar(40) | no | Número de la factura del proveedor (con su prefijo). |
+| cufe | varchar(128) | no | Código único de la factura electrónica. |
+| fecha_emision | date | no |  |
+| fecha_vencimiento | date | no |  |
+| subtotal | numeric(14, 2) | no | Valor antes de IVA. |
+| iva | numeric(14, 2) | no | defecto 0 |
+| total | numeric(14, 2) | no | Lo que se le debe al proveedor (el total de la factura). |
+| concepto | varchar(200) | no | Qué se compró, p. ej. «Licencia de software de octubre». |
+| notas | text | no |  |
+| activo | boolean | no | defecto True; False = anulada (registrada por error). No se borra. |
+
+Restricciones: `factura_egreso_total_positivo`, `factura_egreso_valores_no_negativos`, `factura_egreso_cufe_unico`, `factura_egreso_numero_unico`
+
+Índices adicionales: (empresa, fecha_vencimiento)
+
 #### `egresos_egreso` (Egreso)
 
 Dinero que salió de una empresa por algo que no es un costo de un trabajo (hoja EGRESOS MES).
@@ -658,14 +690,235 @@ Dinero que salió de una empresa por algo que no es un costo de un trabajo (hoja
 | proveedor_id | FK → terceros_proveedor | sí |  |
 | beneficiario | varchar(150) | no | A quién se le pagó, si no es un proveedor. |
 | gasto_fijo_id | FK → egresos_gastofijo | sí | El gasto fijo que paga (E10-2): suma a lo pagado de ese gasto en el mes de la fecha. |
+| factura_id | FK → egresos_facturaegreso | sí | La factura por pagar que este egreso paga (T-56). |
+| retencion | numeric(14, 2) | no | defecto 0; Retención que ZËO le practicó al proveedor al pagar la factura: baja el saldo de la factura, pero no es dinero que salió (como B-4 en costos). |
 | referencia | varchar(80) | no |  |
 | notas | text | no |  |
 | activo | boolean | no | defecto True; False = anulado (registrado por error). No se borra. |
 | origen_importacion | varchar(120) | no | archivo|hoja|fila (A-01, B-1). |
 
-Restricciones: `egreso_valor_positivo`
+Restricciones: `egreso_valor_positivo`, `egreso_retencion_no_negativa`
 
 Índices adicionales: (empresa, fecha); (categoria, fecha)
+
+#### `tributario_perfiltributario` (PerfilTributario)
+
+Cómo es tributariamente una empresa (lo que dice su RUT). Lo demás se reutiliza de `core.Empresa`: nombre, persona natural o jurídica, NIT, dígito de verificación y si es responsable de IVA (eso lo usa la facturación).
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| empresa_id | FK → core_empresa | no | único |
+| regimen | varchar(10) | no | valores: ORDINARIO, SIMPLE; defecto PerfilTributario.Regimen.ORDINARIO |
+| gran_contribuyente | boolean | no | defecto False |
+| periodicidad_iva | varchar(13) | no | valores: BIMESTRAL, CUATRIMESTRAL; Art. 600 E.T.: bimestral con ingresos del año anterior ≥ 92.000 UVT; si no, cuatrimestral. |
+| agente_retenedor | boolean | no | defecto False; RUT responsabilidad 07: declara el formulario 350. |
+| autorretenedor | boolean | no | defecto False; Autorretención especial de renta (art. 114-1 E.T.). |
+| responsable_ica | boolean | no | defecto False |
+| municipio_ica | varchar(80) | no | Municipio donde declara ICA. |
+| actividad_economica | varchar(6) | no | Código CIIU principal del RUT. |
+| periodicidad_ica | varchar(9) | no | valores: BIMESTRAL, ANUAL |
+| agente_reteica | boolean | no | defecto False; Agente de retención de ICA en su municipio. |
+| responsable_inc | boolean | no | defecto False; Impuesto al consumo (restaurantes, bares…). |
+| responsabilidades_rut | jsonb | no | Códigos de la casilla 53 del RUT, p. ej. ["05", "07", "48"]. |
+| fecha_rut | date | sí | Fecha del RUT del que se tomaron los datos. |
+| campos_por_validar | jsonb | no |  |
+| notas | text | no |  |
+
+#### `tributario_accesotributario` (AccesoTributario)
+
+Qué empresas puede ver un usuario en el control tributario. El Administrador ve todas; cualquier otro usuario solo las que tenga aquí (además del permiso del módulo). Sin filas = no ve ninguna (seguro por defecto).
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| usuario_id | FK → core_usuario | no |  |
+| empresa_id | FK → core_empresa | no |  |
+
+Restricciones: `acceso_tributario_unico`
+
+#### `tributario_reglatributaria` (ReglaTributaria)
+
+Motor de reglas (una fila = una regla con vigencia y fuente). Los cálculos del módulo nunca escriben tarifas: las piden a `reglas.py`. El IVA general y las retenciones que ya usa la plataforma siguen en `catalogos.ParametroTributario` (una sola fuente): `reglas.py` los lee de allá.
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| codigo | varchar(40) | no | Identificador estable, p. ej. UVT, RETEIVA_GENERAL. |
+| nombre | varchar(150) | no |  |
+| impuesto | varchar(14) | no | valores: IVA, RETEFUENTE, RETEIVA, RENTA, AUTORRETENCION, ICA, RETEICA, INC, RST, GENERAL |
+| concepto | varchar(40) | no | Concepto o actividad (CIIU) a la que aplica. |
+| jurisdiccion | varchar(40) | no | Municipio; vacío = nacional. |
+| tipo_contribuyente | varchar(10) | no | JURIDICA, NATURAL o vacío (todos). |
+| unidad | varchar(10) | no | valores: PORCENTAJE, PESOS, UVT |
+| valor | numeric(16, 6) | no | Tarifa (fracción), pesos o UVT. |
+| base_minima_uvt | numeric(10, 2) | sí |  |
+| condiciones | jsonb | no |  |
+| vigente_desde | date | no |  |
+| vigente_hasta | date | sí |  |
+| fuente_normativa | varchar(300) | no |  |
+| url_fuente | varchar(300) | no |  |
+| estado | varchar(11) | no | valores: VERIFICADA, POR_VALIDAR, DEROGADA; defecto EstadoRegla.POR_VALIDAR |
+| version | smallint | no | defecto 1 |
+| fecha_revision | date | no | Cuándo se revisó la fuente por última vez. |
+| notas | text | no |  |
+
+Restricciones: `regla_tributaria_unica`, `regla_valor_no_negativo`, `regla_vigencia_ordenada`
+
+#### `tributario_vencimientooficial` (VencimientoOficial)
+
+Una fecha del calendario oficial (DIAN o municipio): impuesto, periodo, dígitos del NIT y fecha límite.
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| impuesto | varchar(14) | no | valores: IVA, RETEFUENTE, RETEIVA, RENTA, AUTORRETENCION, ICA, RETEICA, INC, RST, GENERAL |
+| periodicidad | varchar(13) | no | valores: MENSUAL, BIMESTRAL, CUATRIMESTRAL, ANUAL |
+| tipo_contribuyente | varchar(10) | no | JURIDICA, NATURAL, GRAN o vacío. |
+| jurisdiccion | varchar(40) | no | Vacío = nacional (DIAN). |
+| periodo_inicio | date | no |  |
+| periodo_fin | date | no |  |
+| cuota | smallint | no | defecto 1; Renta: 1 = declaración o primera cuota. |
+| descripcion_cuota | varchar(60) | no |  |
+| digitos | varchar(5) | no |  |
+| fecha_limite | date | no |  |
+| fuente | varchar(300) | no |  |
+| url_fuente | varchar(300) | no |  |
+| estado | varchar(11) | no | valores: VERIFICADA, POR_VALIDAR, DEROGADA; defecto EstadoRegla.POR_VALIDAR |
+
+Restricciones: `vencimiento_oficial_unico`, `vencimiento_periodo_ordenado`
+
+#### `tributario_obligaciontributaria` (ObligacionTributaria)
+
+Una declaración o pago que la empresa debe hacer (IVA de marzo-abril, retención de octubre…).
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| empresa_id | FK → core_empresa | no |  |
+| impuesto | varchar(14) | no | valores: IVA, RETEFUENTE, RETEIVA, RENTA, AUTORRETENCION, ICA, RETEICA, INC, RST, GENERAL |
+| periodicidad | varchar(13) | no | valores: MENSUAL, BIMESTRAL, CUATRIMESTRAL, ANUAL |
+| periodo_inicio | date | no |  |
+| periodo_fin | date | no |  |
+| cuota | smallint | no | defecto 1 |
+| nombre | varchar(120) | no |  |
+| fecha_vencimiento | date | sí | Vacío = sin fecha conocida. |
+| origen | varchar(10) | no | valores: CALENDARIO, MANUAL; defecto ObligacionTributaria.Origen.CALENDARIO |
+| vencimiento_oficial_id | FK → tributario_vencimientooficial | sí |  |
+| estado | varchar(13) | no | valores: PENDIENTE, DECLARADA, POR_VERIFICAR; defecto ObligacionTributaria.Estado.PENDIENTE |
+| valor_declarado | numeric(14, 2) | sí |  |
+| fecha_presentacion | date | sí |  |
+| numero_formulario | varchar(40) | no |  |
+| ajuste | numeric(14, 2) | no | defecto 0; Ajustes que la plataforma no conoce (saldo a favor anterior, sanciones…). Suma o resta. |
+| nota_ajuste | varchar(200) | no |  |
+| calculo_al_declarar | jsonb | sí |  |
+| notas | text | no |  |
+| activo | boolean | no | defecto True; False = anulada (registrada por error). No se borra. |
+
+Restricciones: `obligacion_unica_por_periodo`, `obligacion_periodo_ordenado`, `obligacion_declarado_no_negativo`
+
+Índices adicionales: (empresa, fecha_vencimiento)
+
+#### `tributario_reservatributaria` (ReservaTributaria)
+
+Un «sobre» de dinero apartado para impuestos (IVA, retenciones, renta, ICA u otro).
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| empresa_id | FK → core_empresa | no |  |
+| tipo | varchar(11) | no | valores: IVA, RETENCIONES, RENTA, ICA, OTRA |
+| nombre | varchar(80) | no |  |
+| cuenta_id | FK → catalogos_cuentabancaria | sí |  |
+| notas | text | no |  |
+| activo | boolean | no | defecto True |
+
+Restricciones: `reserva_unica_por_impuesto`
+
+#### `tributario_movimientoreserva` (MovimientoReserva)
+
+Entrada o salida de una reserva. Entradas: APARTADO (anotado, sin soporte bancario) y TRANSFERENCIA (con referencia). Salidas: RETIRO y PAGO_IMPUESTO. Nada se borra: un movimiento errado se anula con su motivo.
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| reserva_id | FK → tributario_reservatributaria | no |  |
+| fecha | date | no |  |
+| tipo | varchar(13) | no | valores: APARTADO, TRANSFERENCIA, RETIRO, PAGO_IMPUESTO |
+| valor | numeric(14, 2) | no |  |
+| descripcion | varchar(200) | no |  |
+| referencia | varchar(80) | no |  |
+| activo | boolean | no | defecto True |
+| motivo_anulacion | varchar(200) | no |  |
+
+Restricciones: `movimiento_reserva_valor_positivo`, `transferencia_con_referencia`
+
+#### `tributario_pagoobligacion` (PagoObligacion)
+
+Un pago de una obligación (puede haber varios: cuotas). Puede salir de una reserva (crea su movimiento) y enlazarse con el egreso de la categoría «Impuestos» que ya se registró en Egresos, para no registrarlo dos veces.
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| obligacion_id | FK → tributario_obligaciontributaria | no |  |
+| fecha | date | no |  |
+| valor | numeric(14, 2) | no |  |
+| referencia | varchar(80) | no |  |
+| egreso_id | FK → egresos_egreso | sí | único |
+| movimiento_reserva_id | FK → tributario_movimientoreserva | sí | único |
+| activo | boolean | no | defecto True |
+
+Restricciones: `pago_obligacion_positivo`
+
+#### `tributario_revisionivacompra` (RevisionIvaCompra)
+
+Si el IVA de una factura de compra (Egresos) se puede descontar. Sin revisión, la plataforma la clasifica sola (`calculos.estado_iva_compra`): potencialmente descontable si es electrónica (tiene CUFE) y tiene IVA; si no, pendiente. Solo lo VALIDADO resta en el IVA estimado por pagar.
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| factura_id | FK → egresos_facturaegreso | no | único |
+| estado | varchar(14) | no | valores: POTENCIAL, NO_DESCONTABLE, PENDIENTE, VALIDADO, RECHAZADO |
+| periodo_descuento | date | sí | Primer día del periodo en que se descuenta (art. 496 E.T. permite periodos siguientes). Vacío = el de la factura. |
+| motivo | varchar(300) | no |  |
+
+#### `tributario_verificacionretencion` (VerificacionRetencion)
+
+Verificación de las retenciones que un cliente le practicó a la empresa al pagarle (una aplicación de un recaudo). `retencion_iva`: la parte de «otras deducciones» que fue retención de IVA (antes no se separaba).
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| aplicacion_id | FK → recaudos_recaudoaplicacion | no | único |
+| estado | varchar(11) | no | valores: PENDIENTE, CERTIFICADO, VERIFICADA, RECHAZADA; defecto VerificacionRetencion.Estado.PENDIENTE |
+| retencion_iva | numeric(14, 2) | no | defecto 0 |
+| soporte | varchar(200) | no | Certificado o comprobante. |
+| notas | varchar(300) | no |  |
+
+Restricciones: `verificacion_reteiva_no_negativa`
+
+#### `tributario_asignacionivarecaudo` (AsignacionIvaRecaudo)
+
+Cómo se reparte el IVA en un pago parcial (D-28). Sin fila = proporcional.
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| aplicacion_id | FK → recaudos_recaudoaplicacion | no | único |
+| modo | varchar(12) | no | valores: PROPORCIONAL, IVA_PRIMERO, IVA_AL_FINAL |
+
+#### `tributario_alertarevisada` (AlertaRevisada)
+
+Una alerta que la persona marcó como revisada. La clave identifica la alerta (tipo, empresa, periodo y valor): si la cifra cambia, la alerta vuelve a aparecer; la misma alerta nunca se repite.
+
+| Campo | Tipo | Nulo | Descripción / reglas |
+|---|---|---|---|
+| id | bigint | no | PK |
+| usuario_id | FK → core_usuario | no |  |
+| empresa_id | FK → core_empresa | no |  |
+| clave | varchar(160) | no |  |
+
+Restricciones: `alerta_revisada_unica`
 
 #### `migracion_archivofuente` (ArchivoFuente)
 

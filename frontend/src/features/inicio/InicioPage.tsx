@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Aviso } from '../../components/Aviso'
 import { Boton } from '../../components/Boton'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { EnlaceIr } from '../../components/EnlaceIr'
 import { CargandoAccesible, Esqueleto } from '../../components/Esqueleto'
 import { EstadoVacio } from '../../components/EstadoVacio'
@@ -20,7 +21,7 @@ import { BotonEscuchar } from './BotonEscuchar'
 import { fechaLarga, horaHablada, nombreTrabajo, saludo, textoParaEscuchar } from './mensajes'
 import { useRecordatorio } from './useRecordatorio'
 
-const PUNTO_EMPRESA = { ZEO: 'bg-marca', JB: 'bg-acento' } as const
+const PUNTO_EMPRESA = { ZEO: 'bg-marca', JB: 'bg-jb' } as const
 
 function TarjetaTrabajo({ dia }: { dia: DiaAgendado }) {
   return (
@@ -84,7 +85,8 @@ export function InicioPage() {
   const navegar = useNavigate()
   const puedeAgendar = usePermiso('proyectos.add_programacion')
   const puedeCotizar = usePermiso('cotizaciones.add_cotizacion')
-  const { permitido, agenda, resumen, cargando, error, pendiente, marcarVisto } = useRecordatorio()
+  const { permitido, agenda, resumen, cargando, error, errorCarga, reintentar, pendiente, marcarVisto } =
+    useRecordatorio()
   const [hora] = useState(() => new Date().getHours())
   const nombre = usuario?.first_name || usuario?.username || ''
 
@@ -102,14 +104,16 @@ export function InicioPage() {
             Hoy es {fechaLarga(agenda.hoy)}.
           </p>
         )}
-        <h1 className="text-[2rem] leading-tight font-semibold tracking-tight">{saludo(hora, nombre)}</h1>
+        <h1 className="text-[2.75rem] leading-[0.95] font-[650] tracking-[-0.025em] font-stretch-condensed sm:text-[3.75rem]">
+          {saludo(hora, nombre)}
+        </h1>
       </header>
 
-      {!permitido && <Aviso tono="neutro">Su usuario no tiene acceso al calendario de trabajos.</Aviso>}
-      {error && <Aviso tono="peligro">No se pudo cargar su día. Recargue la página.</Aviso>}
+      {!permitido && <Aviso tono="neutro">Tu usuario no tiene acceso al calendario de trabajos.</Aviso>}
+      {error && <ErrorCarga error={errorCarga} que="tu día" onReintentar={reintentar} />}
       {cargando && (
         <div className="space-y-3 rounded-2xl border border-borde bg-superficie p-6">
-          <CargandoAccesible texto="Revisando su calendario…" />
+          <CargandoAccesible texto="Revisando tu calendario…" />
           <Esqueleto className="h-5 w-3/4" />
           <Esqueleto className="h-5 w-1/2" />
         </div>
@@ -121,12 +125,8 @@ export function InicioPage() {
             <>
               <section
                 aria-label="Resumen del día"
-                className="relative overflow-hidden rounded-2xl border border-borde bg-superficie p-6 shadow-tarjeta sm:p-7"
+                className="relative overflow-hidden rounded-2xl border border-borde border-l-4 border-l-marca bg-superficie p-6 sm:p-7"
               >
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-acento-suave blur-2xl"
-                />
                 <div className="relative space-y-2 text-lg leading-relaxed">
                   {resumen.frases.map((f) => (
                     <p key={f}>{f}</p>
@@ -146,16 +146,21 @@ export function InicioPage() {
                 </div>
               </section>
 
-              <Grupo titulo="Hoy" dias={resumen.hoy} vacio="Nada agendado para hoy." />
-              <Grupo titulo="Mañana" dias={resumen.manana} vacio="Nada agendado para mañana." />
-              {resumen.proximos.length > 0 && <Grupo titulo="Esta semana" dias={resumen.proximos} vacio="" />}
+              {/* Con la semana libre, un solo aviso (antes salían tres cajas vacías que repetían lo mismo). */}
+              {resumen.hoy.length + resumen.manana.length + resumen.proximos.length > 0 && (
+                <>
+                  <Grupo titulo="Hoy" dias={resumen.hoy} vacio="Nada agendado para hoy." />
+                  <Grupo titulo="Mañana" dias={resumen.manana} vacio="Nada agendado para mañana." />
+                  {resumen.proximos.length > 0 && <Grupo titulo="Esta semana" dias={resumen.proximos} vacio="" />}
+                </>
+              )}
             </>
           )}
           {agenda && resumen && resumen.hoy.length + resumen.manana.length + resumen.proximos.length === 0 && (
             <EstadoVacio
               icono="calendario"
               titulo="La semana está libre"
-              descripcion="Cuando agende un trabajo, aparecerá aquí con su hora."
+              descripcion="Cuando agendes un trabajo, aparecerá aquí con su hora."
             />
           )}
         </div>
@@ -164,7 +169,7 @@ export function InicioPage() {
           <RecordatorioCobros />
           <RecordatorioPagos />
           <section aria-label="Atajos" className="space-y-3">
-            <h2 className="text-lg font-semibold">¿Qué quiere hacer?</h2>
+            <h2 className="text-lg font-semibold">¿Qué quieres hacer?</h2>
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
               {puedeAgendar && agenda && (
                 <Atajo
@@ -175,7 +180,12 @@ export function InicioPage() {
                 />
               )}
               {puedeCotizar && (
-                <Atajo icono="cotizaciones" titulo="Hacer una cotización" detalle="Paso a paso" a="/cotizaciones/nueva" />
+                <Atajo
+                  icono="cotizaciones"
+                  titulo="Hacer una cotización"
+                  detalle="Paso a paso"
+                  a="/cotizaciones/nueva"
+                />
               )}
               <Atajo icono="calendario" titulo="Ver el calendario" detalle="Todo el mes" a="/calendario" />
             </div>
@@ -256,7 +266,7 @@ function RecordatorioCobros() {
   if (aCentavos(t.vencido) === 0n && aCentavos(t.por_vencer) === 0n) return null
   return (
     <TarjetaRecordatorio
-      titulo="Lo que le deben"
+      titulo="Lo que te deben"
       frase={fraseLado('COBRAR', t, data.dias_por_vencer)}
       urgente={aCentavos(t.vencido) > 0n}
       enlace="/cartera?vista=cobrar&estado=VENCIDO"

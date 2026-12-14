@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { CargandoFicha } from '../../components/CargandoFicha'
 import { EncabezadoPagina } from '../../components/EncabezadoPagina'
 import { EnlaceVolver } from '../../components/EnlaceVolver'
@@ -11,6 +12,7 @@ import { usePermiso } from '../auth/AuthContext'
 import { CostosProyecto } from '../costos/CostosProyecto'
 import { useEmpresa } from '../empresa/EmpresaContext'
 import { FacturasProyecto } from '../facturacion/FacturasProyecto'
+import { RentabilidadProyecto } from '../rentabilidad/RentabilidadProyecto'
 import { AccionesEstado } from './AccionesEstado'
 import { useGuardarProyecto, useProyecto } from './api'
 import { ProgramacionProyecto } from './ProgramacionProyecto'
@@ -46,7 +48,7 @@ export function ProyectoFichaPage() {
   const puedeEditar = usePermiso('proyectos.change_proyecto')
   const puedeAgendar = usePermiso('proyectos.add_programacion')
   const puedeQuitar = usePermiso('proyectos.change_programacion')
-  const { data: proyecto, isPending, isError } = useProyecto(proyectoId)
+  const { data: proyecto, isPending, isError, error: errorCarga, refetch } = useProyecto(proyectoId)
   const guardar = useGuardarProyecto()
   const [nuevo] = useState<DatosProyecto>(() => {
     const hoy = new Date()
@@ -65,13 +67,13 @@ export function ProyectoFichaPage() {
   })
 
   if (esNuevo) {
-    if (!puedeCrear) return <Aviso tono="peligro">No tiene permiso para crear proyectos.</Aviso>
+    if (!puedeCrear) return <Aviso tono="peligro">No tienes permiso para crear proyectos.</Aviso>
     return (
       <>
         <EncabezadoPagina
           titulo="Nuevo proyecto"
           volver={volver}
-          descripcion="Normalmente los proyectos se crean solos al aprobar una cotización. Use esto para un trabajo sin cotización."
+          descripcion="Normalmente los proyectos se crean solos al aprobar una cotización. Usa esto para un trabajo sin cotización."
         />
         <ProyectoForm
           esNuevo
@@ -87,7 +89,7 @@ export function ProyectoFichaPage() {
   }
 
   if (isPending) return <CargandoFicha />
-  if (isError || !proyecto) return <Aviso tono="peligro">No se encontró el proyecto.</Aviso>
+  if (isError || !proyecto) return <ErrorCarga error={errorCarga} que="el proyecto" onReintentar={refetch} />
 
   const estado = ESTADOS_PROYECTO[proyecto.estado]
   const cotizacion = proyecto.cotizacion ? { id: proyecto.cotizacion, numero: proyecto.cotizacion_numero } : null
@@ -98,7 +100,7 @@ export function ProyectoFichaPage() {
       <EncabezadoPagina
         titulo={[proyecto.cliente_nombre, proyecto.referencia].filter(Boolean).join(' · ')}
         volver={volver}
-        descripcion={
+        resumen={
           <span className="flex flex-wrap items-center gap-2">
             <Insignia tono={estado.tono}>{estado.etiqueta}</Insignia>
             <span>
@@ -124,7 +126,7 @@ export function ProyectoFichaPage() {
       )}
       {recienCreado && (
         <div className="mb-4">
-          <Aviso tono="exito">Proyecto creado. Ahora puede agendar sus días abajo.</Aviso>
+          <Aviso tono="exito">Proyecto creado. Ahora puedes agendar sus días abajo.</Aviso>
         </div>
       )}
 
@@ -150,6 +152,7 @@ export function ProyectoFichaPage() {
             puedeAgendar={puedeAgendar}
             puedeQuitar={puedeQuitar}
           />
+          <RentabilidadProyecto key={proyecto.actualizado_en} proyectoId={proyecto.id} />
           <CostosProyecto proyecto={proyecto} />
           <FacturasProyecto proyecto={proyecto} />
         </div>

@@ -3,14 +3,16 @@
 import datetime
 from decimal import Decimal
 
+from django.utils import timezone
 from rest_framework import serializers
 
 from apps.catalogos.models import CuentaBancaria
 from apps.core.models import Empresa
+from apps.core.vencimientos import estado_vencimiento
 from apps.terceros.models import Proveedor
 
-from . import services
-from .models import CategoriaEgreso, Egreso, GastoFijo
+from . import compras, services
+from .models import CategoriaEgreso, Egreso, FacturaEgreso, GastoFijo
 
 DINERO = {"max_digits": 14, "decimal_places": 2}
 
@@ -23,7 +25,7 @@ class PeriodoField(serializers.CharField):
         try:
             return datetime.datetime.strptime(texto, "%Y-%m").date()
         except ValueError as error:
-            raise serializers.ValidationError("Use el mes como AAAA-MM, p. ej. 2026-10.") from error
+            raise serializers.ValidationError("Usa el mes como AAAA-MM, p. ej. 2026-10.") from error
 
 
 class CategoriaEgresoSerializer(serializers.ModelSerializer):
@@ -49,6 +51,14 @@ class EgresoSerializer(serializers.ModelSerializer):
     valor = serializers.DecimalField(**DINERO, min_value=Decimal("0.01"))
     gasto_fijo = serializers.PrimaryKeyRelatedField(queryset=GastoFijo.objects.all(), required=False, allow_null=True)
     gasto_fijo_concepto = serializers.CharField(source="gasto_fijo.concepto", read_only=True, default="")
+    factura = serializers.PrimaryKeyRelatedField(
+        queryset=FacturaEgreso.objects.all(),
+        required=False,
+        allow_null=True,
+        help_text="La factura por pagar que este egreso paga (T-56): toma su empresa, proveedor y categoría.",
+    )
+    factura_numero = serializers.CharField(source="factura.numero", read_only=True, default="")
+    retencion = serializers.DecimalField(**DINERO, min_value=Decimal("0"), required=False)
     pagado_a = serializers.SerializerMethodField()
 
     class Meta:
@@ -69,6 +79,9 @@ class EgresoSerializer(serializers.ModelSerializer):
             "pagado_a",
             "gasto_fijo",
             "gasto_fijo_concepto",
+            "factura",
+            "factura_numero",
+            "retencion",
             "referencia",
             "notas",
             "activo",
@@ -145,3 +158,72 @@ class PrepararMesSerializer(serializers.Serializer):
 class PlanMesSerializer(serializers.Serializer):
     periodo = PeriodoField()
     valor = serializers.DecimalField(**DINERO, min_value=Decimal("0"))
+
+
+class FacturaEgresoSerializer(serializers.ModelSerializer):
+    """Factura de un proveedor por pagar (T-56), con lo pagado y el saldo (calculados)."""
+
+    empresa = serializers.CharField(source="empresa.codigo", read_only=True)
+    proveedor_nombre = serializers.CharField(source="proveedor.nombre", read_only=True)
+    categoria_nombre = serializers.CharField(source="categoria.nombre", read_only=True)
+    pagado = serializers.DecimalField(**DINERO, read_only=True)
+    saldo = serializers.DecimalField(**DINERO, read_only=True)
+    estado = serializers.SerializerMethodField()
+
+    class Meta:
+        model = FacturaEgreso
+        fields = [
+            "id",
+            "empresa",
+            "proveedor",
+            "proveedor_nombre",
+            "categoria",
+            "categoria_nombre",
+            "numero",
+            "cufe",
+            "fecha_emision",
+            "fecha_vencimiento",
+            "subtotal",
+            "iva",
+            "total",
+            "pagado",
+            "saldo",
+            "estado",
+            "concepto",
+            "notas",
+            "activo",
+            "creado_en",
+        ]
+        read_only_fields = fields
+
+    def get_estado(self, obj) -> str:
+        """ANULADO o el estado de pago de Cartera: PAGADO, VENCIDO, POR_VENCER o AL_DIA (core/vencimientos.py)."""
+        if not obj.activo:
+            return "ANULADO"
+        return estado_vencimiento(obj.saldo, obj.fecha_vencimiento, self.context.get("hoy") or timezone.localdate())
+
+
+class ArchivosCompraSerializer(serializers.Serializer):
+    """Una o varias facturas de compra a la vez: se repite el campo `archivo`."""
+
+    archivo = serializers.ListField(child=serializers.FileField(), allow_empty=False, max_length=500)
+
+
+class RegistrarComprasSerializer(ArchivosCompraSerializer):
+    elecciones = serializers.JSONField(
+        help_text='{"<clave>": {"tipo": "EGRESO", "categoria": <id>} o {"tipo": "COSTO", "proyecto": <id>, '
+        '"categoria": <id del concepto>}}'
+    )
+
+    def validate_elecciones(self, valor):
+        if not isinstance(valor, dict) or not valor:
+            raise serializers.ValidationError("Elige al menos una factura para registrar.")
+        for destino in valor.values():
+            if not isinstance(destino, dict) or destino.get("tipo") not in (compras.EGRESO, compras.COSTO):
+                raise serializers.ValidationError("Cada factura debe decir si es un egreso o el costo de un trabajo.")
+            campos = ("categoria", "proyecto") if destino["tipo"] == compras.COSTO else ("categoria",)
+            for campo in campos:
+                numero = destino.get(campo)
+                if not isinstance(numero, int) or isinstance(numero, bool):
+                    raise serializers.ValidationError("Falta elegir la categoría o el trabajo de alguna factura.")
+        return valor

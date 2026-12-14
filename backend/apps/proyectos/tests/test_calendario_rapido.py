@@ -92,6 +92,27 @@ def test_mover_un_dia_a_una_fecha_ya_agendada_falla(api_operacion):
     assert r.status_code == 200, r.content
 
 
+def test_lugar_al_agendar_y_estado_del_proyecto_en_el_calendario(api_operacion):
+    """T-62: el día agendado guarda dónde es, y el calendario trae el estado del proyecto para colorearlo."""
+    proyecto = ProyectoFactory()
+    r = api_operacion.post(
+        f"{URL}{proyecto.pk}/agendar/",
+        {"desde": "2026-09-01", "hasta": "2026-09-02", "lugar": "Estudio Chapinero"},
+        format="json",
+    )
+    assert r.status_code == 201, r.content
+    r = api_operacion.get(CAL, {"desde": "2026-09-01", "hasta": "2026-09-30"})
+    dias = r.json()
+    dias = dias["results"] if isinstance(dias, dict) else dias
+    assert [d["lugar"] for d in dias] == ["Estudio Chapinero", "Estudio Chapinero"]
+    assert dias[0]["proyecto_estado"] == "PROGRAMADO"
+    assert dias[0]["proyecto_estado_nombre"] == "Programado"
+    # El lugar también se cambia al editar el día, y es opcional.
+    r = api_operacion.patch(f"{CAL}{dias[0]['id']}/", {"lugar": ""}, format="json")
+    assert r.status_code == 200, r.content
+    assert r.json()["lugar"] == ""
+
+
 def test_filtro_sin_agendar(api_operacion):
     con_dia = ProyectoFactory()
     Programacion.objects.create(proyecto=con_dia, fecha="2026-09-01")

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { erroresDeApi } from '../../api/tipos'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoFecha } from '../../components/CampoFecha'
 import { Dialogo } from '../../components/Dialogo'
@@ -28,7 +29,7 @@ const TEXTOS_ACCION: Record<
   enviar: {
     titulo: '¿Ya se la envió al cliente?',
     confirmar: 'Sí, ya la envié',
-    listo: 'Marcada como enviada. Cuando el cliente responda, márquela como aprobada o rechazada.',
+    listo: 'Marcada como enviada. Cuando el cliente responda, márcala como aprobada o rechazada.',
     detalle: (c) =>
       `La cotización N.º ${c.numero} por ${formatoPesos(c.total)} quedará como enviada y ya no se podrá editar. ` +
       'Si luego hay que cambiarla, se duplica.',
@@ -70,7 +71,7 @@ export function CotizacionFichaPage() {
   const puedeCrear = usePermiso('cotizaciones.add_cotizacion')
   const puedeEditar = usePermiso('cotizaciones.change_cotizacion')
   const puedeAnular = usePermiso('cotizaciones.delete_cotizacion')
-  const { data: cotizacion, isPending, isError } = useCotizacion(cotizacionId)
+  const { data: cotizacion, isPending, isError, error: errorCarga, refetch } = useCotizacion(cotizacionId)
   const guardar = useGuardarCotizacion()
   const accion = useAccionCotizacion()
   const [confirmando, setConfirmando] = useState<AccionCotizacion | null>(null)
@@ -84,13 +85,13 @@ export function CotizacionFichaPage() {
   })
 
   if (esNueva) {
-    if (!puedeCrear) return <Aviso tono="peligro">No tiene permiso para crear cotizaciones.</Aviso>
+    if (!puedeCrear) return <Aviso tono="peligro">No tienes permiso para crear cotizaciones.</Aviso>
     return (
       <>
         <EncabezadoPagina
           titulo="Nueva cotización"
           volver={volver}
-          descripcion="Llene los 4 pasos. Los totales se calculan solos a la derecha."
+          descripcion="Llena los 4 pasos. Los totales se calculan solos a la derecha."
         />
         <CotizacionEditor
           inicial={nueva}
@@ -105,7 +106,7 @@ export function CotizacionFichaPage() {
   }
 
   if (isPending) return <CargandoFicha />
-  if (isError || !cotizacion) return <Aviso tono="peligro">No se encontró la cotización.</Aviso>
+  if (isError || !cotizacion) return <ErrorCarga error={errorCarga} que="la cotización" onReintentar={refetch} />
 
   const editable = cotizacion.estado === 'BORRADOR' && puedeEditar
   const acciones = puedeEditar
@@ -150,7 +151,7 @@ export function CotizacionFichaPage() {
       <EncabezadoPagina
         titulo={`Cotización N.º ${cotizacion.numero}`}
         volver={volver}
-        descripcion={
+        resumen={
           <span className="flex flex-wrap items-center gap-2">
             <Insignia tono={ESTADOS[cotizacion.estado].tono}>{ESTADOS[cotizacion.estado].etiqueta}</Insignia>
             <span>
@@ -174,7 +175,7 @@ export function CotizacionFichaPage() {
       {recienCreada && (
         <div className="mb-4">
           <Aviso tono="exito">
-            Cotización N.º {cotizacion.numero} guardada. Revísela y, cuando esté lista, siga el paso de abajo.
+            Cotización N.º {cotizacion.numero} guardada. Revísala y, cuando esté lista, sigue el paso de abajo.
           </Aviso>
         </div>
       )}
@@ -196,7 +197,10 @@ export function CotizacionFichaPage() {
       />
 
       {cotizacion.versiones.length > 0 && (
-        <section aria-label="Versiones" className="mb-6 rounded-xl border border-borde bg-superficie p-5 shadow-tarjeta">
+        <section
+          aria-label="Versiones"
+          className="mb-6 rounded-xl border border-borde bg-superficie p-5 shadow-tarjeta"
+        >
           <h2 className="mb-2 font-semibold">Versiones</h2>
           <ul className="divide-y divide-borde">
             {cotizacion.versiones.map((v) => (
@@ -263,7 +267,7 @@ export function CotizacionFichaPage() {
               etiqueta="¿Cuándo empieza el trabajo?"
               valor={inicioTrabajo}
               onCambio={setInicioTrabajo}
-              ayuda="Opcional. Si aún no lo sabe, déjela vacía: la puede poner después en el proyecto."
+              ayuda="Opcional. Si aún no lo sabes, déjala vacía: la puedes poner después en el proyecto."
             />
           </div>
         )}

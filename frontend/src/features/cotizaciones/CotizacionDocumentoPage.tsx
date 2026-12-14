@@ -1,5 +1,6 @@
 import { useParams } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CargandoFicha } from '../../components/CargandoFicha'
 import { EnlaceVolver } from '../../components/EnlaceVolver'
@@ -153,10 +154,10 @@ function Documento({ c }: { c: Cotizacion }) {
 /** Documento de la cotización para el cliente: se imprime o se guarda en PDF desde el navegador. */
 export function CotizacionDocumentoPage() {
   const { id } = useParams()
-  const { data: cotizacion, isPending, isError } = useCotizacion(Number(id))
+  const { data: cotizacion, isPending, isError, error: errorCarga, refetch } = useCotizacion(Number(id))
 
   if (isPending) return <CargandoFicha />
-  if (isError || !cotizacion) return <Aviso tono="peligro">No se encontró la cotización.</Aviso>
+  if (isError || !cotizacion) return <ErrorCarga error={errorCarga} que="la cotización" onReintentar={refetch} />
 
   return (
     <>
@@ -164,7 +165,7 @@ export function CotizacionDocumentoPage() {
         <EnlaceVolver a={`/cotizaciones/${cotizacion.id}`} texto="Volver a la cotización" />
         <div className="flex items-center gap-3">
           <p className="hidden text-sm text-tinta-suave md:block">
-            Para PDF: en la ventana de imprimir elija «Guardar como PDF».
+            Para PDF: en la ventana de imprimir elige «Guardar como PDF».
           </p>
           <Boton icono="imprimir" onClick={() => window.print()}>
             Imprimir o guardar PDF
@@ -173,7 +174,7 @@ export function CotizacionDocumentoPage() {
       </div>
       {cotizacion.estado === 'ANULADA' && (
         <div className="mx-auto mb-4 max-w-4xl">
-          <Aviso tono="peligro">Esta cotización está anulada: no la envíe al cliente.</Aviso>
+          <Aviso tono="peligro">Esta cotización está anulada: no la envíes al cliente.</Aviso>
         </div>
       )}
       <Documento c={cotizacion} />

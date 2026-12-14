@@ -182,3 +182,37 @@ def test_costo_sin_proyecto_no_rompe_cartera():
     CostoProyecto.objects.filter(pk=costo.pk).update(proyecto=None)
     items = cartera.por_pagar({}, HOY)
     assert items[0]["proyecto_referencia"] == ""
+
+
+# --- T-60: resolver lo «por confirmar» desde la plataforma -------------------------------------------------------
+
+
+def test_confirmar_deuda_lo_devuelve_a_lo_que_se_debe():
+    dudoso = CostoFactory(valor=40000, fecha=FECHA)
+    revision.marcar(dudoso, revision.PAGADO_SIN_EGRESO)
+    services.confirmar_deuda(dudoso, usuario=None)
+    assert fila(dudoso).por_confirmar is False
+    assert revision.MarcaRevision.objects.get(object_id=dudoso.pk).resuelta
+    with pytest.raises(services.ErrorCosto, match="no estaba por confirmar"):
+        services.confirmar_deuda(dudoso, usuario=None)
+
+
+def test_pagarlo_completo_resuelve_la_marca_y_un_abono_no():
+    dudoso = CostoFactory(valor=40000, fecha=FECHA)
+    revision.marcar(dudoso, revision.PAGADO_SIN_EGRESO)
+    pagar(dudoso, "10000")
+    assert fila(dudoso).por_confirmar is True  # un abono no despeja la duda
+    pagar(dudoso, "28000", retencion_fuente="2000")
+    assert fila(dudoso).por_confirmar is False
+    assert "Se registró su pago" in revision.MarcaRevision.objects.get().resolucion
+
+
+def test_api_confirmar_deuda(api_operacion, api_contabilidad):
+    dudoso = CostoFactory(valor=40000, fecha=FECHA)
+    revision.marcar(dudoso, revision.PAGADO_SIN_EGRESO)
+    url = f"/api/v1/costos/{dudoso.pk}/confirmar-deuda/"
+    assert api_contabilidad.post(url).status_code == 403
+    r = api_operacion.post(url)
+    assert r.status_code == 200
+    assert r.json()["por_confirmar"] is False
+    assert api_operacion.post(url).status_code == 400

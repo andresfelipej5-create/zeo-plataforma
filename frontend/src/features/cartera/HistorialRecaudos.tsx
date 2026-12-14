@@ -26,13 +26,13 @@ export function HistorialRecaudos({ onListo }: { onListo: (m: string) => void })
         <span>
           <strong>{r.cliente_nombre}</strong>
           <span className="block text-sm text-tinta-suave">
-            {r.aplicaciones.map((a) => a.documento_numero).join(', ')}
+            {r.aplicaciones.map((a) => a.documento_numero || ` (sin factura)`).join(', ')}
             {r.referencia ? ` · ${r.referencia}` : ''}
           </span>
         </span>
       ),
     },
-    { clave: 'cuenta', titulo: 'Cuenta', render: (r) => r.cuenta_nombre },
+    { clave: 'cuenta', titulo: 'Cómo pagó', render: (r) => r.cuenta_nombre || r.medio_nombre },
     {
       clave: 'valor',
       titulo: 'Entró',

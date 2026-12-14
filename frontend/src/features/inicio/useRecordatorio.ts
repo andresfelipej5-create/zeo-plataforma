@@ -42,7 +42,7 @@ function guardarVisto(fecha: string) {
 export function useRecordatorio() {
   const permitido = usePermiso('proyectos.view_programacion')
   const { empresa } = useEmpresa()
-  const { data: agenda, isPending, isError } = useAgenda(parametroEmpresa(empresa).empresa, permitido)
+  const { data: agenda, isPending, isError, error: errorCarga, refetch } = useAgenda(parametroEmpresa(empresa).empresa, permitido)
   const visto = useSyncExternalStore(suscribir, leerVisto)
 
   return {
@@ -50,6 +50,8 @@ export function useRecordatorio() {
     agenda,
     cargando: permitido && isPending,
     error: isError,
+    errorCarga,
+    reintentar: refetch,
     resumen: agenda ? resumirAgenda(agenda) : null,
     pendiente: Boolean(agenda) && visto !== agenda?.hoy,
     marcarVisto: () => {

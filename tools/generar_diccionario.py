@@ -26,6 +26,7 @@ APPS = [
     "facturacion",
     "recaudos",
     "egresos",
+    "tributario",
     "migracion",
 ]
 AUDITORIA = {"creado_en", "actualizado_en", "creado_por", "actualizado_por"}

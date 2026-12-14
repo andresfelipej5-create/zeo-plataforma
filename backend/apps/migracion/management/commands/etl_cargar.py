@@ -42,4 +42,4 @@ class Command(BaseCommand):
                 for falla in resultado["fallas"][:20]:
                     self.stderr.write(f"  - {falla}")
                 sys.exit(2)
-            self.stdout.write(self.style.SUCCESS("Ensayo correcto. Revise el reporte y apruébelo con etl_aprobar."))
+            self.stdout.write(self.style.SUCCESS("Ensayo correcto. Revisa el reporte y apruébalo con etl_aprobar."))

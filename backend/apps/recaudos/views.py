@@ -8,6 +8,7 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
 from apps.core.filters import FiltroEmpresaMixin
+from apps.core.formato import montos_a_texto
 from apps.core.permissions import PermisosDeModelo
 from apps.facturacion.models import DocumentoCobro
 
@@ -105,6 +106,15 @@ class CuentaPorCobrarViewSet(FiltroEmpresaMixin, viewsets.ReadOnlyModelViewSet):
             for a in pagos
         ]
         return Response(datos)
+
+    @action(detail=False, url_path="trabajos-sin-documento")
+    def trabajos_sin_documento(self, request):
+        """Trabajos del cliente que se pueden cobrar sin factura (efectivo o canje, T-48): `?cliente=&empresa=`."""
+        cliente = request.query_params.get("cliente", "")
+        if not cliente.isdigit():
+            return Response({"detail": "Indica el cliente."}, status=status.HTTP_400_BAD_REQUEST)
+        datos = selectors.trabajos_sin_documento(int(cliente), request.query_params.get("empresa"))
+        return Response(montos_a_texto(datos))
 
     @action(detail=True, methods=["post"])
     def anular(self, request, pk=None):

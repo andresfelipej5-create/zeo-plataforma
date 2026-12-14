@@ -72,7 +72,14 @@ export function PanelDetallePago({ pago, onCerrar, onListo }: Props) {
                     {[a.categoria_nombre, a.costo_descripcion].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <span className="tabular-nums">{formatoPesos(a.valor)}</span>
+                <span className="text-right tabular-nums">
+                  {formatoPesos(a.valor)}
+                  {Number(a.retencion_fuente ?? 0) + Number(a.retencion_ica ?? 0) > 0 && (
+                    <span className="block text-sm text-tinta-suave">
+                      + retuvo {formatoPesos(Number(a.retencion_fuente ?? 0) + Number(a.retencion_ica ?? 0))}
+                    </span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>
@@ -92,7 +99,7 @@ export function PanelDetallePago({ pago, onCerrar, onListo }: Props) {
         onCancelar={() => setConfirmando(false)}
         onConfirmar={() => void confirmar()}
       >
-        Úselo solo si el pago se registró mal. Los {pago.aplicaciones.length} costos que cubría vuelven a quedar por
+        Úsalo solo si el pago se registró mal. Los {pago.aplicaciones.length} costos que cubría vuelven a quedar por
         pagar. No se borra: queda en el historial como anulado.
       </Dialogo>
     </PanelLateral>

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Aviso } from '../../components/Aviso'
+import { ErrorCarga } from '../../components/ErrorCarga'
+import { Ayuda } from '../../components/Ayuda'
 import { Boton } from '../../components/Boton'
 import { BarrasHorizontales } from '../../components/graficos/BarrasHorizontales'
 import { GraficoDona } from '../../components/graficos/GraficoDona'
@@ -14,6 +16,7 @@ import { aCentavos } from '../../lib/dinero'
 import { formatoFecha, formatoPesos } from '../../lib/formato'
 import { usePermiso } from '../auth/AuthContext'
 import { PanelPago } from '../costos/PanelPago'
+import { PagarFacturaEgreso } from '../egresos/PagarFacturaEgreso'
 import { useEmpresa } from '../empresa/EmpresaContext'
 import { SelectorProveedor } from '../proveedores/SelectorProveedor'
 import { useLadoCartera } from './api'
@@ -24,6 +27,7 @@ import { PanelRecaudo } from './PanelRecaudo'
 import {
   COLOR_LADO,
   COLOR_RANGO,
+  claveObligacion,
   ESTADOS,
   TEXTOS_LADO,
   textoDias,
@@ -52,15 +56,20 @@ const num = (s: string) => Number(s)
 /** Por cobrar o por pagar: tarjetas, estado, edades, ranking y la lista. Todo responde a los mismos filtros. */
 export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
   const { empresa } = useEmpresa()
-  const { data, isPending, isError, isFetching } = useLadoCartera(lado, empresa, f)
+  const { data, isPending, isError, error: errorCarga, refetch, isFetching } = useLadoCartera(lado, empresa, f)
   const t = TEXTOS_LADO[lado]
   const puedeRegistrar = usePermiso(lado === 'COBRAR' ? 'recaudos.add_recaudo' : 'costos.add_pagoproveedor')
+  const puedePagarEgresos = usePermiso('egresos.add_egreso')
   const [viendo, setViendo] = useState<Obligacion | null>(null)
+  /** Factura de Egresos que se está pagando (se paga con un egreso, no con un pago a proveedor de costos). */
+  const [pagandoFactura, setPagandoFactura] = useState<number | null>(null)
   const [pagando, setPagando] = useState<{ tercero: { id: number; nombre: string } | null; documento?: number } | null>(
     null,
   )
+  /** Ver solo los costos «por confirmar» (B-9). */
+  const [soloPorConfirmar, setSoloPorConfirmar] = useState(false)
 
-  if (isError) return <Aviso tono="peligro">No se pudo cargar la cartera. Intente de nuevo.</Aviso>
+  if (isError) return <ErrorCarga error={errorCarga} que="la cartera" onReintentar={refetch} />
   if (isPending) return <CargandoBloque filas={6} />
 
   const tot = data.totales
@@ -68,7 +77,9 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
   const porciones = (['VENCIDO', 'POR_VENCER', 'AL_DIA', 'SIN_FECHA'] as const).map((e) => ({
     clave: e,
     etiqueta: ESTADOS[e].etiqueta,
-    valor: num(tot[e === 'VENCIDO' ? 'vencido' : e === 'POR_VENCER' ? 'por_vencer' : e === 'AL_DIA' ? 'al_dia' : 'sin_fecha']),
+    valor: num(
+      tot[e === 'VENCIDO' ? 'vencido' : e === 'POR_VENCER' ? 'por_vencer' : e === 'AL_DIA' ? 'al_dia' : 'sin_fecha'],
+    ),
     color:
       e === 'VENCIDO'
         ? 'var(--color-peligro)'
@@ -79,9 +90,15 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
             : 'var(--color-dato-suave)',
   }))
   const terceros = data.terceros.slice(0, 8)
+  const porConfirmar = tot.por_confirmar_cantidad ?? 0
+  const filas = soloPorConfirmar && porConfirmar > 0 ? data.items.filter((o) => o.por_confirmar) : data.items
 
   function elegirTercero(x: Tercero) {
-    cambiar(f.tercero === x.tercero ? { tercero: null, tercero_nombre: null } : { tercero: x.tercero, tercero_nombre: x.nombre })
+    cambiar(
+      f.tercero === x.tercero
+        ? { tercero: null, tercero_nombre: null }
+        : { tercero: x.tercero, tercero_nombre: x.nombre },
+    )
   }
 
   function abrirPago(tercero: { id: number; nombre: string } | null, documento?: number) {
@@ -92,12 +109,24 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
   const columnas: Columna<Obligacion>[] = [
     {
       clave: 'documento',
-      titulo: lado === 'COBRAR' ? 'Factura' : 'Costo',
+      titulo: lado === 'COBRAR' ? 'Factura' : 'Qué se debe',
       render: (o) => (
         <span>
           <strong>{lado === 'COBRAR' ? o.documento : o.descripcion}</strong>
+          {o.por_confirmar && (
+            <span className="ml-2">
+              <Insignia tono="alerta">Por confirmar</Insignia>
+            </span>
+          )}
           <span className="block text-sm text-tinta-suave">
-            {lado === 'COBRAR' ? o.proyecto_referencia : [o.proyecto_referencia, o.documento && `N.º ${o.documento}`].filter(Boolean).join(' · ')}
+            {lado === 'COBRAR'
+              ? o.proyecto_referencia
+              : [
+                  o.origen === 'EGRESO' ? `Gasto de la empresa · ${o.proyecto_referencia}` : o.proyecto_referencia,
+                  o.documento && `N.º ${o.documento}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
             {empresa === 'AMBAS' ? ` · ${o.empresa === 'ZEO' ? 'ZËO' : 'JB'}` : ''}
           </span>
         </span>
@@ -159,18 +188,37 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
         )}
       </div>
 
-      <div className={`grid gap-4 sm:grid-cols-2 xl:grid-cols-4 ${isFetching ? 'opacity-70' : ''}`}>
+      {lado === 'PAGAR' && porConfirmar > 0 && !pagados && (
+        <Aviso
+          tono="alerta"
+          titulo={`${porConfirmar === 1 ? '1 costo' : `${porConfirmar} costos`} por confirmar (${formatoPesos(tot.por_confirmar ?? '0')})`}
+        >
+          <p>
+            El Excel los daba por pagados, pero no hay un pago que lo pruebe. No suman en lo que se debe hasta que los
+            revises.
+          </p>
+          <Boton variante="enlace" onClick={() => setSoloPorConfirmar((v) => !v)}>
+            {soloPorConfirmar ? 'Ver todo' : 'Revisarlos'}
+          </Boton>
+        </Aviso>
+      )}
+
+      <div className={`grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 ${isFetching ? 'opacity-70' : ''}`}>
         <Tarjeta
-          titulo={lado === 'COBRAR' ? 'Le deben' : 'Usted debe'}
+          titulo={lado === 'COBRAR' ? 'Te deben' : 'Debes'}
           valor={formatoPesos(tot.saldo)}
           tono="acento"
-          detalle={`${tot.cantidad} ${tot.cantidad === 1 ? t.documento : t.documentos} · ${tot.terceros} ${t.terceros}`}
+          detalle={`${tot.cantidad} ${tot.cantidad === 1 ? t.documento : t.documentos} · ${tot.terceros} ${tot.terceros === 1 ? t.tercero.toLowerCase() : t.terceros}`}
         />
         <Tarjeta
           titulo="Vencido"
           valor={formatoPesos(tot.vencido)}
           tono={aCentavos(tot.vencido) > 0n ? 'peligro' : 'neutro'}
-          detalle={tot.vencidos ? `${tot.vencidos} ${tot.vencidos === 1 ? t.documento : t.documentos} pasaron la fecha` : 'Nada vencido'}
+          detalle={
+            tot.vencidos
+              ? `${tot.vencidos} ${tot.vencidos === 1 ? `${t.documento} pasó` : `${t.documentos} pasaron`} la fecha`
+              : 'Nada vencido'
+          }
         />
         <Tarjeta
           titulo={`Vence en ${data.dias_por_vencer} días`}
@@ -180,95 +228,114 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
         <Tarjeta
           titulo={lado === 'COBRAR' ? 'Al día' : 'Al día y sin fecha'}
           valor={formatoPesos(lado === 'COBRAR' ? tot.al_dia : String(num(tot.al_dia) + num(tot.sin_fecha)))}
-          detalle={lado === 'PAGAR' && aCentavos(tot.sin_fecha) > 0n ? `${formatoPesos(tot.sin_fecha)} sin fecha acordada` : undefined}
+          detalle={
+            lado === 'PAGAR' && aCentavos(tot.sin_fecha) > 0n
+              ? `${formatoPesos(tot.sin_fecha)} sin fecha acordada`
+              : undefined
+          }
         />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Estado">
-          <h2 className="mb-3 font-semibold">¿En qué estado está?</h2>
-          <GraficoDona
-            titulo={`Estado de lo ${lado === 'COBRAR' ? 'que le deben' : 'que debe'}`}
-            porciones={porciones}
-            formato={formatoPesos}
-            centro={formatoPesos(tot.saldo)}
-            elegida={f.estado || null}
-            onElegir={(e) => cambiar({ estado: f.estado === e ? null : (e as EstadoObligacion) })}
-          />
-        </section>
-        <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Edades">
-          <h2 className="mb-1 font-semibold">¿Hace cuánto está vencido?</h2>
-          <p className="mb-3 text-sm text-tinta-suave">Toque un rango para ver solo esos.</p>
-          <BarrasHorizontales
-            titulo="Saldo por días de mora"
-            filas={data.edades.map((e) => ({
-              clave: e.codigo,
-              etiqueta: e.etiqueta,
-              valor: num(e.saldo),
-              texto: formatoPesos(e.saldo),
-              detalle: e.cantidad ? `${e.cantidad} ${e.cantidad === 1 ? t.documento : t.documentos}` : undefined,
-              color: COLOR_RANGO[e.codigo],
-            }))}
-            elegida={f.rango || null}
-            onElegir={(x) => cambiar({ rango: f.rango === x.clave ? null : String(x.clave) })}
-          />
-        </section>
-      </div>
+      {/* Sin nada pendiente, los gráficos solo mostraban ceros: se ocultan y quedan las cifras y la lista. */}
+      {tot.cantidad > 0 && (
+        <>
+          <div className="grid gap-6 xl:grid-cols-2">
+            <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Estado">
+              <h2 className="mb-3 font-semibold">¿En qué estado está?</h2>
+              <GraficoDona
+                titulo={`Estado de lo ${lado === 'COBRAR' ? 'que te deben' : 'que debes'}`}
+                porciones={porciones}
+                formato={formatoPesos}
+                centro={formatoPesos(tot.saldo)}
+                elegida={f.estado || null}
+                onElegir={(e) => cambiar({ estado: f.estado === e ? null : (e as EstadoObligacion) })}
+              />
+            </section>
+            <section className="rounded-xl border border-borde bg-superficie p-5" aria-label="Edades">
+              <div className="mb-3 flex items-center gap-1">
+                <h2 className="font-semibold">¿Hace cuánto está vencido?</h2>
+                <Ayuda sobre="¿Hace cuánto está vencido?">Toca un rango para ver solo esos.</Ayuda>
+              </div>
+              <BarrasHorizontales
+                titulo="Saldo por días de mora"
+                filas={data.edades.map((e) => ({
+                  clave: e.codigo,
+                  etiqueta: e.etiqueta,
+                  valor: num(e.saldo),
+                  texto: formatoPesos(e.saldo),
+                  detalle: e.cantidad ? `${e.cantidad} ${e.cantidad === 1 ? t.documento : t.documentos}` : undefined,
+                  color: COLOR_RANGO[e.codigo],
+                }))}
+                elegida={f.rango || null}
+                onElegir={(x) => cambiar({ rango: f.rango === x.clave ? null : String(x.clave) })}
+              />
+            </section>
+          </div>
 
-      <section className="rounded-xl border border-borde bg-superficie p-5" aria-label={`Ranking de ${t.terceros}`}>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-semibold">
-            {lado === 'COBRAR' ? 'Los clientes que más deben' : 'A quién se le debe más'}
-          </h2>
-          <Pestanas
-            variante="filtro"
-            etiqueta="Ordenar por"
-            opciones={ORDENES}
-            valor={f.orden}
-            onCambio={(o) => cambiar({ orden: o === 'valor' ? null : o })}
-          />
-        </div>
-        <BarrasHorizontales
-          titulo={`Ranking de ${t.terceros}`}
-          vacio={`No hay ${t.terceros} con saldo.`}
-          filas={terceros.map((x) => ({
-            clave: x.tercero,
-            etiqueta: x.nombre,
-            valor: num(x.saldo),
-            texto: formatoPesos(x.saldo),
-            color: COLOR_LADO[lado],
-            detalle: [
-              `${x.documentos} ${x.documentos === 1 ? t.documento : t.documentos}`,
-              aCentavos(x.vencido) > 0n ? `${formatoPesos(x.vencido)} vencido` : null,
-              x.dias_max !== null && x.dias_max > 0 ? `hasta ${x.dias_max} días de mora` : null,
-              f.orden === 'antiguedad' ? `el más antiguo de hace ${x.antiguedad_max} días` : null,
-              f.orden === 'vencimiento' && x.proximo_vencimiento ? `vence el ${formatoFecha(x.proximo_vencimiento)}` : null,
-            ]
-              .filter(Boolean)
-              .join(' · '),
-          }))}
-          elegida={f.tercero}
-          onElegir={(x) => {
-            const elegido = data.terceros.find((y) => y.tercero === x.clave)
-            if (elegido) elegirTercero(elegido)
-          }}
-        />
-        {data.terceros.length > terceros.length && (
-          <p className="mt-2 text-sm text-tinta-suave">
-            Y {data.terceros.length - terceros.length} {t.terceros} más en la lista de abajo.
-          </p>
-        )}
-      </section>
+          <section className="rounded-xl border border-borde bg-superficie p-5" aria-label={`Ranking de ${t.terceros}`}>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-semibold">
+                {lado === 'COBRAR' ? 'Los clientes que más deben' : 'A quién se le debe más'}
+              </h2>
+              <Pestanas
+                variante="filtro"
+                etiqueta="Ordenar por"
+                opciones={ORDENES}
+                valor={f.orden}
+                onCambio={(o) => cambiar({ orden: o === 'valor' ? null : o })}
+              />
+            </div>
+            <BarrasHorizontales
+              titulo={`Ranking de ${t.terceros}`}
+              vacio={`No hay ${t.terceros} con saldo.`}
+              filas={terceros.map((x) => ({
+                clave: x.tercero,
+                etiqueta: x.nombre,
+                valor: num(x.saldo),
+                texto: formatoPesos(x.saldo),
+                color: COLOR_LADO[lado],
+                detalle: [
+                  `${x.documentos} ${x.documentos === 1 ? t.documento : t.documentos}`,
+                  aCentavos(x.vencido) > 0n ? `${formatoPesos(x.vencido)} vencido` : null,
+                  x.dias_max !== null && x.dias_max > 0 ? `hasta ${x.dias_max} días de mora` : null,
+                  f.orden === 'antiguedad' ? `el más antiguo de hace ${x.antiguedad_max} días` : null,
+                  f.orden === 'vencimiento' && x.proximo_vencimiento
+                    ? `vence el ${formatoFecha(x.proximo_vencimiento)}`
+                    : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              }))}
+              elegida={f.tercero}
+              onElegir={(x) => {
+                const elegido = data.terceros.find((y) => y.tercero === x.clave)
+                if (elegido) elegirTercero(elegido)
+              }}
+            />
+            {data.terceros.length > terceros.length && (
+              <p className="mt-2 text-sm text-tinta-suave">
+                Y {data.terceros.length - terceros.length} {t.terceros} más en la lista de abajo.
+              </p>
+            )}
+          </section>
+        </>
+      )}
 
       <section aria-label="Detalle" className="space-y-3">
         <h2 className="font-semibold">
-          {f.tercero ? `${t.titulo} · ${f.terceroNombre}` : lado === 'COBRAR' ? 'Facturas por cobrar' : 'Costos por pagar'}
+          {soloPorConfirmar && porConfirmar > 0
+            ? 'Costos por confirmar'
+            : f.tercero
+              ? `${t.titulo} · ${f.terceroNombre}`
+              : lado === 'COBRAR'
+                ? 'Facturas por cobrar'
+                : 'Lo que se debe a proveedores'}
         </h2>
         <Tabla
           titulo={t.titulo}
           columnas={columnas}
-          filas={data.items}
-          claveFila={(o) => `${o.lado}-${o.id}`}
+          filas={filas}
+          claveFila={claveObligacion}
           onFilaClick={setViendo}
           vacio={
             lado === 'COBRAR' ? (
@@ -279,7 +346,7 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
                 </Link>
               </span>
             ) : (
-              'No hay costos por pagar con estos filtros.'
+              'No se debe nada con estos filtros.'
             )
           }
         />
@@ -289,9 +356,30 @@ export function VistaLado({ lado, filtros: f, cambiar, onListo }: Props) {
         <PanelMovimientos
           obligacion={viendo}
           onCerrar={() => setViendo(null)}
-          onPagar={puedeRegistrar ? () => abrirPago({ id: viendo.tercero, nombre: viendo.tercero_nombre }, viendo.id) : undefined}
+          onPagar={
+            viendo.origen === 'EGRESO'
+              ? puedePagarEgresos
+                ? () => {
+                    setViendo(null)
+                    setPagandoFactura(viendo.id)
+                  }
+                : undefined
+              : puedeRegistrar
+                ? () => abrirPago({ id: viendo.tercero, nombre: viendo.tercero_nombre }, viendo.id)
+                : undefined
+          }
           onListo={(m) => {
             setViendo(null)
+            onListo(m)
+          }}
+        />
+      )}
+      {pagandoFactura !== null && (
+        <PagarFacturaEgreso
+          id={pagandoFactura}
+          onCerrar={() => setPagandoFactura(null)}
+          onListo={(m) => {
+            setPagandoFactura(null)
             onListo(m)
           }}
         />
@@ -336,9 +424,15 @@ function PanelPagoProveedor({
   return <ElegirProveedor onElegir={setElegido} onCerrar={onCerrar} />
 }
 
-function ElegirProveedor({ onElegir, onCerrar }: { onElegir: (p: { id: number; nombre: string }) => void; onCerrar: () => void }) {
+function ElegirProveedor({
+  onElegir,
+  onCerrar,
+}: {
+  onElegir: (p: { id: number; nombre: string }) => void
+  onCerrar: () => void
+}) {
   return (
-    <PanelLateral abierto titulo="Pagar a un proveedor" subtitulo="¿A quién le va a pagar?" onCerrar={onCerrar}>
+    <PanelLateral abierto titulo="Pagar a un proveedor" subtitulo="¿A quién le vas a pagar?" onCerrar={onCerrar}>
       <SelectorProveedor valor={null} onCambio={(p) => p && onElegir({ id: p.id, nombre: p.nombre })} />
     </PanelLateral>
   )

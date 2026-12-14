@@ -176,12 +176,12 @@ def guardar_proyecto(
     - Proyecto sin cotización: si trae desglose, el valor neto = suma del desglose; si no, el valor escrito.
     - Proyecto que viene de una cotización: el valor y el desglose no se cambian aquí; se ajusta la cotización con
       una nueva versión (D-32).
-    - `agendar` ({desde, hasta, descripcion, hora_inicio, hora_fin}): agenda esos días en la misma transacción
+    - `agendar` ({desde, hasta, descripcion, lugar, hora_inicio, hora_fin}): agenda esos días en la misma transacción
       (crear un trabajo desde el calendario, T-33). Si el proyecto no tiene fechas, toma las del rango.
     """
     if proyecto is None:
         if empresa is None:
-            raise ErrorProyecto("Indique la empresa.")
+            raise ErrorProyecto("Indica la empresa.")
         proyecto = Proyecto(empresa=empresa, creado_por=usuario)
     else:
         proyecto = Proyecto.objects.select_for_update().get(pk=proyecto.pk)
@@ -196,14 +196,14 @@ def guardar_proyecto(
     if proyecto.fecha_inicio:
         proyecto.anio, proyecto.mes = proyecto.fecha_inicio.year, proyecto.fecha_inicio.month
     if not proyecto.anio or not proyecto.mes:
-        raise ErrorProyecto("Indique la fecha de inicio o el mes del trabajo.")
+        raise ErrorProyecto("Indica la fecha de inicio o el mes del trabajo.")
     if proyecto.fecha_inicio and proyecto.fecha_fin and proyecto.fecha_fin < proyecto.fecha_inicio:
         raise ErrorProyecto("La fecha final no puede ser antes de la inicial.")
 
     viene_de_cotizacion = proyecto.cotizacion_id is not None
     if viene_de_cotizacion and (desglose is not None or "valor_neto" in datos):
         raise ErrorProyecto(
-            "El valor y el desglose de este proyecto vienen de su cotización aprobada. Para cambiarlos, use "
+            "El valor y el desglose de este proyecto vienen de su cotización aprobada. Para cambiarlos, usa "
             "«Ajustar» en la cotización: se crea una nueva versión y, al aprobarla, el proyecto se actualiza."
         )
     if not viene_de_cotizacion:
@@ -278,6 +278,7 @@ def agendar_rango(
     descripcion: str = "",
     hora_inicio: datetime.time | None = None,
     hora_fin: datetime.time | None = None,
+    lugar: str = "",
 ) -> list[Programacion]:
     """Agenda un día por cada fecha entre `desde` y `hasta` (incluidas). Las fechas ya agendadas se saltan."""
     if hasta < desde:
@@ -291,6 +292,7 @@ def agendar_rango(
             proyecto=proyecto,
             fecha=desde + datetime.timedelta(days=n),
             descripcion=descripcion,
+            lugar=lugar,
             hora_inicio=hora_inicio,
             hora_fin=hora_fin,
             creado_por=usuario,

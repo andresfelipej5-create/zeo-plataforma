@@ -65,7 +65,7 @@ class CotizacionItemSerializer(serializers.ModelSerializer):
         fuente = datos.get("fuente", "")
         proveedor = datos.get("proveedor")
         if fuente == CotizacionItem.Fuente.PROVEEDOR and proveedor is None:
-            raise serializers.ValidationError({"proveedor": ["Elija el proveedor que presta este ítem."]})
+            raise serializers.ValidationError({"proveedor": ["Elige el proveedor que presta este ítem."]})
         if fuente != CotizacionItem.Fuente.PROVEEDOR and proveedor is not None:
             raise serializers.ValidationError({"fuente": ["Si el ítem tiene proveedor, la fuente debe ser Proveedor."]})
         return datos
@@ -233,7 +233,7 @@ class CotizacionSerializer(serializers.ModelSerializer):
         actual = self.instance
         if actual is not None and "empresa" in datos and datos["empresa"] != actual.empresa:
             raise serializers.ValidationError(
-                {"empresa": ["La empresa no se puede cambiar. Duplique la cotización en la otra empresa."]}
+                {"empresa": ["La empresa no se puede cambiar. Duplica la cotización en la otra empresa."]}
             )
         cliente = datos.get("cliente", getattr(actual, "cliente", None))
         if "cliente" in datos and not datos["cliente"].activo and (actual is None or actual.cliente != cliente):
@@ -294,7 +294,7 @@ class AprobarSerializer(serializers.Serializer):
         if inicio and fin and fin < inicio:
             raise serializers.ValidationError({"fecha_fin": ["La fecha final no puede ser antes de la inicial."]})
         if fin and not inicio:
-            raise serializers.ValidationError({"fecha_inicio": ["Indique también la fecha de inicio."]})
+            raise serializers.ValidationError({"fecha_inicio": ["Indica también la fecha de inicio."]})
         return datos
 
 

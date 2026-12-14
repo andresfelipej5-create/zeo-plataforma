@@ -29,7 +29,12 @@ export function CostosProyecto({ proyecto }: { proyecto: Proyecto }) {
   const costos = data?.results ?? []
   const pendientesDeTraer = (sugeridos ?? []).filter((s) => !s.ya_registrado).length
   const nombre = [proyecto.cliente_nombre, proyecto.referencia].filter(Boolean).join(' · ')
-  const datosProyecto = { id: proyecto.id, nombre, fecha: proyecto.fecha_inicio ?? proyecto.creado_en.slice(0, 10) }
+  const datosProyecto = {
+    id: proyecto.id,
+    nombre,
+    fecha: proyecto.fecha_inicio ?? proyecto.creado_en.slice(0, 10),
+    empresa: proyecto.empresa,
+  }
 
   const listo = (mensaje: string) => {
     setPanel(null)

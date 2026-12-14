@@ -87,7 +87,7 @@ class AplicacionEntradaSerializer(serializers.Serializer):
 
     def validate(self, datos):
         if ("documento" in datos) == ("proyecto" in datos):
-            raise serializers.ValidationError("Indique el documento o el trabajo (uno de los dos).")
+            raise serializers.ValidationError("Indica el documento o el trabajo (uno de los dos).")
         return datos
 
 

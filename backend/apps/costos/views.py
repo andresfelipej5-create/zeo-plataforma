@@ -70,7 +70,7 @@ class CostoViewSet(FiltroEmpresaMixin, SinBorrarMixin, viewsets.ModelViewSet):
     def sugeridos(self, request):
         pk = request.query_params.get("proyecto")
         if not pk or not pk.isdigit():
-            return Response({"detail": "Indique el `proyecto`."}, status=status.HTTP_400_BAD_REQUEST)
+            return Response({"detail": "Indica el `proyecto`."}, status=status.HTTP_400_BAD_REQUEST)
         proyecto = get_object_or_404(Proyecto.objects.select_related("cotizacion"), pk=pk)
         return Response(_texto(services.sugerencias_de_cotizacion(proyecto)))
 
@@ -87,6 +87,17 @@ class CostoViewSet(FiltroEmpresaMixin, SinBorrarMixin, viewsets.ModelViewSet):
         except services.ErrorCosto as error:
             return _error(error)
         return Response(CostoSerializer(costos, many=True).data, status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["post"], url_path="confirmar-deuda")
+    def confirmar_deuda(self, request, pk=None):
+        """Un costo «por confirmar» (B-9) que no se ha pagado: vuelve a lo que se debe (T-60)."""
+        if not request.user.has_perm("costos.change_costoproyecto"):
+            raise PermissionDenied("No tienes permiso para cambiar costos.")
+        try:
+            services.confirmar_deuda(self.get_object(), request.user)
+        except services.ErrorCosto as error:
+            return _error(error)
+        return Response(CostoSerializer(self.get_queryset().get(pk=pk)).data)
 
     @action(detail=True, methods=["post"])
     def anular(self, request, pk=None):

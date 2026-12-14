@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from apps.proyectos.models import Proyecto
 
+from . import services
 from .models import DocumentoCobro, DocumentoCobroProyecto
 
 DINERO = {"max_digits": 14, "decimal_places": 2}
@@ -105,12 +106,47 @@ class RegistrarDocumentoSerializer(serializers.Serializer):
         else:
             datos.pop("reparto", None)
             if "subtotal" not in datos:
-                raise serializers.ValidationError({"subtotal": "Escriba el valor antes de IVA."})
+                raise serializers.ValidationError({"subtotal": "Escribe el valor antes de IVA."})
         return datos
 
 
 class ArchivoDianSerializer(serializers.Serializer):
-    archivo = serializers.FileField(help_text="El .zip que llega con la factura electrónica (PDF + XML).")
+    archivo = serializers.FileField(
+        help_text="El .zip que llega con la factura electrónica (PDF + XML) o el .xml suelto. En el lote: un .zip "
+        "con uno o varios XML (o varios .zip de factura)."
+    )
+
+
+class ArchivosDianSerializer(serializers.Serializer):
+    """Una o varias facturas a la vez (T-55): se repite el campo `archivo` por cada archivo elegido."""
+
+    archivo = serializers.ListField(
+        child=serializers.FileField(),
+        allow_empty=False,
+        max_length=500,
+        help_text="Uno o varios archivos: el .xml de la factura, el .zip de la DIAN o un .zip con muchas facturas.",
+    )
+
+
+class RegistrarLoteDianSerializer(ArchivosDianSerializer):
+    """Se vuelven a mandar los mismos archivos y, por cada factura elegida, su trabajo (T-55)."""
+
+    elecciones = serializers.JSONField(
+        help_text='{"<clave de la factura>": <id del trabajo> o "nuevo" (crear un trabajo con el valor de la factura)}'
+    )
+
+    def validate_elecciones(self, valor):
+        if not isinstance(valor, dict) or not valor:
+            raise serializers.ValidationError("Elige al menos una factura para registrar.")
+        limpias = {}
+        for clave, proyecto in valor.items():
+            nuevo = proyecto == services.TRABAJO_NUEVO
+            if not isinstance(clave, str) or (
+                not nuevo and (not isinstance(proyecto, int) or isinstance(proyecto, bool))
+            ):
+                raise serializers.ValidationError("Cada factura debe tener el número del trabajo elegido.")
+            limpias[clave] = proyecto
+        return limpias
 
 
 class CalcularDocumentoSerializer(serializers.Serializer):

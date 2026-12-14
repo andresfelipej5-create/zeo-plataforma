@@ -2,10 +2,19 @@
 
 import pytest
 from django.contrib.auth.models import Group
+from django.core.cache import cache
 from django.core.management import call_command
 from rest_framework.test import APIClient
 
 from apps.core.permissions import ROL_ADMINISTRADOR, ROL_CONTABILIDAD, ROL_OPERACION
+
+
+@pytest.fixture(autouse=True)
+def _limpiar_cache():
+    """Cada prueba empieza sin intentos de ingreso acumulados (límite de intentos, P-28)."""
+    cache.clear()
+    yield
+    cache.clear()
 
 
 @pytest.fixture

@@ -1,5 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router'
-import { Aviso } from '../../components/Aviso'
+import { BarraFiltros } from '../../components/BarraFiltros'
+import { ErrorCarga } from '../../components/ErrorCarga'
 import { Boton } from '../../components/Boton'
 import { CampoSelect } from '../../components/CampoSelect'
 import { CampoTexto } from '../../components/CampoTexto'
@@ -35,7 +36,12 @@ const COLUMNAS: Columna<ProyectoFila>[] = [
     render: (p) => [p.referencia, p.descripcion].filter(Boolean).join(' · ') || '—',
   },
   { clave: 'empresa', titulo: 'Empresa', render: (p) => (p.empresa_codigo === 'ZEO' ? 'ZËO' : 'JB') },
-  { clave: 'cotizacion', titulo: 'Cotización', render: (p) => p.cotizacion_numero || 'Sin cotización' },
+  {
+    clave: 'cotizacion',
+    titulo: 'Cotización',
+    render: (p) =>
+      p.cotizacion_numero ? <span className="whitespace-nowrap">{p.cotizacion_numero}</span> : 'Sin cotización',
+  },
   {
     clave: 'estado',
     titulo: 'Estado',
@@ -101,7 +107,13 @@ export function ProyectosPage() {
     mes: mes ? Number(mes) : '',
     agendado: sinAgendar ? 'false' : '',
   }
-  const { data, isPending, isError } = useProyectos({ ...filtrosComunes, estado, page: pagina })
+  const {
+    data,
+    isPending,
+    isError,
+    error: errorCarga,
+    refetch,
+  } = useProyectos({ ...filtrosComunes, estado, page: pagina })
   const { data: resumen } = useResumenProyectos(filtrosComunes)
   const hayFiltros = Boolean(busqueda || estado || cliente || anio || mes || sinAgendar)
 
@@ -109,7 +121,7 @@ export function ProyectosPage() {
     <>
       <EncabezadoPagina
         titulo="Proyectos"
-        descripcion="Los trabajos aprobados. Se crean solos al aprobar una cotización. Toque uno para ver sus datos y agendar sus días."
+        descripcion="Los trabajos aprobados. Se crean solos al aprobar una cotización. Toca uno para ver sus datos y agendar sus días."
         acciones={
           puedeCrear && (
             <Boton variante="secundario" icono="mas" onClick={() => navegar('/proyectos/nuevo')}>
@@ -119,7 +131,7 @@ export function ProyectosPage() {
         }
       />
 
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 max-sm:[&>*:last-child:nth-child(odd)]:col-span-2">
         <Tarjeta
           titulo="Proyectos"
           valor={resumen?.total_cantidad ?? '—'}
@@ -160,12 +172,15 @@ export function ProyectosPage() {
         />
       </div>
 
-      <div className="mb-6 grid items-start gap-4 rounded-xl border border-borde bg-superficie p-4 shadow-tarjeta md:grid-cols-[2fr_2fr_1fr_1fr]">
+      <BarraFiltros
+        className="grid items-start gap-4 md:grid-cols-[2fr_2fr_1fr_1fr]"
+        activos={[busqueda, cliente, anio, mes].filter(Boolean).length}
+      >
         <CampoTexto
           etiqueta="Buscar"
           type="search"
           placeholder="Ej.: rio septiembre"
-          ayuda="Escriba como hablaría: cliente, marca, mes o año."
+          ayuda="Escribe como hablarías: cliente, marca, mes o año."
           value={busqueda}
           onChange={(e) => filtrar({ q: e.target.value })}
         />
@@ -194,10 +209,10 @@ export function ProyectosPage() {
             </Boton>
           </div>
         )}
-      </div>
+      </BarraFiltros>
 
       {isError ? (
-        <Aviso tono="peligro">No se pudieron cargar los proyectos. Recargue la página.</Aviso>
+        <ErrorCarga error={errorCarga} que="los proyectos" onReintentar={refetch} />
       ) : (
         <>
           <Tabla

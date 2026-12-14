@@ -5,6 +5,7 @@ import {
   limpiarEntradaDinero,
   limpiarNumero,
   restarDecimales,
+  signoDecimal,
   sumarDecimales,
 } from './dinero'
 
@@ -86,3 +87,14 @@ describe('decimalAEntrada', () => {
   })
 })
 
+
+describe('signoDecimal', () => {
+  it('distingue positivo, cero y negativo (aCentavos no ve el signo)', () => {
+    expect(signoDecimal('1500.00')).toBe(1)
+    expect(signoDecimal('0.00')).toBe(0)
+    expect(signoDecimal('-0.00')).toBe(0)
+    expect(signoDecimal('')).toBe(0)
+    expect(signoDecimal('-250000.50')).toBe(-1)
+    expect(aCentavos('-250000.50')).toBe(0n)
+  })
+})

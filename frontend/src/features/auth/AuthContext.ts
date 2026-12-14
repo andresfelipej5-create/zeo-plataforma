@@ -15,6 +15,8 @@ export interface Usuario {
 export interface EstadoAuth {
   usuario: Usuario | null
   cargando: boolean
+  /** La sesión se cerró sola (venció) mientras la persona trabajaba: «Ingresar» lo explica. */
+  sesionVencida?: boolean
   iniciarSesion: (username: string, password: string) => Promise<void>
   cerrarSesion: () => Promise<void>
 }

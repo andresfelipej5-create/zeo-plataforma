@@ -5,11 +5,12 @@ import calendar
 import datetime
 from decimal import Decimal
 
-from django.db.models import Count, Sum
+from django.db.models import Count, DecimalField, F, Q, Sum, Value
+from django.db.models.functions import Coalesce
 
 from apps.core.filters import filtrar_por_empresa
 
-from .models import Egreso, GastoFijo, GastoFijoMes
+from .models import Egreso, FacturaEgreso, GastoFijo, GastoFijoMes
 
 CERO = Decimal("0.00")
 
@@ -136,3 +137,40 @@ def gastos_fijos_del_mes(periodo: datetime.date, hoy: datetime.date, empresa: st
         "sin_planear": [{"gasto_fijo": g.pk, "concepto": g.concepto, "valor": g.valor} for g in sin_planear],
         "sin_asociar": {"cantidad": sueltos["cantidad"], "total": sueltos["total"] or CERO},
     }
+
+
+# --- Facturas de egreso por pagar (T-56) ---------------------------------------------------------------------------
+
+_DINERO = DecimalField(max_digits=14, decimal_places=2)
+
+
+def pagado_factura(factura: FacturaEgreso, sin: int | None = None) -> Decimal:
+    """Lo que ya cubren los egresos vigentes de la factura: dinero + retención. `sin` = un egreso que no se cuenta
+    (el que se está editando)."""
+    pagos = factura.pagos.filter(activo=True)
+    if sin is not None:
+        pagos = pagos.exclude(pk=sin)
+    return pagos.aggregate(t=Sum(F("valor") + F("retencion")))["t"] or CERO
+
+
+def facturas_con_saldo(queryset):
+    """Anota `pagado` (dinero + retención de los pagos vigentes) y `saldo` (total − pagado)."""
+    return queryset.annotate(
+        pagado=Coalesce(
+            Sum(F("pagos__valor") + F("pagos__retencion"), filter=Q(pagos__activo=True)),
+            Value(CERO),
+            output_field=_DINERO,
+        )
+    ).annotate(saldo=F("total") - F("pagado"))
+
+
+def categoria_sugerida(proveedor_id: int) -> int | None:
+    """La categoría que se usó la última vez con ese proveedor (factura o egreso), para no preguntarla otra vez."""
+    ultima_factura = (
+        FacturaEgreso.objects.filter(proveedor_id=proveedor_id, activo=True).order_by("-fecha_emision", "-id").first()
+    )
+    ultimo_egreso = Egreso.objects.filter(proveedor_id=proveedor_id, activo=True).order_by("-fecha", "-id").first()
+    candidatos = [(f.fecha_emision, f.categoria_id) for f in [ultima_factura] if f is not None] + [
+        (e.fecha, e.categoria_id) for e in [ultimo_egreso] if e is not None
+    ]
+    return max(candidatos)[1] if candidatos else None

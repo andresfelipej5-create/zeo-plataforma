@@ -12,7 +12,7 @@ export function CampanaRecordatorio() {
   const { permitido, resumen, pendiente } = useRecordatorio()
   if (!permitido || !resumen) return null
   const n = resumen.hoy.length
-  const texto = n === 0 ? 'Hoy no tiene trabajos' : n === 1 ? 'Hoy tiene 1 trabajo' : `Hoy tiene ${n} trabajos`
+  const texto = n === 0 ? 'Hoy no tienes trabajos' : n === 1 ? 'Hoy tienes 1 trabajo' : `Hoy tienes ${n} trabajos`
   return (
     <Link
       to="/"

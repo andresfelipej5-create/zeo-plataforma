@@ -68,7 +68,7 @@ export function ConsolidadoProveedor() {
         <CampoTexto etiqueta="Hasta el mes" type="month" value={hastaMes} onChange={(e) => setHastaMes(e.target.value)} />
       </div>
       {!proveedor ? (
-        <Aviso tono="neutro">Elija un proveedor para ver su consolidado.</Aviso>
+        <Aviso tono="neutro">Elige un proveedor para ver su consolidado.</Aviso>
       ) : !listo ? (
         <Aviso tono="alerta">El mes final no puede ser antes del inicial.</Aviso>
       ) : (
